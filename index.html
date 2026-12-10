@@ -1,0 +1,1649 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0d3b4c" />
+    <link rel="icon" href="data:image/png;base64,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" />
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="data:image/png;base64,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" />
+    <title>Controle de Período de Experiência</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #eef3f5;
+        --bg-soft: #e3ebee;
+        --surface: #ffffff;
+        --surface-2: #f6f9fa;
+        --ink: #122530;
+        --ink-2: #47606e;
+        --ink-3: #7b93a1;
+        --line: #d7e2e7;
+        --brand: #0d4f63;
+        --brand-strong: #0a3d4d;
+        --brand-soft: #e0eef2;
+        --amber: #b97d0e;
+        --amber-bg: #fdf3d7;
+        --amber-line: #ecd28a;
+        --red: #c23b2e;
+        --red-bg: #fdecea;
+        --red-line: #f3b8b1;
+        --green: #177a4c;
+        --green-bg: #e4f4ec;
+        --green-line: #a9dcc2;
+        --blue: #1d6fb8;
+        --blue-bg: #e5f0fa;
+        --shadow: 0 10px 30px rgba(13, 59, 76, 0.10);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+          --bg: #0a141b;
+          --bg-soft: #0e1c25;
+          --surface: #12242f;
+          --surface-2: #0f1f29;
+          --ink: #e9f2f6;
+          --ink-2: #a9bfca;
+          --ink-3: #718894;
+          --line: #223945;
+          --brand: #2b7d99;
+          --brand-strong: #57a7c2;
+          --brand-soft: #14333f;
+          --amber: #e5b84e;
+          --amber-bg: #2e2712;
+          --amber-line: #6b5a1e;
+          --red: #f08379;
+          --red-bg: #331916;
+          --red-line: #6e2f28;
+          --green: #4cc38a;
+          --green-bg: #123527;
+          --green-line: #1f5c3d;
+          --blue: #6cb2e8;
+          --blue-bg: #122c42;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.45;
+      }
+      h1, h2, h3, .display { font-family: "Sora", "Manrope", sans-serif; }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]), textarea { min-height: 2.25rem; }
+      button { font: inherit; cursor: pointer; }
+      input, select, textarea { font: inherit; color: var(--ink); }
+      a { color: var(--brand); }
+
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px 64px; }
+
+      /* ---------- Toolbar / tabs ---------- */
+      .toolbar {
+        position: sticky; top: 0; z-index: 40;
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line);
+      }
+      .toolbar-in {
+        max-width: 1120px; margin: 0 auto; padding: 10px 16px;
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      }
+      .tabs { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+      .tab {
+        border: 1px solid transparent; background: transparent; color: var(--ink-2);
+        border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 0.92rem;
+        display: inline-flex; align-items: center; gap: 7px; min-height: 2.4rem;
+      }
+      .tab svg { width: 16px; height: 16px; flex: none; }
+      .tab:hover { background: var(--surface); }
+      .tab.active { background: var(--brand); color: #fff; }
+      .tab .count {
+        background: var(--red); color: #fff; border-radius: 999px;
+        font-size: 0.72rem; font-weight: 800; padding: 1px 7px; line-height: 1.5;
+      }
+      .tab.active .count { background: #fff; color: var(--red); }
+      .btn {
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 10px; padding: 8px 14px; font-weight: 700; font-size: 0.92rem;
+        display: inline-flex; align-items: center; gap: 8px; min-height: 2.5rem;
+      }
+      .btn svg { width: 16px; height: 16px; flex: none; }
+      .btn:hover { border-color: var(--brand); }
+      .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+      .btn.primary:hover { background: var(--brand-strong); }
+      .btn.ghost { background: transparent; }
+      .btn.danger { color: var(--red); border-color: var(--red-line); }
+      .btn.small { min-height: 2.25rem; padding: 5px 11px; font-size: 0.85rem; border-radius: 8px; }
+      .btn[hidden] { display: none; }
+
+      /* ---------- Alert banner ---------- */
+      .alert-banner {
+        margin-top: 18px; border-radius: var(--radius);
+        border: 1px solid var(--amber-line); background: var(--amber-bg);
+        padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start;
+      }
+      .alert-banner.red { border-color: var(--red-line); background: var(--red-bg); }
+      .alert-banner svg { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+      .alert-banner strong { display: block; font-size: 1rem; }
+      .alert-banner p { margin: 2px 0 0; color: var(--ink-2); font-size: 0.92rem; }
+      .alert-banner .names { font-weight: 700; color: var(--ink); }
+
+      /* ---------- Stats ---------- */
+      .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 18px; }
+      @media (min-width: 760px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+      .stat {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 16px; box-shadow: var(--shadow);
+      }
+      .stat .num { font-family: "Sora", sans-serif; font-size: 2rem; font-weight: 800; line-height: 1; }
+      .stat .lbl { color: var(--ink-2); font-weight: 700; font-size: 0.85rem; margin-top: 6px; }
+      .stat .sub { color: var(--ink-3); font-size: 0.8rem; margin-top: 2px; }
+      .stat.warn .num { color: var(--amber); }
+      .stat.bad .num { color: var(--red); }
+      .stat.good .num { color: var(--green); }
+
+      section.view { display: none; }
+      section.view.active { display: block; }
+      .section-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 26px 0 14px; }
+      .section-head h2 { margin: 0; font-size: 1.3rem; font-weight: 700; }
+      .section-head .spacer { flex: 1; }
+      .hint { color: var(--ink-2); font-size: 0.92rem; margin: -6px 0 14px; }
+
+      /* ---------- Employee cards ---------- */
+      .emp-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+      @media (min-width: 720px) { .emp-grid { grid-template-columns: 1fr 1fr; } }
+      @media (min-width: 1020px) { .emp-grid { grid-template-columns: 1fr 1fr 1fr; } }
+      .emp {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px;
+      }
+      .emp.alert { border-color: var(--amber-line); }
+      .emp.overdue { border-color: var(--red-line); }
+      .emp-top { display: flex; gap: 12px; align-items: center; }
+      .avatar {
+        width: 48px; height: 48px; border-radius: 50%; flex: none;
+        display: flex; align-items: center; justify-content: center;
+        font-family: "Sora", sans-serif; font-weight: 800; font-size: 1.05rem; color: #fff;
+      }
+      .emp-name { font-family: "Sora", sans-serif; font-weight: 700; font-size: 1.05rem; line-height: 1.2; }
+      .emp-role { color: var(--ink-2); font-size: 0.87rem; font-weight: 600; }
+      .badge {
+        display: inline-flex; align-items: center; gap: 5px; border-radius: 999px;
+        font-size: 0.75rem; font-weight: 800; padding: 3px 10px; white-space: nowrap;
+      }
+      .badge.ok { background: var(--brand-soft); color: var(--brand); }
+      .badge.warn { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-line); }
+      .badge.bad { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-line); }
+      .badge.good { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-line); }
+      .badge.muted { background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line); }
+      .emp-dates { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85rem; color: var(--ink-2); }
+      .emp-dates strong { color: var(--ink); }
+      .bar { height: 9px; border-radius: 999px; background: var(--bg-soft); overflow: hidden; }
+      .bar > div { height: 100%; border-radius: 999px; background: var(--brand); transition: width .3s; }
+      .bar.warn > div { background: var(--amber); }
+      .bar.bad > div { background: var(--red); }
+      .bar.good > div { background: var(--green); }
+      .emp-meta { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.88rem; }
+      .emp-meta .days { font-family: "Sora", sans-serif; font-weight: 800; font-size: 1.05rem; }
+      .emp-counts { display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.8rem; }
+      .emp-counts span { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 3px 9px; font-weight: 700; color: var(--ink-2); }
+      .emp-counts span b { color: var(--ink); }
+      .emp-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+
+      /* ---------- Lists / records ---------- */
+      .list { display: flex; flex-direction: column; gap: 10px; }
+      .rec {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start; box-shadow: var(--shadow);
+      }
+      .rec .ic {
+        width: 40px; height: 40px; border-radius: 10px; flex: none;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .rec .ic svg { width: 20px; height: 20px; }
+      .rec .ic.warn { background: var(--amber-bg); color: var(--amber); }
+      .rec .ic.blue { background: var(--blue-bg); color: var(--blue); }
+      .rec-body { flex: 1; min-width: 0; }
+      .rec-title { font-weight: 800; }
+      .rec-sub { color: var(--ink-2); font-size: 0.88rem; }
+      .rec-desc { margin-top: 4px; font-size: 0.92rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .rec .del { margin-left: auto; }
+
+      .empty {
+        border: 1.5px dashed var(--line); border-radius: var(--radius);
+        padding: 34px 20px; text-align: center; color: var(--ink-2); background: var(--surface-2);
+      }
+      .empty strong { display: block; color: var(--ink); font-size: 1.05rem; margin-bottom: 4px; }
+      .empty .btn { margin-top: 14px; }
+
+      /* ---------- Search / filters ---------- */
+      .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+      .search { flex: 1; min-width: 200px; position: relative; }
+      .search input { width: 100%; padding: 10px 14px 10px 40px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+      .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--ink-3); }
+      .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+      .chip {
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+        border-radius: 999px; padding: 6px 13px; font-weight: 700; font-size: 0.85rem; min-height: 2.25rem;
+      }
+      .chip.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+      /* ---------- Panels ---------- */
+      .panel {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 18px; box-shadow: var(--shadow); margin-bottom: 14px;
+      }
+      .panel h3 { margin: 0 0 6px; font-size: 1.05rem; }
+      .panel p { color: var(--ink-2); font-size: 0.92rem; margin: 0 0 12px; }
+      .panel .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+      /* ---------- Modal ---------- */
+      .overlay {
+        position: fixed; inset: 0; background: rgba(6, 20, 28, 0.55);
+        display: none; align-items: flex-end; justify-content: center; z-index: 80; padding: 0;
+      }
+      .overlay.open { display: flex; }
+      .modal {
+        background: var(--surface); width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
+        border-radius: 18px 18px 0 0; padding: 22px 20px 26px;
+      }
+      @media (min-width: 640px) {
+        .overlay { align-items: center; padding: 20px; }
+        .modal { border-radius: 18px; }
+      }
+      .modal h3 { margin: 0 0 4px; font-size: 1.2rem; }
+      .modal .sub { color: var(--ink-2); font-size: 0.9rem; margin: 0 0 16px; }
+      .field { margin-bottom: 13px; }
+      .field label { display: block; font-weight: 700; font-size: 0.87rem; margin-bottom: 5px; }
+      .field input, .field select, .field textarea {
+        width: 100%; padding: 10px 12px; border: 1px solid var(--line);
+        border-radius: 10px; background: var(--surface-2);
+      }
+      .field textarea { min-height: 74px; resize: vertical; }
+      .field .err { color: var(--red); font-size: 0.82rem; font-weight: 700; margin-top: 4px; display: none; }
+      .field.invalid input, .field.invalid select { border-color: var(--red); }
+      .field.invalid .err { display: block; }
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      @media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } }
+      .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+      .modal-actions .spacer { flex: 1; }
+      .timeline { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+      .timeline .rec { box-shadow: none; }
+
+      .toast {
+        position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px);
+        background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 12px;
+        font-weight: 700; font-size: 0.92rem; opacity: 0; pointer-events: none; transition: all .25s; z-index: 120;
+        max-width: calc(100vw - 32px); text-align: center;
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      /* ---------- Notas / Relatório ---------- */
+      .dropzone {
+        border: 1.5px dashed var(--brand); background: var(--brand-soft); border-radius: var(--radius);
+        padding: 20px 16px; text-align: center; margin-bottom: 16px;
+      }
+      .dropzone strong { display: block; font-family: "Sora", sans-serif; font-size: 1rem; }
+      .dropzone p { color: var(--ink-2); font-size: 0.9rem; margin: 4px 0 12px; }
+      .dropzone.dragover { background: var(--blue-bg); border-color: var(--blue); }
+      .note-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+      @media (max-width: 640px) { .note-stats { grid-template-columns: 1fr; } }
+      .table-wrap {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); overflow-x: auto; -webkit-overflow-scrolling: touch;
+      }
+      .table-title {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        padding: 13px 16px; border-bottom: 1px solid var(--line); background: var(--surface-2);
+      }
+      .table-title strong { font-family: "Sora", sans-serif; font-size: 0.98rem; }
+      .table-title span { color: var(--ink-2); font-size: 0.85rem; font-weight: 600; }
+      table.report { border-collapse: collapse; width: 100%; min-width: 1080px; font-size: 0.88rem; }
+      table.report th, table.report td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: middle; }
+      table.report thead th {
+        background: var(--brand); color: #fff; font-family: "Sora", sans-serif; font-size: 0.78rem;
+        letter-spacing: 0.02em; text-transform: uppercase; text-align: left; white-space: nowrap;
+      }
+      table.report tbody tr:nth-child(even) { background: var(--surface-2); }
+      table.report tbody tr:hover { background: var(--brand-soft); }
+      table.report td.num, table.report th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      table.report td.center, table.report th.center { text-align: center; }
+      table.report tfoot td { background: var(--amber-bg); font-weight: 800; border-top: 2px solid var(--amber-line); }
+      .thumb {
+        width: 52px; height: 52px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line);
+        display: block; cursor: zoom-in; background: var(--bg-soft);
+      }
+      .thumb-empty {
+        width: 52px; height: 52px; border-radius: 8px; border: 1px dashed var(--line);
+        display: flex; align-items: center; justify-content: center; color: var(--ink-3); font-size: 0.68rem; font-weight: 700; text-align: center; padding: 4px;
+      }
+      .row-actions { display: flex; gap: 5px; flex-wrap: nowrap; }
+      .img-preview-box {
+        border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2);
+        padding: 10px; display: flex; gap: 12px; align-items: center;
+      }
+      .img-preview-box img { width: 84px; height: 84px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+      .img-preview-box .fname { font-size: 0.85rem; font-weight: 700; overflow-wrap: anywhere; }
+      .img-preview-box .fsub { font-size: 0.8rem; color: var(--ink-2); }
+      .viewer-img { width: 100%; max-height: 68vh; object-fit: contain; border-radius: 10px; background: #0a141b; }
+      .cat-pill { display: inline-block; background: var(--brand-soft); color: var(--brand); border-radius: 999px; padding: 2px 9px; font-size: 0.75rem; font-weight: 800; white-space: nowrap; }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      @media (max-width: 680px) {
+        .toolbar { position: static; }
+        .toolbar-in { gap: 8px; padding: 10px 12px; }
+        .tab { padding: 7px 11px; font-size: 0.85rem; min-height: 2.25rem; }
+        .btn { min-height: 2.4rem; }
+        .wrap { padding: 0 12px 56px; }
+        .stat .num { font-size: 1.7rem; }
+      }
+      @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <div class="toolbar-in">
+        <nav class="tabs" aria-label="Seções do sistema">
+          <button class="tab active" data-tab="painel" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            Painel <span class="count" id="tabAlertCount" hidden>0</span>
+          </button>
+          <button class="tab" data-tab="funcionarios" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Funcionários
+          </button>
+          <button class="tab" data-tab="advertencias" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Advertências
+          </button>
+          <button class="tab" data-tab="atestados" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15h6"/></svg>
+            Atestados
+          </button>
+          <button class="tab" data-tab="notas" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><rect x="8" y="13" width="8" height="6" rx="1"/><circle cx="12" cy="16" r="1"/></svg>
+            Notas <span class="count" id="tabNotesCount" hidden>0</span>
+          </button>
+          <button class="tab" data-tab="backup" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+            Backup e instalação
+          </button>
+        </nav>
+        <button class="btn ghost" id="btnInstallTop" type="button" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+          Instalar
+        </button>
+        <button class="btn primary" id="btnNewEmp" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Novo funcionário
+        </button>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <!-- ================= PAINEL ================= -->
+      <section class="view active" id="view-painel">
+        <div id="alertArea"></div>
+        <div class="stats" id="statsArea"></div>
+
+        <div class="section-head">
+          <h2>Precisam de atenção agora</h2>
+        </div>
+        <div class="list" id="attentionList"></div>
+
+        <div class="section-head">
+          <h2>Próximos vencimentos</h2>
+          <div class="spacer"></div>
+          <button class="btn small" type="button" data-goto="funcionarios">Ver todos os funcionários</button>
+        </div>
+        <div class="list" id="upcomingList"></div>
+      </section>
+
+      <!-- ================= FUNCIONÁRIOS ================= -->
+      <section class="view" id="view-funcionarios">
+        <div class="section-head">
+          <h2>Funcionários</h2>
+          <div class="spacer"></div>
+          <button class="btn primary" type="button" id="btnNewEmp2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Novo funcionário
+          </button>
+        </div>
+        <div class="controls">
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="empSearch" placeholder="Buscar por nome, cargo ou setor…" aria-label="Buscar funcionário" />
+          </div>
+          <div class="chips" id="empFilters">
+            <button class="chip active" type="button" data-filter="todos">Todos</button>
+            <button class="chip" type="button" data-filter="experiencia">Em experiência</button>
+            <button class="chip" type="button" data-filter="alerta">Em alerta</button>
+            <button class="chip" type="button" data-filter="vencido">Vencidos</button>
+            <button class="chip" type="button" data-filter="efetivado">Efetivados</button>
+            <button class="chip" type="button" data-filter="desligado">Desligados</button>
+          </div>
+        </div>
+        <div class="emp-grid" id="empGrid"></div>
+        <div id="empEmpty"></div>
+      </section>
+
+      <!-- ================= ADVERTÊNCIAS ================= -->
+      <section class="view" id="view-advertencias">
+        <div class="section-head">
+          <h2>Advertências</h2>
+          <div class="spacer"></div>
+          <button class="btn primary" type="button" id="btnNewAdv">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Nova advertência
+          </button>
+        </div>
+        <p class="hint">Registro de advertências verbais, escritas e suspensões de cada funcionário. O total aparece no cartão do funcionário e no histórico dele.</p>
+        <div class="list" id="advList"></div>
+        <div id="advEmpty"></div>
+      </section>
+
+      <!-- ================= ATESTADOS ================= -->
+      <section class="view" id="view-atestados">
+        <div class="section-head">
+          <h2>Atestados médicos</h2>
+          <div class="spacer"></div>
+          <button class="btn primary" type="button" id="btnNewAte">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Novo atestado
+          </button>
+        </div>
+        <p class="hint">Controle de atestados entregues: quem está afastado hoje, quantos dias e quando volta ao trabalho.</p>
+        <div class="list" id="ateList"></div>
+        <div id="ateEmpty"></div>
+      </section>
+
+      <!-- ================= NOTAS ================= -->
+      <section class="view" id="view-notas">
+        <div class="section-head">
+          <h2>Notas anexadas</h2>
+          <div class="spacer"></div>
+          <button class="btn" type="button" id="btnPdfNotas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+            Gerar PDF
+          </button>
+          <button class="btn" type="button" id="btnExcelNotas" style="color:var(--green);border-color:var(--green-line)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>
+            Baixar Excel
+          </button>
+          <button class="btn primary" type="button" id="btnNewNota">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Nova nota
+          </button>
+        </div>
+        <p class="hint">Anexe a foto da nota, do recibo ou do comprovante e preencha os dados de cada nota: nome, data, nome da pessoa que recebeu a nota, nome da empresa e valor. Cada anexo entra automaticamente na tabela de relatório abaixo — a mesma tabela que sai no PDF e na planilha Excel.</p>
+
+        <div class="dropzone" id="dropzoneNotas">
+          <strong>Anexar imagens das notas</strong>
+          <p>Toque para tirar foto ou escolher da galeria. Pode selecionar várias de uma vez — cada imagem vira uma linha no relatório para você completar os dados.</p>
+          <label class="btn primary" for="bulkNotaFiles" style="margin:0">Selecionar imagens</label>
+          <input type="file" id="bulkNotaFiles" accept="image/*" multiple class="sr-only" />
+          <button class="btn" type="button" id="btnNotaCamera" style="margin-left:6px">Tirar foto</button>
+          <input type="file" id="bulkNotaCamera" accept="image/*" capture="environment" class="sr-only" />
+        </div>
+
+        <div class="note-stats" id="notasStats"></div>
+
+        <div class="controls">
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="notaSearch" placeholder="Buscar por nome, empresa, quem recebeu, número ou descrição…" aria-label="Buscar nota" />
+          </div>
+          <select id="notaMes" aria-label="Filtrar por mês" style="padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)">
+            <option value="">Todos os meses</option>
+          </select>
+        </div>
+
+        <div class="table-wrap" id="notasTableWrap">
+          <div class="table-title">
+            <strong>Relatório de notas</strong>
+            <span id="notasTableSub">Nenhuma nota ainda</span>
+            <div class="spacer" style="flex:1"></div>
+            <span>Mesma tabela do PDF e do Excel</span>
+          </div>
+          <div id="notasTableArea"></div>
+        </div>
+        <div id="notasEmpty" style="margin-top:12px"></div>
+      </section>
+
+      <!-- ================= BACKUP ================= -->
+      <section class="view" id="view-backup">
+        <div class="section-head"><h2>Backup e instalação</h2></div>
+
+        <div class="panel" id="installPanel">
+          <h3>Instalar o sistema neste aparelho</h3>
+          <p id="installStatus">Instalado, o sistema ganha ícone próprio na tela inicial ou na área de trabalho e abre em tela cheia, mesmo sem internet. Os dados ficam salvos neste aparelho.</p>
+          <div class="row">
+            <button class="btn primary" type="button" id="btnInstall" hidden>Instalar o aplicativo</button>
+          </div>
+          <div id="installSteps">
+            <p style="margin-top:12px"><strong>No celular (Chrome):</strong> toque nos três pontinhos do navegador e em <strong>“Instalar app”</strong> ou <strong>“Adicionar à tela inicial”</strong>.</p>
+            <p><strong>No iPhone (Safari):</strong> toque em <strong>Compartilhar</strong> e depois em <strong>“Adicionar à Tela de Início”</strong>.</p>
+            <p><strong>No computador (Chrome ou Edge):</strong> clique no ícone de instalação na barra de endereços ou no menu do navegador, em <strong>“Instalar”</strong>.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Cópia de segurança dos dados</h3>
+          <p>Tudo fica salvo no armazenamento interno deste aparelho ou PC. Faça o backup para guardar uma cópia do arquivo e poder restaurar em outro aparelho — por exemplo, ao trocar de celular ou de computador.</p>
+          <div class="row">
+            <button class="btn primary" type="button" id="btnExport">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+              Fazer backup (arquivo)
+            </button>
+            <label class="btn" for="importFile" style="margin:0">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+              Restaurar backup
+            </label>
+            <input type="file" id="importFile" accept=".json,application/json" class="sr-only" />
+            <button class="btn" type="button" id="btnCsv">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+              Relatório em planilha (CSV)
+            </button>
+          </div>
+          <p id="backupInfo" style="margin-top:12px"></p>
+        </div>
+
+        <div class="panel">
+          <h3>Notificações neste aparelho</h3>
+          <p>Com as notificações ativadas, ao abrir o sistema ele avisa na tela do aparelho quem entrou em alerta (40 dias) ou venceu, uma vez por dia.</p>
+          <div class="row">
+            <button class="btn" type="button" id="btnNotify">Ativar notificações</button>
+            <span id="notifyStatus" style="font-weight:700;color:var(--ink-2)"></span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Zona de perigo</h3>
+          <p>Apaga todos os funcionários, advertências e atestados deste aparelho. Faça um backup antes, se precisar dos dados.</p>
+          <div class="row">
+            <button class="btn danger" type="button" id="btnWipe">Apagar todos os dados</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ MODAL FUNCIONÁRIO ============ -->
+    <div class="overlay" id="empOverlay" role="dialog" aria-modal="true" aria-labelledby="empModalTitle">
+      <div class="modal">
+        <h3 id="empModalTitle">Novo funcionário</h3>
+        <p class="sub">A data final da experiência é calculada sozinha a partir da admissão.</p>
+        <form id="empForm" novalidate>
+          <input type="hidden" id="fId" />
+          <div class="field" id="fldNome">
+            <label for="fNome">Nome completo *</label>
+            <input type="text" id="fNome" autocomplete="name" placeholder="Ex.: Maria da Silva" />
+            <div class="err">Informe o nome do funcionário.</div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="fCargo">Cargo / função</label>
+              <input type="text" id="fCargo" placeholder="Ex.: Auxiliar de produção" />
+            </div>
+            <div class="field">
+              <label for="fSetor">Setor / obra</label>
+              <input type="text" id="fSetor" placeholder="Ex.: Oficina, Obra Lote 22" />
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field" id="fldAdmissao">
+              <label for="fAdmissao">Data de admissão *</label>
+              <input type="date" id="fAdmissao" />
+              <div class="err">Informe a data de admissão.</div>
+            </div>
+            <div class="field">
+              <label for="fPrazo">Duração da experiência</label>
+              <select id="fPrazo">
+                <option value="45">45 dias</option>
+                <option value="90">90 dias (45 + 45 de prorrogação)</option>
+                <option value="30">30 dias</option>
+                <option value="60">60 dias</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fTel">Telefone / WhatsApp</label>
+            <input type="tel" id="fTel" autocomplete="tel" placeholder="(00) 00000-0000" />
+          </div>
+          <div class="field">
+            <label for="fObs">Observações</label>
+            <textarea id="fObs" placeholder="Anotações sobre o funcionário (opcional)"></textarea>
+          </div>
+          <div class="modal-actions">
+            <button class="btn danger" type="button" id="btnDeleteEmp" hidden>Excluir</button>
+            <div class="spacer"></div>
+            <button class="btn" type="button" data-close>Cancelar</button>
+            <button class="btn primary" type="submit">Salvar funcionário</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============ MODAL REGISTRO (advertência / atestado) ============ -->
+    <div class="overlay" id="recOverlay" role="dialog" aria-modal="true" aria-labelledby="recModalTitle">
+      <div class="modal">
+        <h3 id="recModalTitle">Nova advertência</h3>
+        <p class="sub" id="recModalSub"></p>
+        <form id="recForm" novalidate>
+          <input type="hidden" id="rTipo" />
+          <div class="field" id="fldRecEmp">
+            <label for="rEmp">Funcionário *</label>
+            <select id="rEmp"></select>
+            <div class="err">Escolha o funcionário. Cadastre um funcionário primeiro, se a lista estiver vazia.</div>
+          </div>
+          <div class="grid2">
+            <div class="field" id="fldRecData">
+              <label for="rData">Data *</label>
+              <input type="date" id="rData" />
+              <div class="err">Informe a data.</div>
+            </div>
+            <div class="field" id="fldRecTipoAdv">
+              <label for="rTipoAdv">Tipo de advertência</label>
+              <select id="rTipoAdv">
+                <option value="Verbal">Verbal</option>
+                <option value="Escrita">Escrita</option>
+                <option value="Suspensão">Suspensão</option>
+              </select>
+            </div>
+            <div class="field" id="fldRecDias" hidden>
+              <label for="rDias">Dias de afastamento</label>
+              <input type="number" id="rDias" min="1" max="120" value="1" inputmode="numeric" />
+            </div>
+          </div>
+          <div class="field" id="fldRecMotivo">
+            <label for="rMotivo" id="rMotivoLabel">Motivo *</label>
+            <input type="text" id="rMotivo" placeholder="Ex.: Atrasos repetidos" />
+            <div class="err">Informe o motivo.</div>
+          </div>
+          <div class="field">
+            <label for="rDetalhes">Detalhes</label>
+            <textarea id="rDetalhes" placeholder="O que aconteceu, quem presenciou, providências… (opcional)"></textarea>
+          </div>
+          <div class="modal-actions">
+            <div class="spacer"></div>
+            <button class="btn" type="button" data-close>Cancelar</button>
+            <button class="btn primary" type="submit">Salvar registro</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============ MODAL DETALHES ============ -->
+    <div class="overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="modal">
+        <h3 id="detailTitle">Funcionário</h3>
+        <p class="sub" id="detailSub"></p>
+        <div id="detailBody"></div>
+        <div class="modal-actions" id="detailActions"></div>
+      </div>
+    </div>
+
+    <!-- ============ MODAL CONFIRMAÇÃO ============ -->
+    <div class="overlay" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="modal" style="max-width:440px">
+        <h3 id="confirmTitle">Confirmar</h3>
+        <p class="sub" id="confirmText"></p>
+        <div class="modal-actions">
+          <div class="spacer"></div>
+          <button class="btn" type="button" data-close>Cancelar</button>
+          <button class="btn primary" type="button" id="confirmYes" style="background:var(--red);border-color:var(--red)">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ MODAL NOTA ============ -->
+    <div class="overlay" id="notaOverlay" role="dialog" aria-modal="true" aria-labelledby="notaModalTitle">
+      <div class="modal" style="max-width:620px">
+        <h3 id="notaModalTitle">Nova nota</h3>
+        <p class="sub">Anexe a imagem e preencha: nome, data, nome da pessoa que recebeu a nota, nome da empresa e valor — ela entra na hora na tabela de relatório, no PDF e no Excel.</p>
+        <form id="notaForm" novalidate>
+          <input type="hidden" id="nId" />
+          <input type="hidden" id="nImgData" />
+          <div class="field">
+            <label>Imagem da nota</label>
+            <div id="nImgEmpty">
+              <label class="btn" for="nFile" style="margin:0">Escolher foto da nota</label>
+              <input type="file" id="nFile" accept="image/*" class="sr-only" />
+              <button class="btn" type="button" id="nCameraBtn">Tirar foto</button>
+              <input type="file" id="nCamera" accept="image/*" capture="environment" class="sr-only" />
+              <span style="color:var(--ink-2);font-size:0.85rem;margin-left:6px">JPG ou PNG da nota, recibo ou comprovante</span>
+            </div>
+            <div class="img-preview-box" id="nImgPreview" hidden>
+              <img id="nImgThumb" alt="Imagem da nota anexada" />
+              <div style="flex:1;min-width:0">
+                <div class="fname" id="nImgName">imagem.jpg</div>
+                <div class="fsub">Imagem anexada a esta nota</div>
+                <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+                  <label class="btn small" for="nFile2" style="margin:0">Trocar imagem</label>
+                  <input type="file" id="nFile2" accept="image/*" class="sr-only" />
+                  <button class="btn small danger" type="button" id="nImgRemove">Remover</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="field" id="fldNotaNome">
+            <label for="nNome">Nome *</label>
+            <input type="text" id="nNome" placeholder="Ex.: Nome da nota ou do que ela se refere" />
+            <div class="err">Informe o nome.</div>
+          </div>
+          <div class="grid2">
+            <div class="field" id="fldNotaData">
+              <label for="nData">Data *</label>
+              <input type="date" id="nData" />
+              <div class="err">Informe a data da nota.</div>
+            </div>
+            <div class="field">
+              <label for="nNumero">Número da nota</label>
+              <input type="text" id="nNumero" placeholder="Ex.: 000123, NF-e 456" />
+            </div>
+          </div>
+          <div class="field" id="fldNotaRecebedor">
+            <label for="nRecebedor">Nome da pessoa que recebeu a nota *</label>
+            <input type="text" id="nRecebedor" placeholder="Ex.: Nome completo de quem recebeu a nota" />
+            <div class="err">Informe o nome da pessoa que recebeu a nota.</div>
+          </div>
+          <div class="field" id="fldNotaFornecedor">
+            <label for="nFornecedor">Nome da empresa *</label>
+            <input type="text" id="nFornecedor" placeholder="Ex.: Nome da empresa que emitiu a nota" />
+            <div class="err">Informe o nome da empresa.</div>
+          </div>
+          <div class="field">
+            <label for="nDescricao">Descrição do que foi comprado / serviço</label>
+            <input type="text" id="nDescricao" placeholder="Ex.: Material de obra, lanche da equipe, combustível…" />
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="nCategoria">Categoria</label>
+              <select id="nCategoria">
+                <option>Material</option>
+                <option>Alimentação</option>
+                <option>Combustível</option>
+                <option>Equipamento</option>
+                <option>Transporte</option>
+                <option>Serviços</option>
+                <option>Medicamentos / Saúde</option>
+                <option>Outros</option>
+              </select>
+            </div>
+            <div class="field" id="fldNotaValor">
+              <label for="nValor">Valor (R$) *</label>
+              <input type="text" id="nValor" inputmode="decimal" placeholder="Ex.: 250,00" />
+              <div class="err">Informe o valor da nota.</div>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="nEmp">Funcionário relacionado</label>
+              <select id="nEmp"><option value="">— Nenhum —</option></select>
+            </div>
+            <div class="field">
+              <label for="nForma">Forma de pagamento</label>
+              <select id="nForma">
+                <option>PIX</option><option>Dinheiro</option><option>Cartão de crédito</option>
+                <option>Cartão de débito</option><option>Boleto</option><option>Transferência</option><option>Não informado</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="nObs">Observações</label>
+            <textarea id="nObs" placeholder="Detalhes adicionais (opcional)"></textarea>
+          </div>
+          <div class="modal-actions">
+            <button class="btn danger" type="button" id="btnDeleteNota" hidden>Excluir nota</button>
+            <div class="spacer"></div>
+            <button class="btn" type="button" data-close>Cancelar</button>
+            <button class="btn primary" type="submit">Salvar na tabela</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============ MODAL VER IMAGEM ============ -->
+    <div class="overlay" id="viewerOverlay" role="dialog" aria-modal="true" aria-labelledby="viewerTitle">
+      <div class="modal" style="max-width:720px">
+        <h3 id="viewerTitle">Imagem da nota</h3>
+        <p class="sub" id="viewerSub"></p>
+        <img class="viewer-img" id="viewerImg" alt="Imagem ampliada da nota anexada" />
+        <div class="modal-actions">
+          <button class="btn" type="button" id="viewerDownload">Baixar imagem</button>
+          <div class="spacer"></div>
+          <button class="btn" type="button" data-close>Fechar</button>
+          <button class="btn primary" type="button" id="viewerEdit">Editar dados da nota</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      "use strict";
+      var LS_KEY = "controle-experiencia-v1";
+      var ALERTA_DIAS = 40; // alerta quando o funcionário completa 40 dias de experiência
+
+      /* ---------------- Estado ---------------- */
+      var state = loadState();
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(LS_KEY);
+          if (raw) {
+            var p = JSON.parse(raw);
+            if (p && Array.isArray(p.employees) && Array.isArray(p.records)) {
+              if (!Array.isArray(p.notes)) p.notes = [];
+              return p;
+            }
+          }
+        } catch (e) {}
+        return { employees: [], records: [], notes: [] };
+      }
+      function saveState() {
+        try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+      function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+      /* ---------------- Datas ---------------- */
+      function today() { var t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); }
+      function parseDate(s) { if (!s) return null; var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+      function addDays(d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+      function diffDays(a, b) { return Math.round((b - a) / 86400000); }
+      function fmt(d) { return d ? d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }) : "—"; }
+      function toISO(d) {
+        var m = String(d.getMonth() + 1).padStart(2, "0"), dd = String(d.getDate()).padStart(2, "0");
+        return d.getFullYear() + "-" + m + "-" + dd;
+      }
+
+      /* ---------------- Regras da experiência ---------------- */
+      function empInfo(e) {
+        var ini = parseDate(e.admissao);
+        var fim = addDays(ini, e.prazo - 1);
+        var passados = diffDays(ini, today()) + 1; // dia da admissão = dia 1
+        if (passados < 1) passados = 0;
+        var restantes = diffDays(today(), fim);
+        var fase = "ok";
+        if (e.status === "experiencia") {
+          if (restantes < 0) fase = "vencido";
+          else if (passados >= ALERTA_DIAS || restantes <= 5) fase = "alerta";
+        }
+        var pct = Math.round((passados / e.prazo) * 100);
+        if (pct > 100) pct = 100; if (pct < 0) pct = 0;
+        return { ini: ini, fim: fim, passados: passados, restantes: restantes, fase: fase, pct: pct };
+      }
+      function empById(id) { return state.employees.find(function (x) { return x.id === id; }) || null; }
+      function recsOf(id, tipo) {
+        return state.records.filter(function (r) { return r.empId === id && (!tipo || r.tipo === tipo); })
+          .sort(function (a, b) { return a.data < b.data ? 1 : -1; });
+      }
+      function atestadoAtivo(r) {
+        var ini = parseDate(r.data), fim = addDays(ini, (r.dias || 1) - 1), t = today();
+        return t >= ini && t <= fim;
+      }
+
+      /* ---------------- Utilidades de UI ---------------- */
+      function $(id) { return document.getElementById(id); }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      var toastTimer = null;
+      function toast(msg) {
+        var t = $("toast"); t.textContent = msg; t.classList.add("show");
+        clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3200);
+      }
+      var AVATAR_COLORS = ["#1d6fb8", "#0d7a8c", "#2470a0", "#2b6cb0", "#0e7490", "#155e75", "#1e6f5c", "#3366a3"];
+      function avatarColor(name) {
+        var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+        return AVATAR_COLORS[h % AVATAR_COLORS.length];
+      }
+      function initials(name) {
+        var parts = name.trim().split(/\s+/);
+        var a = parts[0] ? parts[0][0] : "?";
+        var b = parts.length > 1 ? parts[parts.length - 1][0] : "";
+        return (a + b).toUpperCase();
+      }
+      function openOverlay(id) { $(id).classList.add("open"); }
+      function closeOverlay(el) { el.classList.remove("open"); }
+      document.querySelectorAll(".overlay").forEach(function (ov) {
+        ov.addEventListener("click", function (ev) { if (ev.target === ov) closeOverlay(ov); });
+      });
+      document.querySelectorAll("[data-close]").forEach(function (b) {
+        b.addEventListener("click", function () { closeOverlay(b.closest(".overlay")); });
+      });
+      var confirmCb = null;
+      function askConfirm(title, text, cb) {
+        $("confirmTitle").textContent = title; $("confirmText").textContent = text;
+        var yes = $("confirmYes");
+        yes.style.background = "var(--red)"; yes.style.borderColor = "var(--red)"; yes.textContent = "Confirmar";
+        confirmCb = cb; openOverlay("confirmOverlay");
+      }
+      $("confirmYes").addEventListener("click", function () {
+        closeOverlay($("confirmOverlay")); if (confirmCb) { var cb = confirmCb; confirmCb = null; cb(); }
+      });
+
+      /* ---------------- Navegação ---------------- */
+      var currentTab = "painel";
+      document.querySelectorAll(".tab").forEach(function (t) {
+        t.addEventListener("click", function () { goTab(t.getAttribute("data-tab")); });
+      });
+      document.querySelectorAll("[data-goto]").forEach(function (b) {
+        b.addEventListener("click", function () { goTab(b.getAttribute("data-goto")); });
+      });
+      function goTab(name) {
+        currentTab = name;
+        document.querySelectorAll(".tab").forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-tab") === name); });
+        document.querySelectorAll("section.view").forEach(function (s) { s.classList.toggle("active", s.id === "view-" + name); });
+        window.scrollTo({ top: 0 });
+      }
+
+      /* ---------------- Renderização ---------------- */
+      function statusBadge(e, info) {
+        if (e.status === "efetivado") return '<span class="badge good">Efetivado</span>';
+        if (e.status === "desligado") return '<span class="badge muted">Desligado</span>';
+        if (info.fase === "vencido") return '<span class="badge bad">Experiência vencida</span>';
+        if (info.fase === "alerta") return '<span class="badge warn">Alerta: reta final</span>';
+        return '<span class="badge ok">Em experiência</span>';
+      }
+      function diasTexto(e, info) {
+        if (e.status !== "experiencia") return "";
+        if (info.fase === "vencido") return "Venceu há " + Math.abs(info.restantes) + (Math.abs(info.restantes) === 1 ? " dia" : " dias");
+        if (info.restantes === 0) return "Termina hoje";
+        if (info.restantes === 1) return "Falta 1 dia";
+        return "Faltam " + info.restantes + " dias";
+      }
+      function empCard(e) {
+        var info = empInfo(e);
+        var adv = recsOf(e.id, "advertencia").length;
+        var ate = recsOf(e.id, "atestado").length;
+        var barClass = e.status === "efetivado" ? "good" : info.fase === "vencido" ? "bad" : info.fase === "alerta" ? "warn" : "";
+        var cardClass = info.fase === "vencido" ? "overdue" : info.fase === "alerta" ? "alert" : "";
+        var role = [e.cargo, e.setor].filter(Boolean).join(" · ") || "Cargo não informado";
+        var html = '<article class="emp ' + cardClass + '">';
+        html += '<div class="emp-top"><div class="avatar" style="background:' + avatarColor(e.nome) + '">' + esc(initials(e.nome)) + "</div>";
+        html += '<div style="flex:1;min-width:0"><div class="emp-name">' + esc(e.nome) + '</div><div class="emp-role">' + esc(role) + "</div></div>";
+        html += statusBadge(e, info) + "</div>";
+        html += '<div class="emp-dates"><span>Admissão<br><strong>' + fmt(info.ini) + '</strong></span><span style="text-align:right">Fim da experiência<br><strong>' + fmt(info.fim) + "</strong></span></div>";
+        html += '<div class="bar ' + barClass + '"><div style="width:' + info.pct + '%"></div></div>';
+        html += '<div class="emp-meta"><span style="color:var(--ink-2);font-weight:700">Dia ' + Math.min(info.passados, e.prazo) + " de " + e.prazo + '</span><span class="days">' + esc(diasTexto(e, info)) + "</span></div>";
+        if (adv || ate) {
+          html += '<div class="emp-counts">';
+          if (adv) html += "<span>Advertências: <b>" + adv + "</b></span>";
+          if (ate) html += "<span>Atestados: <b>" + ate + "</b></span>";
+          html += "</div>";
+        }
+        html += '<div class="emp-actions">';
+        html += '<button class="btn small" type="button" data-act="detail" data-id="' + e.id + '">Histórico</button>';
+        if (e.status === "experiencia") {
+          html += '<button class="btn small" type="button" data-act="efetivar" data-id="' + e.id + '" style="color:var(--green);border-color:var(--green-line)">Efetivar</button>';
+          html += '<button class="btn small" type="button" data-act="desligar" data-id="' + e.id + '" style="color:var(--red);border-color:var(--red-line)">Desligar</button>';
+        }
+        html += '<button class="btn small ghost" type="button" data-act="edit" data-id="' + e.id + '">Editar</button>';
+        html += "</div></article>";
+        return html;
+      }
+
+      function render() {
+        renderPainel(); renderFuncionarios(); renderRecords(); renderNotas(); renderBackupInfo(); updateTabBadge();
+      }
+
+      function alertEmployees() {
+        return state.employees.filter(function (e) { return e.status === "experiencia"; })
+          .map(function (e) { return { e: e, info: empInfo(e) }; })
+          .filter(function (x) { return x.info.fase === "alerta" || x.info.fase === "vencido"; })
+          .sort(function (a, b) { return a.info.restantes - b.info.restantes; });
+      }
+      function updateTabBadge() {
+        var n = alertEmployees().length, badge = $("tabAlertCount");
+        badge.hidden = n === 0; badge.textContent = n;
+      }
+
+      function renderPainel() {
+        var ativos = state.employees.filter(function (e) { return e.status === "experiencia"; });
+        var alerts = alertEmployees();
+        var vencidos = alerts.filter(function (x) { return x.info.fase === "vencido"; }).length;
+        var emAlerta = alerts.length - vencidos;
+        var efetivados = state.employees.filter(function (e) { return e.status === "efetivado"; }).length;
+        var afastados = state.records.filter(function (r) { return r.tipo === "atestado" && atestadoAtivo(r); }).length;
+
+        /* Banner de alerta */
+        var area = $("alertArea"), html = "";
+        if (vencidos > 0) {
+          var nomesV = alerts.filter(function (x) { return x.info.fase === "vencido"; }).map(function (x) { return x.e.nome; }).join(", ");
+          html += '<div class="alert-banner red"><svg viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><div><strong>Experiência vencida — decisão pendente</strong><p><span class="names">' + esc(nomesV) + "</span> já passou" + (vencidos > 1 ? "ram" : "u") + " dos 45 dias (ou do prazo combinado). Efetive ou desligue para fechar o período.</p></div></div>";
+        }
+        if (emAlerta > 0) {
+          var nomesA = alerts.filter(function (x) { return x.info.fase === "alerta"; }).map(function (x) { return x.e.nome; }).join(", ");
+          html += '<div class="alert-banner"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><div><strong>Alerta de 40 dias: a experiência está acabando</strong><p><span class="names">' + esc(nomesA) + "</span> já completou" + (emAlerta > 1 ? "ram" : "u") + " 40 dias de experiência. O prazo termina em até 5 dias — hora de decidir a efetivação.</p></div></div>";
+        }
+        area.innerHTML = html;
+
+        /* Estatísticas */
+        $("statsArea").innerHTML =
+          '<div class="stat"><div class="num">' + ativos.length + '</div><div class="lbl">Em experiência</div><div class="sub">período em andamento</div></div>' +
+          '<div class="stat warn"><div class="num">' + emAlerta + '</div><div class="lbl">Em alerta (40 dias)</div><div class="sub">reta final do prazo</div></div>' +
+          '<div class="stat bad"><div class="num">' + vencidos + '</div><div class="lbl">Vencidos</div><div class="sub">aguardando decisão</div></div>' +
+          '<div class="stat good"><div class="num">' + efetivados + '</div><div class="lbl">Efetivados</div><div class="sub">' + (afastados ? afastados + " afastado(s) por atestado hoje" : "aprovados na experiência") + "</div></div>";
+
+        /* Precisam de atenção */
+        var att = $("attentionList");
+        if (!state.employees.length) {
+          att.innerHTML = '<div class="empty"><strong>Nenhum funcionário cadastrado ainda</strong>Cadastre o primeiro funcionário para começar a contagem dos 45 dias de experiência.<br><button class="btn primary" type="button" data-act="new">Cadastrar funcionário</button></div>';
+        } else if (!alerts.length) {
+          att.innerHTML = '<div class="empty"><strong>Tudo sob controle</strong>Ninguém em alerta no momento. O aviso aparece aqui quando um funcionário completar 40 dias de experiência.</div>';
+        } else {
+          att.innerHTML = alerts.map(function (x) { return empCard(x.e); }).join("");
+          att.className = "emp-grid";
+        }
+        if (alerts.length) att.className = "emp-grid"; else att.className = "list";
+
+        /* Próximos vencimentos */
+        var upcoming = ativos.map(function (e) { return { e: e, info: empInfo(e) }; })
+          .filter(function (x) { return x.info.fase === "ok"; })
+          .sort(function (a, b) { return a.info.restantes - b.info.restantes; }).slice(0, 5);
+        var up = $("upcomingList");
+        if (!upcoming.length) {
+          up.innerHTML = '<div class="empty"><strong>Nada por aqui</strong>Sem vencimentos próximos fora da zona de alerta.</div>';
+        } else {
+          up.innerHTML = upcoming.map(function (x) {
+            return '<div class="rec"><div class="ic blue" style="background:var(--brand-soft);color:var(--brand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div class="rec-body"><div class="rec-title">' + esc(x.e.nome) + '</div><div class="rec-sub">Termina em ' + fmt(x.info.fim) + " · dia " + x.info.passados + " de " + x.e.prazo + " · " + esc(diasTexto(x.e, x.info).toLowerCase()) + '</div></div><button class="btn small" type="button" data-act="detail" data-id="' + x.e.id + '">Ver</button></div>';
+          }).join("");
+        }
+      }
+
+      var empFilter = "todos", empQuery = "";
+      function renderFuncionarios() {
+        var grid = $("empGrid"), empty = $("empEmpty");
+        var list = state.employees.slice().sort(function (a, b) {
+          var ia = empInfo(a), ib = empInfo(b);
+          var rank = function (e, i) { return e.status === "experiencia" ? (i.fase === "vencido" ? 0 : i.fase === "alerta" ? 1 : 2) : e.status === "efetivado" ? 3 : 4; };
+          var d = rank(a, ia) - rank(b, ib); if (d) return d;
+          return ia.restantes - ib.restantes;
+        });
+        list = list.filter(function (e) {
+          var info = empInfo(e);
+          if (empQuery) {
+            var q = empQuery.toLowerCase();
+            var hay = (e.nome + " " + (e.cargo || "") + " " + (e.setor || "")).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          if (empFilter === "todos") return true;
+          if (empFilter === "experiencia") return e.status === "experiencia";
+          if (empFilter === "alerta") return e.status === "experiencia" && info.fase === "alerta";
+          if (empFilter === "vencido") return e.status === "experiencia" && info.fase === "vencido";
+          return e.status === empFilter;
+        });
+        grid.innerHTML = list.map(empCard).join("");
+        if (!state.employees.length) {
+          empty.innerHTML = '<div class="empty"><strong>Lista vazia</strong>Cadastre um funcionário e o sistema passa a contar os dias de experiência dele automaticamente.<br><button class="btn primary" type="button" data-act="new">Cadastrar funcionário</button></div>';
+        } else if (!list.length) {
+          empty.innerHTML = '<div class="empty"><strong>Nada encontrado</strong>Nenhum funcionário combina com a busca ou com o filtro escolhido.</div>';
+        } else empty.innerHTML = "";
+      }
+
+      function recItem(r) {
+        var e = empById(r.empId);
+        var nome = e ? e.nome : "Funcionário removido";
+        var isAdv = r.tipo === "advertencia";
+        var icon = isAdv
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15h6"/></svg>';
+        var titulo, sub;
+        if (isAdv) {
+          titulo = esc(r.tipoAdv || "Advertência") + " — " + esc(nome);
+          sub = fmt(parseDate(r.data)) + " · Motivo: " + esc(r.motivo);
+        } else {
+          var ini = parseDate(r.data), volta = addDays(ini, r.dias || 1);
+          titulo = "Atestado — " + esc(nome);
+          sub = fmt(ini) + " · " + (r.dias || 1) + ((r.dias || 1) === 1 ? " dia" : " dias") + " · volta em " + fmt(volta) + (atestadoAtivo(r) ? " · afastado agora" : "") + " · " + esc(r.motivo);
+        }
+        return '<div class="rec"><div class="ic ' + (isAdv ? "warn" : "blue") + '">' + icon + '</div><div class="rec-body"><div class="rec-title">' + titulo + '</div><div class="rec-sub">' + sub + "</div>" + (r.detalhes ? '<div class="rec-desc">' + esc(r.detalhes) + "</div>" : "") + '</div><button class="btn small danger del" type="button" data-act="delrec" data-id="' + r.id + '" aria-label="Excluir registro">Excluir</button></div>';
+      }
+      function renderRecords() {
+        var advs = state.records.filter(function (r) { return r.tipo === "advertencia"; }).sort(function (a, b) { return a.data < b.data ? 1 : -1; });
+        var ates = state.records.filter(function (r) { return r.tipo === "atestado"; }).sort(function (a, b) { return a.data < b.data ? 1 : -1; });
+        $("advList").innerHTML = advs.map(recItem).join("");
+        $("advEmpty").innerHTML = advs.length ? "" : '<div class="empty"><strong>Nenhuma advertência registrada</strong>Quando precisar registrar uma advertência, ela fica guardada aqui e no histórico do funcionário.</div>';
+        $("ateList").innerHTML = ates.map(recItem).join("");
+        $("ateEmpty").innerHTML = ates.length ? "" : '<div class="empty"><strong>Nenhum atestado registrado</strong>Registre os atestados entregues para controlar afastamentos e datas de retorno.</div>';
+      }
+      function renderBackupInfo() {
+        var el = $("backupInfo"); if (!el) return;
+        el.textContent = "Hoje o sistema guarda " + state.employees.length + " funcionário(s), " +
+          state.records.filter(function (r) { return r.tipo === "advertencia"; }).length + " advertência(s), " +
+          state.records.filter(function (r) { return r.tipo === "atestado"; }).length + " atestado(s) e " +
+          (state.notes ? state.notes.length : 0) + " nota(s) anexada(s) neste aparelho.";
+      }
+
+      /* ---------------- Notas anexadas / Relatório ---------------- */
+      function fmtMoney(v) {
+        var n = Number(v) || 0;
+        return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      }
+      function parseMoney(s) {
+        if (typeof s === "number") return s;
+        var t = String(s || "").replace(/[^\d,.-]/g, "").replace(/\./g, "").replace(",", ".");
+        var n = parseFloat(t); return isNaN(n) ? 0 : n;
+      }
+      function noteById(id) { return (state.notes || []).find(function (x) { return x.id === id; }) || null; }
+      var notaQuery = "", notaMesFiltro = "";
+      function filteredNotes() {
+        var list = (state.notes || []).slice().sort(function (a, b) { return a.data < b.data ? -1 : a.data > b.data ? 1 : 0; });
+        return list.filter(function (n) {
+          if (notaMesFiltro && String(n.data || "").slice(0, 7) !== notaMesFiltro) return false;
+          if (notaQuery) {
+            var q = notaQuery.toLowerCase();
+            var hay = [n.nome, n.recebedor, n.empresa || n.fornecedor, n.numero, n.descricao, n.categoria, n.forma, n.obs].join(" ").toLowerCase();
+            var e = n.empId ? empById(n.empId) : null; if (e) hay += " " + e.nome.toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+      function renderNotas() {
+        if (!$("notasTableArea")) return;
+        var all = state.notes || [];
+        var list = filteredNotes();
+        var total = list.reduce(function (s, n) { return s + (Number(n.valor) || 0); }, 0);
+        var totalGeral = all.reduce(function (s, n) { return s + (Number(n.valor) || 0); }, 0);
+        var mesAtual = toISO(today()).slice(0, 7);
+        var totalMes = all.filter(function (n) { return String(n.data || "").slice(0, 7) === mesAtual; })
+          .reduce(function (s, n) { return s + (Number(n.valor) || 0); }, 0);
+        var badge = $("tabNotesCount"); if (badge) { badge.hidden = !all.length; badge.textContent = all.length; }
+        $("notasStats").innerHTML =
+          '<div class="stat"><div class="num">' + all.length + '</div><div class="lbl">Notas anexadas</div><div class="sub">imagens guardadas neste aparelho</div></div>' +
+          '<div class="stat"><div class="num" style="font-size:1.45rem;padding-top:6px">' + esc(fmtMoney(totalGeral)) + '</div><div class="lbl">Total geral</div><div class="sub">soma de todas as notas</div></div>' +
+          '<div class="stat good"><div class="num" style="font-size:1.45rem;padding-top:6px">' + esc(fmtMoney(totalMes)) + '</div><div class="lbl">Total deste mês</div><div class="sub">mês atual</div></div>';
+        /* filtro de meses */
+        var sel = $("notaMes"), meses = {};
+        all.forEach(function (n) { if (n.data) meses[String(n.data).slice(0, 7)] = true; });
+        var cur = sel.value;
+        sel.innerHTML = '<option value="">Todos os meses</option>' + Object.keys(meses).sort().reverse().map(function (m) {
+          var d = parseDate(m + "-02");
+          var lbl = d ? d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" }) : m;
+          return '<option value="' + m + '"' + (m === cur ? " selected" : "") + ">" + esc(lbl.charAt(0).toUpperCase() + lbl.slice(1)) + "</option>";
+        }).join("");
+        if (cur && meses[cur]) sel.value = cur;
+        $("notasTableSub").textContent = list.length ? (list.length + " nota(s) no relatório · Total: " + fmtMoney(total)) : "Nenhuma nota no filtro atual";
+        if (!list.length) {
+          $("notasTableArea").innerHTML = "";
+          $("notasEmpty").innerHTML = '<div class="empty"><strong>' + (all.length ? "Nada neste filtro" : "Nenhuma nota anexada ainda") + '</strong>' + (all.length ? "Troque a busca ou o mês para ver as outras notas da tabela." : "Anexe a primeira imagem acima ou toque em “Nova nota”. Ao salvar, ela já aparece na tabela de relatório, pronta para o PDF e para o Excel.") + '</div>';
+          return;
+        }
+        $("notasEmpty").innerHTML = "";
+        var rows = list.map(function (n, i) {
+          var e = n.empId ? empById(n.empId) : null;
+          var empresa = n.empresa || n.fornecedor || "";
+          var thumb = n.img ? '<img class="thumb" src="' + n.img + '" alt="Miniatura da nota ' + esc(n.nome || empresa) + '" data-act="viewnota" data-id="' + n.id + '" />'
+            : '<div class="thumb-empty">Sem imagem</div>';
+          return "<tr><td class='center'>" + (i + 1) + "</td><td><strong>" + esc(n.nome || "—") + "</strong></td><td style='white-space:nowrap'>" + fmt(parseDate(n.data)) + "</td><td>" + esc(n.numero || "—") + "</td><td><strong>" + esc(empresa || "—") + "</strong></td><td>" + esc(n.recebedor || "—") + "</td><td>" + esc(n.descricao || "—") + "</td><td><span class='cat-pill'>" + esc(n.categoria || "Outros") + "</span></td><td>" + esc(e ? e.nome : "—") + "</td><td>" + esc(n.forma || "—") + "</td><td class='num'><strong>" + esc(fmtMoney(n.valor)) + "</strong></td><td class='center'>" + thumb + "</td><td><div class='row-actions'><button class='btn small' type='button' data-act='viewnota' data-id='" + n.id + "'>Ver</button><button class='btn small' type='button' data-act='editnota' data-id='" + n.id + "'>Editar</button><button class='btn small danger' type='button' data-act='delnota' data-id='" + n.id + "'>Excluir</button></div></td></tr>";
+        }).join("");
+        $("notasTableArea").innerHTML = '<table class="report" aria-label="Relatório de notas anexadas"><thead><tr><th class="center">#</th><th>Nome</th><th>Data</th><th>Nº da nota</th><th>Nome da empresa</th><th>Quem recebeu a nota</th><th>Descrição</th><th>Categoria</th><th>Funcionário</th><th>Pagamento</th><th class="num">Valor</th><th class="center">Anexo</th><th>Ações</th></tr></thead><tbody>' + rows + '</tbody><tfoot><tr><td colspan="10" style="text-align:right">TOTAL DO RELATÓRIO</td><td class="num">' + esc(fmtMoney(total)) + '</td><td colspan="2">' + list.length + ' nota(s)</td></tr></tfoot></table>';
+      }
+      function compressImageFile(file, cb) {
+        var reader = new FileReader();
+        reader.onload = function () {
+          var img = new Image();
+          img.onload = function () {
+            var max = 1200, w = img.width, h = img.height;
+            var scale = Math.min(1, max / Math.max(w, h)); w = Math.round(w * scale); h = Math.round(h * scale);
+            var c = document.createElement("canvas"); c.width = w; c.height = h;
+            c.getContext("2d").drawImage(img, 0, 0, w, h);
+            cb(c.toDataURL("image/jpeg", 0.82), file.name || "nota.jpg");
+          };
+          img.onerror = function () { cb(String(reader.result), file.name || "nota.jpg"); };
+          img.src = String(reader.result);
+        };
+        reader.readAsDataURL(file);
+      }
+      function fillNotaEmpSelect(selectedId) {
+        var sel = $("nEmp");
+        sel.innerHTML = '<option value="">— Nenhum —</option>' + state.employees.map(function (e) {
+          return '<option value="' + e.id + '"' + (e.id === selectedId ? " selected" : "") + ">" + esc(e.nome) + "</option>";
+        }).join("");
+      }
+      function setNotaImage(dataUrl, name) {
+        $("nImgData").value = dataUrl || "";
+        $("nImgPreview").hidden = !dataUrl; $("nImgEmpty").hidden = !!dataUrl;
+        if (dataUrl) { $("nImgThumb").src = dataUrl; $("nImgName").textContent = name || "imagem da nota"; }
+      }
+      function openNotaModal(id, presetImg, presetName) {
+        var n = id ? noteById(id) : null;
+        $("notaModalTitle").textContent = n ? "Editar nota" : "Nova nota";
+        $("nId").value = n ? n.id : "";
+        $("nNome").value = n ? (n.nome || "") : "";
+        $("nData").value = n ? n.data : toISO(today());
+        $("nNumero").value = n ? (n.numero || "") : "";
+        $("nRecebedor").value = n ? (n.recebedor || "") : "";
+        $("nFornecedor").value = n ? (n.empresa || n.fornecedor || "") : "";
+        $("nDescricao").value = n ? (n.descricao || "") : "";
+        $("nCategoria").value = n ? (n.categoria || "Outros") : "Material";
+        $("nValor").value = n ? String(Number(n.valor) || 0).replace(".", ",") : "";
+        $("nForma").value = n ? (n.forma || "PIX") : "PIX";
+        $("nObs").value = n ? (n.obs || "") : "";
+        fillNotaEmpSelect(n ? n.empId : "");
+        setNotaImage(n ? (n.img || "") : (presetImg || ""), n ? (n.imgName || "imagem da nota") : (presetName || ""));
+        if (presetName) $("nImgName").textContent = presetName;
+        ["fldNotaNome", "fldNotaData", "fldNotaRecebedor", "fldNotaFornecedor", "fldNotaValor"].forEach(function (i) { $(i).classList.remove("invalid"); });
+        $("btnDeleteNota").hidden = !n;
+        $("btnDeleteNota").onclick = function () {
+          askConfirm("Excluir esta nota?", "A nota " + (n.nome || n.empresa || n.fornecedor || "") + " e a imagem anexada serão apagadas da tabela.", function () {
+            state.notes = state.notes.filter(function (x) { return x.id !== n.id; });
+            saveState(); render(); closeOverlay($("notaOverlay")); toast("Nota excluída da tabela.");
+          });
+        };
+        openOverlay("notaOverlay");
+      }
+      var viewerNotaId = null;
+      function openViewer(id) {
+        var n = noteById(id); if (!n || !n.img) { if (n) openNotaModal(id); return; }
+        viewerNotaId = id;
+        $("viewerTitle").textContent = (n.nome || n.empresa || n.fornecedor || "Nota") + (n.numero ? " · Nº " + n.numero : "");
+        $("viewerSub").textContent = fmt(parseDate(n.data)) + " · " + fmtMoney(n.valor) + ((n.empresa || n.fornecedor) ? " · " + (n.empresa || n.fornecedor) : "") + (n.recebedor ? " · Recebida por " + n.recebedor : "") + (n.descricao ? " · " + n.descricao : "");
+        $("viewerImg").src = n.img;
+        openOverlay("viewerOverlay");
+      }
+
+      /* ---------------- Ações nos cartões ---------------- */
+      document.addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-act]"); if (!b) return;
+        var act = b.getAttribute("data-act"), id = b.getAttribute("data-id");
+        if (act === "new") openEmpModal(null);
+        if (act === "edit") openEmpModal(id);
+        if (act === "detail") openDetail(id);
+        if (act === "efetivar") decide(id, "efetivado");
+        if (act === "desligar") decide(id, "desligado");
+        if (act === "delrec") {
+          askConfirm("Excluir registro?", "Esse registro será apagado do histórico do funcionário.", function () {
+            state.records = state.records.filter(function (r) { return r.id !== id; });
+            saveState(); render(); toast("Registro excluído.");
+          });
+        }
+        if (act === "viewnota") openViewer(id);
+        if (act === "editnota") openNotaModal(id);
+        if (act === "delnota") {
+          var nn = noteById(id);
+          askConfirm("Excluir esta nota?", "A nota" + (nn && (nn.nome || nn.empresa || nn.fornecedor) ? " " + (nn.nome || nn.empresa || nn.fornecedor) : "") + " e a imagem anexada serão apagadas da tabela.", function () {
+            state.notes = state.notes.filter(function (x) { return x.id !== id; });
+            saveState(); render(); toast("Nota excluída da tabela.");
+          });
+        }
+      });
+      function decide(id, novoStatus) {
+        var e = empById(id); if (!e) return;
+        var verbo = novoStatus === "efetivado" ? "efetivar" : "registrar o desligamento de";
+        askConfirm((novoStatus === "efetivado" ? "Efetivar " : "Desligar ") + e.nome + "?",
+          "Confirma " + verbo + " " + e.nome + "? O período de experiência será encerrado hoje.",
+          function () {
+            e.status = novoStatus; e.decisaoData = toISO(today());
+            saveState(); render(); closeOverlay($("detailOverlay"));
+            toast(novoStatus === "efetivado" ? e.nome + " foi efetivado. Parabéns!" : "Desligamento de " + e.nome + " registrado.");
+          });
+        /* botão de confirmação verde para efetivar */
+        $("confirmYes").style.background = novoStatus === "efetivado" ? "var(--green)" : "var(--red)";
+        $("confirmYes").style.borderColor = novoStatus === "efetivado" ? "var(--green)" : "var(--red)";
+        $("confirmYes").textContent = novoStatus === "efetivado" ? "Efetivar" : "Confirmar";
+      }
+
+      /* ---------------- Modal funcionário ---------------- */
+      function openEmpModal(id) {
+        var e = id ? empById(id) : null;
+        $("empModalTitle").textContent = e ? "Editar funcionário" : "Novo funcionário";
+        $("fId").value = e ? e.id : "";
+        $("fNome").value = e ? e.nome : "";
+        $("fCargo").value = e ? (e.cargo || "") : "";
+        $("fSetor").value = e ? (e.setor || "") : "";
+        $("fAdmissao").value = e ? e.admissao : toISO(today());
+        $("fPrazo").value = e ? String(e.prazo) : "45";
+        $("fTel").value = e ? (e.telefone || "") : "";
+        $("fObs").value = e ? (e.obs || "") : "";
+        $("fldNome").classList.remove("invalid"); $("fldAdmissao").classList.remove("invalid");
+        $("btnDeleteEmp").hidden = !e;
+        $("btnDeleteEmp").onclick = function () {
+          askConfirm("Excluir " + e.nome + "?", "O funcionário e todo o histórico de advertências e atestados dele serão apagados.", function () {
+            state.employees = state.employees.filter(function (x) { return x.id !== e.id; });
+            state.records = state.records.filter(function (r) { return r.empId !== e.id; });
+            saveState(); render(); closeOverlay($("empOverlay")); toast("Funcionário excluído.");
+          });
+        };
+        openOverlay("empOverlay");
+        setTimeout(function () { $("fNome").focus(); }, 60);
+      }
+      $("btnNewEmp").addEventListener("click", function () { openEmpModal(null); });
+      $("btnNewEmp2").addEventListener("click", function () { openEmpModal(null); });
+      $("empForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var nome = $("fNome").value.trim(), adm = $("fAdmissao").value;
+        var ok = true;
+        $("fldNome").classList.toggle("invalid", !nome); if (!nome) ok = false;
+        $("fldAdmissao").classList.toggle("invalid", !adm); if (!adm) ok = false;
+        if (!ok) return;
+        var id = $("fId").value;
+        var dados = {
+          nome: nome, cargo: $("fCargo").value.trim(), setor: $("fSetor").value.trim(),
+          admissao: adm, prazo: parseInt($("fPrazo").value, 10) || 45,
+          telefone: $("fTel").value.trim(), obs: $("fObs").value.trim()
+        };
+        if (id) { var e = empById(id); Object.assign(e, dados); toast("Dados de " + nome + " atualizados."); }
+        else { state.employees.push(Object.assign({ id: uid(), status: "experiencia", decisaoData: null }, dados)); toast(nome + " cadastrado. A contagem da experiência já começou."); }
+        saveState(); render(); closeOverlay($("empOverlay"));
+      });
+
+      /* ---------------- Modal registro ---------------- */
+      function fillEmpSelect(selectedId) {
+        var sel = $("rEmp");
+        sel.innerHTML = state.employees.map(function (e) {
+          return '<option value="' + e.id + '"' + (e.id === selectedId ? " selected" : "") + ">" + esc(e.nome) + "</option>";
+        }).join("");
+      }
+      function openRecModal(tipo, empId) {
+        $("rTipo").value = tipo;
+        var isAdv = tipo === "advertencia";
+        $("recModalTitle").textContent = isAdv ? "Nova advertência" : "Novo atestado";
+        $("recModalSub").textContent = isAdv ? "Fica registrada no histórico do funcionário." : "Fica registrado no controle de atestados e no histórico do funcionário.";
+        $("fldRecTipoAdv").hidden = !isAdv;
+        $("fldRecDias").hidden = isAdv;
+        $("rMotivoLabel").textContent = isAdv ? "Motivo *" : "Motivo / CID *";
+        $("rMotivo").placeholder = isAdv ? "Ex.: Atrasos repetidos" : "Ex.: CID J06 — infecção respiratória";
+        fillEmpSelect(empId || (state.employees[0] && state.employees[0].id));
+        $("rData").value = toISO(today());
+        $("rDias").value = 1;
+        $("rMotivo").value = ""; $("rDetalhes").value = "";
+        ["fldRecEmp", "fldRecData", "fldRecMotivo"].forEach(function (i) { $(i).classList.remove("invalid"); });
+        openOverlay("recOverlay");
+      }
+      $("btnNewAdv").addEventListener("click", function () { openRecModal("advertencia"); });
+      $("btnNewAte").addEventListener("click", function () { openRecModal("atestado"); });
+      $("recForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var tipo = $("rTipo").value, empId = $("rEmp").value, data = $("rData").value, motivo = $("rMotivo").value.trim();
+        var ok = true;
+        $("fldRecEmp").classList.toggle("invalid", !empId); if (!empId) ok = false;
+        $("fldRecData").classList.toggle("invalid", !data); if (!data) ok = false;
+        $("fldRecMotivo").classList.toggle("invalid", !motivo); if (!motivo) ok = false;
+        if (!ok) return;
+        state.records.push({
+          id: uid(), empId: empId, tipo: tipo, data: data, motivo: motivo,
+          detalhes: $("rDetalhes").value.trim(),
+          tipoAdv: tipo === "advertencia" ? $("rTipoAdv").value : null,
+          dias: tipo === "atestado" ? Math.max(1, parseInt($("rDias").value, 10) || 1) : null
+        });
+        saveState(); render(); closeOverlay($("recOverlay"));
+        toast(tipo === "advertencia" ? "Advertência registrada." : "Atestado registrado.");
+      });
+
+      /* ---------------- Notas: eventos ---------------- */
+      $("btnNewNota").addEventListener("click", function () { openNotaModal(null); });
+      function handleNotaFileInput(input) {
+        var f = input.files && input.files[0]; input.value = "";
+        if (!f) return;
+        compressImageFile(f, function (dataUrl, name) { setNotaImage(dataUrl, name); toast("Imagem anexada. Complete os dados e salve."); });
+      }
+      ["nFile", "nFile2", "nCamera"].forEach(function (id) { $(id).addEventListener("change", function () { handleNotaFileInput(this); }); });
+      $("nCameraBtn").addEventListener("click", function () { $("nCamera").click(); });
+      $("nImgRemove").addEventListener("click", function () { setNotaImage("", ""); });
+      $("notaForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var nomeNota = $("nNome").value.trim(), data = $("nData").value, recebedor = $("nRecebedor").value.trim(), forn = $("nFornecedor").value.trim(), valor = parseMoney($("nValor").value);
+        var ok = true;
+        $("fldNotaNome").classList.toggle("invalid", !nomeNota); if (!nomeNota) ok = false;
+        $("fldNotaData").classList.toggle("invalid", !data); if (!data) ok = false;
+        $("fldNotaRecebedor").classList.toggle("invalid", !recebedor); if (!recebedor) ok = false;
+        $("fldNotaFornecedor").classList.toggle("invalid", !forn); if (!forn) ok = false;
+        $("fldNotaValor").classList.toggle("invalid", !($("nValor").value.trim() && valor > 0)); if (!($("nValor").value.trim() && valor > 0)) ok = false;
+        if (!ok) return;
+        var id = $("nId").value;
+        var dados = {
+          nome: nomeNota, data: data, numero: $("nNumero").value.trim(), recebedor: recebedor,
+          empresa: forn, fornecedor: forn,
+          descricao: $("nDescricao").value.trim(), categoria: $("nCategoria").value, valor: valor,
+          empId: $("nEmp").value || "", forma: $("nForma").value, obs: $("nObs").value.trim(),
+          img: $("nImgData").value || "", imgName: $("nImgData").value ? $("nImgName").textContent : ""
+        };
+        if (!Array.isArray(state.notes)) state.notes = [];
+        if (id) { var n = noteById(id); if (n) Object.assign(n, dados); toast("Nota atualizada na tabela."); }
+        else { state.notes.push(Object.assign({ id: uid(), criadoEm: new Date().toISOString() }, dados)); toast("Nota salva — já entrou na tabela de relatório."); }
+        saveState(); render(); closeOverlay($("notaOverlay"));
+      });
+      function handleBulkFiles(files) {
+        var arr = Array.prototype.slice.call(files || []); if (!arr.length) return;
+        var done = 0;
+        arr.forEach(function (f) {
+          compressImageFile(f, function (dataUrl, name) {
+            done++;
+            if (arr.length === 1) { openNotaModal(null, dataUrl, name); return; }
+            if (!Array.isArray(state.notes)) state.notes = [];
+            state.notes.push({ id: uid(), criadoEm: new Date().toISOString(), nome: "", data: toISO(today()), numero: "", recebedor: "", empresa: "", fornecedor: "", descricao: "", categoria: "Outros", valor: 0, empId: "", forma: "PIX", obs: "", img: dataUrl, imgName: name });
+            if (done === arr.length) { saveState(); render(); toast(arr.length + " imagens anexadas. Toque em Editar em cada linha para preencher nome, data, quem recebeu, empresa e valor."); }
+          });
+        });
+      }
+      $("bulkNotaFiles").addEventListener("change", function () { handleBulkFiles(this.files); this.value = ""; });
+      $("bulkNotaCamera").addEventListener("change", function () { handleBulkFiles(this.files); this.value = ""; });
+      $("btnNotaCamera").addEventListener("click", function () { $("bulkNotaCamera").click(); });
+      var dz = $("dropzoneNotas");
+      ["dragover", "dragenter"].forEach(function (evn) { dz.addEventListener(evn, function (e) { e.preventDefault(); dz.classList.add("dragover"); }); });
+      ["dragleave", "drop"].forEach(function (evn) { dz.addEventListener(evn, function (e) { e.preventDefault(); dz.classList.remove("dragover"); }); });
+      dz.addEventListener("drop", function (e) { if (e.dataTransfer) handleBulkFiles(e.dataTransfer.files); });
+      $("notaSearch").addEventListener("input", function () { notaQuery = this.value; renderNotas(); });
+      $("notaMes").addEventListener("change", function () { notaMesFiltro = this.value; renderNotas(); });
+      $("viewerEdit").addEventListener("click", function () { closeOverlay($("viewerOverlay")); if (viewerNotaId) openNotaModal(viewerNotaId); });
+      $("viewerDownload").addEventListener("click", function () {
+        var n = noteById(viewerNotaId); if (!n || !n.img) return;
+        var a = document.createElement("a"); a.href = n.img; a.download = (n.imgName || "nota.jpg").replace(/\.[a-z]+$/i, "") + ".jpg";
+        document.body.appendChild(a); a.click(); a.remove();
+      });
+      function notasExportRows(list) {
+        return list.map(function (n, i) {
+          var e = n.empId ? empById(n.empId) : null;
+          return [i + 1, n.nome || "", fmt(parseDate(n.data)), n.numero || "", n.empresa || n.fornecedor || "", n.recebedor || "", n.descricao || "", n.categoria || "", e ? e.nome : "", n.forma || "", Number(n.valor) || 0, n.img ? "Sim — imagem anexada" : "Não", n.obs || ""];
+        });
+      }
+      $("btnExcelNotas").addEventListener("click", function () {
+        var list = filteredNotes();
+        if (!list.length) { toast("Nenhuma nota na tabela para exportar. Anexe uma nota primeiro."); return; }
+        var total = list.reduce(function (s, n) { return s + (Number(n.valor) || 0); }, 0);
+        var header = ["#", "Nome", "Data", "Nº da nota", "Nome da empresa", "Quem recebeu a nota", "Descrição", "Categoria", "Funcionário", "Forma de pagamento", "Valor (R$)", "Anexo (imagem)", "Observações"];
+        if (window.XLSX) {
+          var data = [["Relatório de Notas — Controle de Período de Experiência"], ["Gerado em: " + new Date().toLocaleString("pt-BR")], [], header].concat(notasExportRows(list)).concat([[], ["", "", "", "", "", "", "", "", "", "TOTAL", total, list.length + " nota(s)", ""]]);
+          var ws = XLSX.utils.aoa_to_sheet(data);
+          ws["!cols"] = [{ wch: 5 }, { wch: 26 }, { wch: 12 }, { wch: 14 }, { wch: 28 }, { wch: 26 }, { wch: 34 }, { wch: 16 }, { wch: 24 }, { wch: 18 }, { wch: 14 }, { wch: 20 }, { wch: 30 }];
+          var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Relatório de Notas");
+          XLSX.writeFile(wb, "relatorio-de-notas.xlsx");
+          toast("Planilha Excel baixada com " + list.length + " nota(s).");
+        } else {
+          var sep = ";";
+          var lines = [header.join(sep)].concat(notasExportRows(list).map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""').replace(".", ",") + '"'; }).join(sep); }));
+          lines.push(["", "", "", "", "", "", "", "", "", '"TOTAL"', '"' + fmtMoney(total) + '"', "", ""].join(sep));
+          download("relatorio-de-notas.csv", "﻿" + lines.join("\r\n"), "text/csv;charset=utf-8");
+          toast("Sem conexão para gerar o .xlsx — baixei a planilha em CSV, que abre no Excel.");
+        }
+      });
+      $("btnPdfNotas").addEventListener("click", function () {
+        var list = filteredNotes();
+        if (!list.length) { toast("Nenhuma nota na tabela para gerar o PDF. Anexe uma nota primeiro."); return; }
+        if (!window.jspdf || !window.jspdf.jsPDF) { toast("Não foi possível carregar o gerador de PDF. Verifique a internet e tente de novo."); return; }
+        var total = list.reduce(function (s, n) { return s + (Number(n.valor) || 0); }, 0);
+        var doc = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+        doc.setFontSize(16); doc.setTextColor(13, 79, 99); doc.text("Relatório de Notas", 14, 15);
+        doc.setFontSize(10); doc.setTextColor(90, 90, 90);
+        doc.text("Controle de Período de Experiência · Gerado em " + new Date().toLocaleString("pt-BR") + " · " + list.length + " nota(s) · Total: " + fmtMoney(total), 14, 22);
+        var body = notasExportRows(list).map(function (r) { return [r[0], r[1] || "—", r[2], r[3] || "—", r[4] || "—", r[5] || "—", r[6] || "—", r[9] || "—", fmtMoney(r[10]), r[11]]; });
+        if (doc.autoTable) {
+          doc.autoTable({ startY: 27, head: [["#", "Nome", "Data", "Nº", "Nome da empresa", "Quem recebeu", "Descrição", "Pagamento", "Valor", "Anexo"]], body: body,
+            foot: [["", "", "", "", "", "", "", "TOTAL", fmtMoney(total), list.length + " nota(s)"]],
+            styles: { fontSize: 8, cellPadding: 2.2 }, headStyles: { fillColor: [13, 79, 99] }, footStyles: { fillColor: [253, 243, 215], textColor: [18, 37, 48], fontStyle: "bold" }, alternateRowStyles: { fillColor: [246, 249, 250] } });
+        }
+        /* Páginas com as imagens das notas */
+        var comImg = list.filter(function (n) { return n.img; });
+        comImg.forEach(function (n, idx) {
+          doc.addPage("a4", "portrait");
+          doc.setFontSize(13); doc.setTextColor(13, 79, 99);
+          doc.text("Anexo " + (idx + 1) + " — " + (n.nome || n.empresa || n.fornecedor || "Nota") + (n.numero ? " (Nº " + n.numero + ")" : ""), 14, 15);
+          doc.setFontSize(10); doc.setTextColor(90, 90, 90);
+          doc.text(fmt(parseDate(n.data)) + " · " + fmtMoney(n.valor) + ((n.empresa || n.fornecedor) ? " · " + (n.empresa || n.fornecedor) : "") + (n.recebedor ? " · Recebida por " + n.recebedor : "") + (n.descricao ? " · " + n.descricao : ""), 14, 21);
+          try { doc.addImage(n.img, "JPEG", 14, 26, 182, 182 * 1.15, undefined, "FAST"); } catch (e) { doc.text("Não foi possível incluir esta imagem no PDF.", 14, 30); }
+        });
+        doc.save("relatorio-de-notas.pdf");
+        toast("PDF gerado com a tabela e " + comImg.length + " imagem(ns) anexada(s).");
+      });
+
+      /* ---------------- Detalhes / histórico ---------------- */
+      function openDetail(id) {
+        var e = empById(id); if (!e) return;
+        var info = empInfo(e), recs = recsOf(id);
+        $("detailTitle").textContent = e.nome;
+        $("detailSub").textContent = [e.cargo, e.setor].filter(Boolean).join(" · ") || "Funcionário";
+        var html = "";
+        html += '<div class="emp-dates" style="margin-bottom:10px"><span>Admissão<br><strong>' + fmt(info.ini) + '</strong></span><span style="text-align:right">Fim da experiência<br><strong>' + fmt(info.fim) + "</strong></span></div>";
+        html += '<div class="bar ' + (e.status === "efetivado" ? "good" : info.fase === "vencido" ? "bad" : info.fase === "alerta" ? "warn" : "") + '"><div style="width:' + info.pct + '%"></div></div>';
+        html += '<p style="margin:10px 0 2px"><strong>Dia ' + Math.min(info.passados, e.prazo) + " de " + e.prazo + "</strong> · " + esc(diasTexto(e, info) || (e.status === "efetivado" ? "Efetivado em " + fmt(parseDate(e.decisaoData)) : "Desligado em " + fmt(parseDate(e.decisaoData)))) + "</p>";
+        if (e.telefone) html += '<p style="margin:2px 0">Telefone: <strong>' + esc(e.telefone) + "</strong></p>";
+        if (e.obs) html += '<p style="margin:2px 0;color:var(--ink-2)">' + esc(e.obs) + "</p>";
+        html += '<h4 style="margin:18px 0 8px;font-family:Sora,sans-serif">Histórico (' + recs.length + ")</h4>";
+        html += recs.length ? '<div class="timeline">' + recs.map(recItem).join("") + "</div>" : '<p style="color:var(--ink-2)">Nenhuma advertência nem atestado registrado para este funcionário.</p>';
+        $("detailBody").innerHTML = html;
+        var acts = "";
+        acts += '<button class="btn small" type="button" id="dAddAdv">+ Advertência</button>';
+        acts += '<button class="btn small" type="button" id="dAddAte">+ Atestado</button>';
+        acts += '<div class="spacer"></div>';
+        if (e.status === "experiencia") {
+          acts += '<button class="btn small" type="button" id="dEfet" style="color:var(--green);border-color:var(--green-line)">Efetivar</button>';
+          acts += '<button class="btn small" type="button" id="dDesl" style="color:var(--red);border-color:var(--red-line)">Desligar</button>';
+        }
+        acts += '<button class="btn small" type="button" data-close>Fechar</button>';
+        $("detailActions").innerHTML = acts;
+        $("detailActions").querySelector("[data-close]").addEventListener("click", function () { closeOverlay($("detailOverlay")); });
+        $("dAddAdv").addEventListener("click", function () { closeOverlay($("detailOverlay")); openRecModal("advertencia", id); });
+        $("dAddAte").addEventListener("click", function () { closeOverlay($("detailOverlay")); openRecModal("atestado", id); });
+        var ef = $("dEfet"); if (ef) ef.addEventListener("click", function () { decide(id, "efetivado"); });
+        var de = $("dDesl"); if (de) de.addEventListener("click", function () { decide(id, "desligado"); });
+        openOverlay("detailOverlay");
+      }
+
+      /* ---------------- Busca e filtros ---------------- */
+      $("empSearch").addEventListener("input", function () { empQuery = this.value; renderFuncionarios(); });
+      $("empFilters").addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-filter]"); if (!b) return;
+        empFilter = b.getAttribute("data-filter");
+        this.querySelectorAll(".chip").forEach(function (c) { c.classList.toggle("active", c === b); });
+        renderFuncionarios();
+      });
+
+      /* ---------------- Backup / CSV ---------------- */
+      function download(name, content, type) {
+        var blob = new Blob([content], { type: type });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a"); a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 800);
+      }
+      $("btnExport").addEventListener("click", function () {
+        var payload = { app: "controle-periodo-de-experiencia", versao: 2, exportadoEm: new Date().toISOString(), employees: state.employees, records: state.records, notes: state.notes || [] };
+        download("controle-experiencia-backup.json", JSON.stringify(payload, null, 2), "application/json");
+        toast("Backup baixado. Guarde o arquivo em local seguro.");
+      });
+      $("importFile").addEventListener("change", function () {
+        var f = this.files && this.files[0]; this.value = "";
+        if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var p = JSON.parse(String(reader.result));
+            if (!p || !Array.isArray(p.employees) || !Array.isArray(p.records)) throw new Error("formato");
+            askConfirm("Restaurar backup?", "Os dados atuais deste aparelho serão substituídos pelos " + p.employees.length + " funcionário(s) do arquivo de backup.", function () {
+              state = { employees: p.employees, records: p.records, notes: Array.isArray(p.notes) ? p.notes : [] };
+              saveState(); render(); toast("Backup restaurado com sucesso.");
+            });
+          } catch (err) { toast("Arquivo inválido. Escolha um backup gerado por este sistema."); }
+        };
+        reader.readAsText(f);
+      });
+      $("btnCsv").addEventListener("click", function () {
+        var sep = ";";
+        var lines = [["Nome", "Cargo", "Setor", "Admissão", "Prazo (dias)", "Fim da experiência", "Dia atual", "Dias restantes", "Situação", "Advertências", "Atestados", "Telefone"].join(sep)];
+        state.employees.forEach(function (e) {
+          var info = empInfo(e);
+          var sit = e.status === "efetivado" ? "Efetivado" : e.status === "desligado" ? "Desligado" : info.fase === "vencido" ? "Vencido" : info.fase === "alerta" ? "Em alerta (reta final)" : "Em experiência";
+          var row = [e.nome, e.cargo || "", e.setor || "", fmt(info.ini), e.prazo, fmt(info.fim), Math.min(info.passados, e.prazo), Math.max(info.restantes, 0), sit, recsOf(e.id, "advertencia").length, recsOf(e.id, "atestado").length, e.telefone || ""];
+          lines.push(row.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(sep));
+        });
+        download("relatorio-experiencia.csv", "﻿" + lines.join("\r\n"), "text/csv;charset=utf-8");
+        toast("Relatório em planilha baixado.");
+      });
+      $("btnWipe").addEventListener("click", function () {
+        askConfirm("Apagar todos os dados?", "Todos os funcionários, advertências, atestados e notas anexadas serão apagados deste aparelho. Essa ação não tem volta.", function () {
+          state = { employees: [], records: [], notes: [] }; saveState(); render(); toast("Todos os dados foram apagados.");
+        });
+      });
+
+      /* ---------------- Notificações ---------------- */
+      function notifyStatusText() {
+        var el = $("notifyStatus");
+        if (!("Notification" in window)) { el.textContent = "Este navegador não oferece notificações."; $("btnNotify").hidden = true; return; }
+        el.textContent = Notification.permission === "granted" ? "Notificações ativadas neste aparelho." :
+          Notification.permission === "denied" ? "Notificações bloqueadas no navegador." : "Ainda não ativadas.";
+        $("btnNotify").hidden = Notification.permission === "granted";
+      }
+      $("btnNotify").addEventListener("click", function () {
+        if (!("Notification" in window)) return;
+        Notification.requestPermission().then(function () { notifyStatusText(); maybeNotify(true); });
+      });
+      function maybeNotify(force) {
+        if (!("Notification" in window) || Notification.permission !== "granted") return;
+        var key = "exp-notif-" + toISO(today());
+        try { if (!force && sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch (e) {}
+        alertEmployees().forEach(function (x) {
+          var titulo = x.info.fase === "vencido" ? "Experiência vencida: " + x.e.nome : "Alerta de 40 dias: " + x.e.nome;
+          var corpo = x.info.fase === "vencido" ? "O prazo terminou em " + fmt(x.info.fim) + ". Decida a efetivação." : "A experiência termina em " + fmt(x.info.fim) + " (" + diasTexto(x.e, x.info).toLowerCase() + ").";
+          try { new Notification(titulo, { body: corpo, icon: "data:image/png;base64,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" }); } catch (e) {}
+        });
+      }
+
+      /* ---------------- Instalação (PWA) ---------------- */
+      var deferredPrompt = null;
+      function isStandalone() {
+        return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+      }
+      function updateInstallUI() {
+        var installed = isStandalone();
+        $("btnInstall").hidden = installed || !deferredPrompt;
+        $("btnInstallTop").hidden = installed;
+        if (installed) {
+          $("installStatus").textContent = "O sistema já está instalado neste aparelho. Ele abre pelo ícone na tela inicial ou na área de trabalho, mesmo sem internet.";
+          $("installSteps").hidden = true;
+        }
+      }
+      window.addEventListener("beforeinstallprompt", function (ev) { ev.preventDefault(); deferredPrompt = ev; updateInstallUI(); });
+      window.addEventListener("appinstalled", function () { deferredPrompt = null; updateInstallUI(); toast("Sistema instalado. Procure o ícone na tela inicial."); });
+      function tryInstall() {
+        if (deferredPrompt) {
+          var showInstallPrompt = deferredPrompt.prompt;
+          showInstallPrompt.call(deferredPrompt);
+          deferredPrompt.userChoice.then(function () { deferredPrompt = null; updateInstallUI(); });
+        } else {
+          goTab("backup");
+          toast("Use o menu do navegador: “Instalar app” ou “Adicionar à tela inicial”.");
+        }
+      }
+      $("btnInstall").addEventListener("click", tryInstall);
+      $("btnInstallTop").addEventListener("click", tryInstall);
+
+      /* ---------------- Início ---------------- */
+      render();
+      notifyStatusText();
+      updateInstallUI();
+      maybeNotify(false);
+    </script>
+  <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script></body>
+</html>
