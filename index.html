@@ -905,6 +905,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
           <input type="hidden" id="rTipo" />
           <div class="field" id="fldRecEmp">
             <label for="rEmp">Funcionário *</label>
+            <input type="search" id="rEmpSearch" placeholder="Buscar funcionário…" aria-label="Buscar funcionário" style="margin-bottom:6px" />
             <select id="rEmp"></select>
             <div class="err">Escolha o funcionário. Cadastre um funcionário primeiro, se a lista estiver vazia.</div>
           </div>
@@ -1052,6 +1053,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
           <div class="grid2">
             <div class="field">
               <label for="nEmp">Funcionário relacionado</label>
+              <input type="search" id="nEmpSearch" placeholder="Buscar funcionário…" aria-label="Buscar funcionário" style="margin-bottom:6px" />
               <select id="nEmp"><option value="">— Nenhum —</option></select>
             </div>
             <div class="field">
@@ -1218,6 +1220,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       }
 
       /* ---------------- Regras da experiência ---------------- */
+      function normTxt(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
       function empInfo(e) {
         var ini = parseDate(e.admissao);
         var fim = addDays(ini, e.prazo - 1);
@@ -1426,8 +1429,8 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         list = list.filter(function (e) {
           var info = empInfo(e);
           if (empQuery) {
-            var q = empQuery.toLowerCase();
-            var hay = (e.nome + " " + (e.cargo || "") + " " + (e.setor || "")).toLowerCase();
+            var q = normTxt(empQuery);
+            var hay = normTxt(e.nome + " " + (e.cargo || "") + " " + (e.setor || ""));
             if (hay.indexOf(q) === -1) return false;
           }
           if (empFilter === "todos") return true;
@@ -1497,9 +1500,9 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         return list.filter(function (n) {
           if (notaMesFiltro && String(n.data || "").slice(0, 7) !== notaMesFiltro) return false;
           if (notaQuery) {
-            var q = notaQuery.toLowerCase();
-            var hay = [n.nome, n.recebedor, n.empresa || n.fornecedor, n.numero, n.descricao, n.categoria, n.forma, n.obs].join(" ").toLowerCase();
-            var e = n.empId ? empById(n.empId) : null; if (e) hay += " " + e.nome.toLowerCase();
+            var q = normTxt(notaQuery);
+            var hay = normTxt([n.nome, n.recebedor, n.empresa || n.fornecedor, n.numero, n.descricao, n.categoria, n.forma, n.obs].join(" "));
+            var e = n.empId ? empById(n.empId) : null; if (e) hay += " " + normTxt(e.nome);
             if (hay.indexOf(q) === -1) return false;
           }
           return true;
@@ -1561,11 +1564,16 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         };
         reader.readAsDataURL(file);
       }
+      function empMatch(e, q) { if (!q) return true; return normTxt(e.nome + " " + (e.cargo || "") + " " + (e.setor || "")).indexOf(q) !== -1; }
       function fillNotaEmpSelect(selectedId) {
         var sel = $("nEmp");
-        sel.innerHTML = '<option value="">— Nenhum —</option>' + state.employees.map(function (e) {
+        var q = normTxt($("nEmpSearch").value);
+        var list = state.employees.filter(function (e) { return e.id === selectedId || empMatch(e, q); });
+        var opts = list.map(function (e) {
           return '<option value="' + e.id + '"' + (e.id === selectedId ? " selected" : "") + ">" + esc(e.nome) + "</option>";
         }).join("");
+        if (!list.length) opts = '<option value="" disabled>Nenhum funcionário encontrado</option>';
+        sel.innerHTML = '<option value="">— Nenhum —</option>' + opts;
       }
       function setNotaImage(dataUrl, name) {
         $("nImgData").value = dataUrl || "";
@@ -1586,6 +1594,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         $("nValor").value = n ? String(Number(n.valor) || 0).replace(".", ",") : "";
         $("nForma").value = n ? (n.forma || "PIX") : "PIX";
         $("nObs").value = n ? (n.obs || "") : "";
+        $("nEmpSearch").value = "";
         fillNotaEmpSelect(n ? n.empId : "");
         fillRecebedorList();
         setNotaImage(n ? (n.img || "") : (presetImg || ""), n ? (n.imgName || "imagem da nota") : (presetName || ""));
@@ -1722,7 +1731,10 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       /* ---------------- Modal registro ---------------- */
       function fillEmpSelect(selectedId) {
         var sel = $("rEmp");
-        sel.innerHTML = state.employees.map(function (e) {
+        var q = normTxt($("rEmpSearch").value);
+        var list = state.employees.filter(function (e) { return e.id === selectedId || empMatch(e, q); });
+        if (!list.length) { sel.innerHTML = '<option value="" disabled>Nenhum funcionário encontrado</option>'; return; }
+        sel.innerHTML = list.map(function (e) {
           return '<option value="' + e.id + '"' + (e.id === selectedId ? " selected" : "") + ">" + esc(e.nome) + "</option>";
         }).join("");
       }
@@ -1735,6 +1747,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         $("fldRecDias").hidden = isAdv;
         $("rMotivoLabel").textContent = isAdv ? "Motivo *" : "Motivo / CID *";
         $("rMotivo").placeholder = isAdv ? "Ex.: Atrasos repetidos" : "Ex.: CID J06 — infecção respiratória";
+        $("rEmpSearch").value = "";
         fillEmpSelect(empId || (state.employees[0] && state.employees[0].id));
         $("rData").value = toISO(today());
         $("rDias").value = 1;
@@ -2093,6 +2106,8 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
 
       /* ---------------- Busca e filtros ---------------- */
       $("empSearch").addEventListener("input", function () { empQuery = this.value; renderFuncionarios(); });
+      $("nEmpSearch").addEventListener("input", function () { fillNotaEmpSelect($("nEmp").value); });
+      $("rEmpSearch").addEventListener("input", function () { fillEmpSelect($("rEmp").value); });
       $("empFilters").addEventListener("click", function (ev) {
         var b = ev.target.closest("[data-filter]"); if (!b) return;
         empFilter = b.getAttribute("data-filter");
