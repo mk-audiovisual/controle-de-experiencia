@@ -4448,6 +4448,11 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
    exp_seg_fotos, exp_seg_inspecoes, exp_seg_checklists,
    exp_seg_checklist_itens (ver schema-seguranca.sql) e exp_pontos
    (ver schema-pontos.sql) e exp_exclusoes (ver schema-exclusoes.sql).
+   Remoção remota (v17): o pull também limpa do aparelho as cópias de
+   itens que outro aparelho apagou do banco — mas só depois de um ciclo
+   completo bem-sucedido, só itens que já estavam no mapa de sincronização,
+   só quando a tabela veio inteira (menos de 1000 linhas) e nunca o registro
+   de exclusões. A remoção é só local e nunca enfileira DELETE.
    ========================================================================== */
 (function () {
   "use strict";
@@ -4538,6 +4543,12 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
 
     /* ---------------- indicador de estado ---------------- */
     var syncState = { running: false, lastError: null, lastOk: null };
+    /* Só vira true depois de um ciclo completo (flush + pull de todas as
+       tabelas) bem-sucedido desde que o aplicativo abriu. O pull só limpa
+       cópias velhas apagadas no banco por outro aparelho depois disso:
+       no primeiro ciclo o aplicativo ainda está subindo os dados locais e
+       não confia no banco o bastante para apagar nada no aparelho. */
+    var cicloCompletoOK = false;
     function setStatus() {
       var s = el("syncStatus"); if (!s) return;
       var pend = loadOutbox().length;
@@ -4718,12 +4729,13 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       if (typeof navigator !== "undefined" && navigator.onLine === false) return Promise.resolve(false);
       var chain = Promise.resolve(true);
       var changed = false;
+      var todasOK = true; /* só vira false se alguma tabela falhar neste pull */
       TABLES.forEach(function (def) {
         chain = chain.then(function () {
           return req(SB_URL + "/rest/v1/" + def.table + "?select=*&limit=" + PULL_LIMIT, { method: "GET" }).then(function (r) {
-            if (!r.ok) return;
+            if (!r.ok) { todasOK = false; return; }
             return r.json().then(function (rows) {
-              if (!Array.isArray(rows)) return;
+              if (!Array.isArray(rows)) { todasOK = false; return; }
               var m = loadMeta();
               if (!m.map[def.key]) m.map[def.key] = {};
               rows.forEach(function (rrow) {
@@ -4737,9 +4749,40 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
                   changed = true;
                 }
               });
+              /* Limpeza de cópias velhas (v17): se um item que este aparelho
+                 já tinha foi apagado do banco por outro aparelho, ele sai
+                 daqui também — senão, ao editar a cópia velha, o upsert o
+                 ressuscitaria no banco. Proteções (não mexer sem pensar):
+                 - só depois de um ciclo completo bem-sucedido (flag);
+                 - nunca o registro de exclusões (só-crescente);
+                 - só quando o pull trouxe a tabela inteira (menos de 1000
+                   linhas; com o limite cheio pode haver mais fora da página);
+                 - só itens cuja chave está no mapa (já sincronizados ao
+                   banco alguma vez) e sem alteração pendente na outbox
+                   (um item criado/editado aqui entre o flush e o pull ainda
+                   não subiu — a fila prova isso e ele não pode sumir);
+                 - a remoção é só local: não enfileira DELETE (o banco já
+                   não tem a linha) e não passa pelo registrarExclusao. */
+              try {
+                if (cicloCompletoOK && def.key !== "exclusoes" && rows.length < PULL_LIMIT) {
+                  var remoto = {};
+                  rows.forEach(function (rrow) { remoto[String(rrow[def.keyCol])] = true; });
+                  var mapa = m.map[def.key] || {};
+                  var pendentes = {};
+                  loadOutbox().forEach(function (x) { pendentes[x.t + "|" + x.k] = true; });
+                  def.list().slice().forEach(function (item) {
+                    var k = keyOf(def, item);
+                    if (mapa[k] && !remoto[k] && !pendentes[def.table + "|" + k]) {
+                      removeLocalRow(def, k);
+                      delete m.map[def.key][k];
+                      changed = true;
+                    }
+                  });
+                }
+              } catch (e) { /* a limpeza nunca pode quebrar o pull */ }
               saveMeta(m);
-            }, function () {});
-          }, function () {});
+            }, function () { todasOK = false; });
+          }, function () { todasOK = false; });
         });
       });
       return chain.then(function () {
@@ -4747,7 +4790,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
           try { _expRawSave(); render(); } catch (e) {}
         }
         var m = loadMeta(); m.lastPull = nowIso(); saveMeta(m);
-        return true;
+        return todasOK;
       });
     }
     function applyRemoteRow(def, local) {
@@ -4766,6 +4809,25 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       if (def.key === "nomes") { if (!Array.isArray(state.nomesNotas)) state.nomesNotas = []; if (state.nomesNotas.indexOf(local.nome) === -1) state.nomesNotas.push(local.nome); return; }
       if (def.key === "exclusoes") { if (!Array.isArray(state.exclusoes)) state.exclusoes = []; var x0 = state.exclusoes.findIndex(function (x) { return x.id === local.id; }); if (x0 < 0) state.exclusoes.push(local); return; }
     }
+    /* Espelho do applyRemoteRow, para a limpeza de cópias velhas no pull
+       (v17): tira do estado local o item com a chave, sem tocar no banco.
+       Sem ramo para "exclusoes": o registro é só-crescente e nunca é
+       removido por aqui. */
+    function removeLocalRow(def, key) {
+      if (def.key === "employees") { if (!Array.isArray(state.employees)) return; var i = state.employees.findIndex(function (x) { return x.id === key; }); if (i >= 0) state.employees.splice(i, 1); return; }
+      if (def.key === "records") { if (!Array.isArray(state.records)) return; var j = state.records.findIndex(function (x) { return x.id === key; }); if (j >= 0) state.records.splice(j, 1); return; }
+      if (def.key === "notes") { if (!Array.isArray(state.notes)) return; var n = state.notes.findIndex(function (x) { return x.id === key; }); if (n >= 0) state.notes.splice(n, 1); return; }
+      if (def.key === "epiItens") { if (!state.epi || !Array.isArray(state.epi.itens)) return; var a = state.epi.itens.findIndex(function (x) { return x.id === key; }); if (a >= 0) state.epi.itens.splice(a, 1); return; }
+      if (def.key === "epiMovs") { if (!state.epi || !Array.isArray(state.epi.movs)) return; var b = state.epi.movs.findIndex(function (x) { return x.id === key; }); if (b >= 0) state.epi.movs.splice(b, 1); return; }
+      if (def.key === "segTreinamentos") { if (!state.seguranca || !Array.isArray(state.seguranca.treinamentos)) return; var t0 = state.seguranca.treinamentos.findIndex(function (x) { return x.id === key; }); if (t0 >= 0) state.seguranca.treinamentos.splice(t0, 1); return; }
+      if (def.key === "segFotos") { if (!state.seguranca || !Array.isArray(state.seguranca.relatoriosFoto)) return; var f0 = state.seguranca.relatoriosFoto.findIndex(function (x) { return x.id === key; }); if (f0 >= 0) state.seguranca.relatoriosFoto.splice(f0, 1); return; }
+      if (def.key === "segInspecoes") { if (!state.seguranca || !Array.isArray(state.seguranca.inspecoes)) return; var i0 = state.seguranca.inspecoes.findIndex(function (x) { return x.id === key; }); if (i0 >= 0) state.seguranca.inspecoes.splice(i0, 1); return; }
+      if (def.key === "segChecklists") { if (!state.seguranca || !Array.isArray(state.seguranca.checklists)) return; var c0 = state.seguranca.checklists.findIndex(function (x) { return x.id === key; }); if (c0 >= 0) state.seguranca.checklists.splice(c0, 1); return; }
+      if (def.key === "segCheckItens") { if (!state.seguranca || !state.seguranca.checklistItens || typeof state.seguranca.checklistItens !== "object") return; Object.keys(state.seguranca.checklistItens).forEach(function (cat) { var arr = state.seguranca.checklistItens[cat]; if (!Array.isArray(arr)) return; var ci0 = arr.findIndex(function (x) { return x.id === key; }); if (ci0 >= 0) arr.splice(ci0, 1); }); return; }
+      if (def.key === "segCertificados") { if (!state.seguranca || !Array.isArray(state.seguranca.certificados)) return; var cc0 = state.seguranca.certificados.findIndex(function (x) { return x.id === key; }); if (cc0 >= 0) state.seguranca.certificados.splice(cc0, 1); return; }
+      if (def.key === "pontos") { if (!Array.isArray(state.pontos)) return; var p0 = state.pontos.findIndex(function (x) { return x.id === key; }); if (p0 >= 0) state.pontos.splice(p0, 1); return; }
+      if (def.key === "nomes") { if (!Array.isArray(state.nomesNotas)) return; var ni = state.nomesNotas.indexOf(key); if (ni >= 0) state.nomesNotas.splice(ni, 1); return; }
+    }
 
     /* ---------------- ciclo completo ---------------- */
     var flushTimer = null;
@@ -4779,8 +4841,9 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       syncState.running = true; setStatus();
       flushOutbox().then(function (flushed) {
         if (!flushed) { syncState.running = false; syncState.lastError = nowIso(); setStatus(); return; }
-        return pullAll().then(function () {
+        return pullAll().then(function (pullOK) {
           syncState.running = false; syncState.lastError = null;
+          if (pullOK) cicloCompletoOK = true; /* primeiro ciclo completo: o pull passa a limpar cópias velhas */
           var m = loadMeta(); m.lastOk = nowIso(); saveMeta(m);
           setStatus();
         });
