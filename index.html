@@ -351,6 +351,233 @@
     </style>
   </head>
   <body>
+<!-- TRAVA DE LOGIN — Central de Uso MK (Supabase) -->
+<style>
+#mk-gate{position:fixed;inset:0;z-index:2147483647;background:#0b1220;color:#e8ecf4;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+#mk-gate *{box-sizing:border-box}
+#mk-gate .mk-box{width:100%;max-width:360px;background:#111a2e;border:1px solid #d4af37;border-radius:16px;padding:24px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#mk-gate h1{font-size:20px;margin:0 0 6px;color:#f5d76e}
+#mk-gate p{font-size:14px;color:#aab4c8;margin:0 0 14px;line-height:1.5}
+#mk-gate input{width:100%;padding:12px;border-radius:10px;border:1px solid #33415e;background:#0a0f1e;color:#fff;font-size:16px;margin-bottom:10px}
+#mk-gate button{width:100%;padding:12px;border-radius:10px;border:none;background:#d4af37;color:#111;font-weight:bold;font-size:16px;cursor:pointer}
+#mk-gate button:disabled{opacity:.5;cursor:not-allowed}
+#mk-gate .mk-link{background:none;border:none;color:#7fb3ff;font-size:13px;cursor:pointer;margin-top:12px;padding:6px;width:auto}
+#mk-gate .mk-err{color:#ff8a8a;font-size:13px;min-height:18px;margin:4px 0 8px}
+#mk-gate .mk-ok{color:#7be495;font-size:13px;min-height:18px;margin:4px 0 8px}
+#mk-gate .mk-logo{font-size:40px;margin-bottom:8px}
+#mk-gate .mk-spin{width:34px;height:34px;border:3px solid #33415e;border-top-color:#d4af37;border-radius:50%;margin:14px auto;animation:mkspin 1s linear infinite}
+@keyframes mkspin{to{transform:rotate(360deg)}}
+</style>
+<div id="mk-gate" role="dialog" aria-label="Acesso restrito">
+  <div class="mk-box" id="mk-gate-check">
+    <div class="mk-logo">🔒</div>
+    <h1>Verificando acesso...</h1>
+    <div class="mk-spin"></div>
+    <p>Um momento, conferindo com a Central.</p>
+  </div>
+  <div class="mk-box" id="mk-gate-locked" style="display:none">
+    <div class="mk-logo">⛔</div>
+    <h1>Sistema travado</h1>
+    <p>Este sistema foi travado pelo administrador. Fale com o Claudinho para liberar o acesso.</p>
+  </div>
+  <div class="mk-box" id="mk-gate-login" style="display:none">
+    <div class="mk-logo">🔐</div>
+    <h1>Entrar no sistema</h1>
+    <p>Digite seu login e sua senha para continuar.</p>
+    <input id="mk-gate-user" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
+    <input id="mk-gate-pass" type="password" placeholder="Senha" autocomplete="current-password">
+    <div class="mk-err" id="mk-gate-err"></div>
+    <button id="mk-gate-btn" type="button">Entrar</button>
+    <button class="mk-link" id="mk-gate-forgot-link" type="button">Esqueci a senha</button>
+  </div>
+  <div class="mk-box" id="mk-gate-forgot" style="display:none">
+    <div class="mk-logo">🔑</div>
+    <h1>Esqueci a senha</h1>
+    <p>Digite seu login e uma nova senha. O administrador precisa aprovar na Central.</p>
+    <input id="mk-gate-fuser" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
+    <input id="mk-gate-fpass" type="password" placeholder="Nova senha" autocomplete="new-password">
+    <div class="mk-err" id="mk-gate-ferr"></div>
+    <div class="mk-ok" id="mk-gate-fok"></div>
+    <button id="mk-gate-fbtn" type="button">Pedir nova senha</button>
+    <button class="mk-link" id="mk-gate-back-link" type="button">Voltar para o login</button>
+  </div>
+</div>
+<script>
+(function(){
+"use strict";
+var APP = "controle-de-experiencia";
+var SB_URL = "https://pxgseazqbdsiqinrosio.supabase.co";
+var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4Z3NlYXpxYmRzaXFpbnJvc2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTMwNzksImV4cCI6MjExMjQ4OTA3OX0.D00byY4-gl_cq_DErYjOj2E335kQTkjDSz4e8VXgTPo";
+var SES_KEY = "mk-sessao-" + APP;
+var TRAVA_KEY = "mk-trava-" + APP;
+var LOGINS_KEY = "mk-logins-" + APP;
+var BLOQ_KEY = "mk-bloq-" + APP;
+var SES_HORAS = 12;
+var MAX_TENT = 5;
+var BLOQ_MIN = 15;
+function $(id){ return document.getElementById(id); }
+function lsGet(k){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } }
+function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+function show(id){ ["mk-gate-check","mk-gate-locked","mk-gate-login","mk-gate-forgot"].forEach(function(x){ var el = $(x); if(el) el.style.display = (x === id) ? "" : "none"; }); }
+function liberar(){ var g = $("mk-gate"); if(g) g.style.display = "none"; }
+function headers(){ return { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" }; }
+function fetchTimeout(url, opts, ms){
+  var c = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var t = null;
+  if(c){ t = setTimeout(function(){ try { c.abort(); } catch(e){} }, ms || 5000); }
+  var o = opts || {};
+  if(c) o.signal = c.signal;
+  return fetch(url, o).then(function(r){ if(t) clearTimeout(t); return r; }, function(e){ if(t) clearTimeout(t); throw e; });
+}
+function sha256hex(str){
+  if(window.crypto && crypto.subtle && crypto.subtle.digest){
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)).then(function(buf){
+      return Array.from(new Uint8Array(buf)).map(function(b){ return ("0" + b.toString(16)).slice(-2); }).join("");
+    });
+  }
+  return Promise.reject(new Error("SHA-256 indisponivel"));
+}
+function temSistema(sistemas, codigo){
+  if(!sistemas) return false;
+  return String(sistemas).split(",").map(function(s){ return s.trim(); }).indexOf(codigo) !== -1;
+}
+function sessaoValida(){
+  var s = lsGet(SES_KEY);
+  return !!(s && s.nome && s.exp && Date.now() < s.exp);
+}
+function bloqueioAtivo(){
+  var b = lsGet(BLOQ_KEY);
+  if(b && b.ate && Date.now() < b.ate){ return Math.ceil((b.ate - Date.now()) / 60000); }
+  if(b && b.ate && Date.now() >= b.ate){ lsDel(BLOQ_KEY); }
+  return 0;
+}
+function registrarFalha(){
+  var b = lsGet(BLOQ_KEY) || { n: 0, ate: 0 };
+  b.n = (b.n || 0) + 1;
+  if(b.n >= MAX_TENT){ b.ate = Date.now() + BLOQ_MIN * 60000; b.n = 0; }
+  lsSet(BLOQ_KEY, b);
+  return bloqueioAtivo();
+}
+function validarLogin(registro, senhaHash){
+  if(!registro) return false;
+  if(registro.ativo !== true) return false;
+  if(!temSistema(registro.sistemas, APP)) return false;
+  return String(registro.senha_hash || "") === String(senhaHash || "");
+}
+function entrar(){
+  var mins = bloqueioAtivo();
+  var errEl = $("mk-gate-err");
+  if(mins > 0){ errEl.textContent = "Muitas tentativas erradas. Tente novamente em " + mins + " min."; return; }
+  var login = ($("mk-gate-user").value || "").trim().toLowerCase();
+  var senha = $("mk-gate-pass").value || "";
+  if(!login || !senha){ errEl.textContent = "Digite o login e a senha."; return; }
+  var btn = $("mk-gate-btn");
+  btn.disabled = true; btn.textContent = "Entrando...";
+  errEl.textContent = "";
+  sha256hex(login + "|" + senha).then(function(hash){
+    return fetchTimeout(SB_URL + "/rest/v1/logins?login=eq." + encodeURIComponent(login) + "&select=senha_hash,sistemas,ativo,nome", { headers: headers() }, 5000)
+      .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then(function(rows){
+        var reg = (rows && rows[0]) || null;
+        if(validarLogin(reg, hash)){ return { ok: true, nome: reg.nome }; }
+        return { ok: false };
+      })
+      .catch(function(){
+        var cache = lsGet(LOGINS_KEY) || [];
+        var reg2 = null;
+        for(var i = 0; i < cache.length; i++){ if(cache[i].login === login){ reg2 = cache[i]; break; } }
+        if(reg2 && validarLogin(reg2, hash)){ return { ok: true, nome: reg2.nome, offline: true }; }
+        if(!reg2){ throw new Error("sem-conexao"); }
+        return { ok: false };
+      });
+  }).then(function(res){
+    btn.disabled = false; btn.textContent = "Entrar";
+    if(res && res.ok){
+      lsSet(SES_KEY, { nome: res.nome, exp: Date.now() + SES_HORAS * 3600 * 1000 });
+      liberar();
+    } else {
+      var m = registrarFalha();
+      if(m > 0){ errEl.textContent = "Login ou senha errados. Aparelho bloqueado por " + BLOQ_MIN + " minutos."; }
+      else { errEl.textContent = "Login ou senha errados."; }
+    }
+  }).catch(function(e){
+    btn.disabled = false; btn.textContent = "Entrar";
+    if(e && e.message === "sem-conexao"){ errEl.textContent = "Sem internet. Verifique a conexao e tente novamente."; }
+    else { errEl.textContent = "Nao consegui verificar. Tente novamente."; }
+  });
+}
+function pedirReset(){
+  var login = ($("mk-gate-fuser").value || "").trim().toLowerCase();
+  var nova = $("mk-gate-fpass").value || "";
+  var errEl = $("mk-gate-ferr"), okEl = $("mk-gate-fok");
+  errEl.textContent = ""; okEl.textContent = "";
+  if(!login || !nova){ errEl.textContent = "Digite o login e a nova senha."; return; }
+  if(nova.length < 4){ errEl.textContent = "A nova senha precisa ter ao menos 4 caracteres."; return; }
+  var btn = $("mk-gate-fbtn");
+  btn.disabled = true; btn.textContent = "Enviando...";
+  fetchTimeout(SB_URL + "/rest/v1/logins?login=eq." + encodeURIComponent(login) + "&select=login", { headers: headers() }, 5000)
+    .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
+    .then(function(rows){
+      if(!rows || !rows.length){ throw new Error("login-nao-encontrado"); }
+      return sha256hex(login + "|" + nova);
+    })
+    .then(function(hash){
+      return fetchTimeout(SB_URL + "/rest/v1/reset_solicitacoes", { method: "POST", headers: headers(), body: JSON.stringify({ login: login, nova_senha_hash: hash, status: "pendente" }) }, 5000);
+    })
+    .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r; })
+    .then(function(){
+      btn.disabled = false; btn.textContent = "Pedir nova senha";
+      okEl.textContent = "Pedido enviado. O administrador precisa aprovar na Central.";
+    })
+    .catch(function(e){
+      btn.disabled = false; btn.textContent = "Pedir nova senha";
+      if(e && e.message === "login-nao-encontrado"){ errEl.textContent = "Login nao encontrado."; }
+      else { errEl.textContent = "Sem internet ou erro ao enviar. Tente novamente."; }
+    });
+}
+function main(){
+  $("mk-gate-btn").addEventListener("click", entrar);
+  $("mk-gate-user").addEventListener("keydown", function(e){ if(e.key === "Enter"){ $("mk-gate-pass").focus(); } });
+  $("mk-gate-pass").addEventListener("keydown", function(e){ if(e.key === "Enter"){ entrar(); } });
+  $("mk-gate-forgot-link").addEventListener("click", function(){ show("mk-gate-forgot"); });
+  $("mk-gate-back-link").addEventListener("click", function(){ show("mk-gate-login"); });
+  $("mk-gate-fbtn").addEventListener("click", pedirReset);
+  show("mk-gate-check");
+  fetchTimeout(SB_URL + "/rest/v1/sistemas?codigo=eq." + encodeURIComponent(APP) + "&select=travado", { headers: headers() }, 5000)
+    .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
+    .then(function(rows){ return !!(rows && rows[0] && rows[0].travado === true); })
+    .catch(function(){ return null; })
+    .then(function(travado){
+      var cache = lsGet(TRAVA_KEY) || {};
+      if(travado === null){ travado = cache.travado === true; }
+      if(travado === true){
+        lsSet(TRAVA_KEY, { travado: true, temLogin: cache.temLogin === true, ts: Date.now() });
+        show("mk-gate-locked");
+        return;
+      }
+      if(sessaoValida()){ liberar(); return; }
+      return fetchTimeout(SB_URL + "/rest/v1/logins?ativo=eq.true&select=login,senha_hash,sistemas,ativo,nome", { headers: headers() }, 5000)
+        .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
+        .then(function(rows){
+          var lista = (rows || []).filter(function(x){ return temSistema(x.sistemas, APP); });
+          var temLogin = lista.length > 0;
+          lsSet(TRAVA_KEY, { travado: false, temLogin: temLogin, ts: Date.now() });
+          if(temLogin){ lsSet(LOGINS_KEY, lista); show("mk-gate-login"); }
+          else { lsDel(LOGINS_KEY); liberar(); }
+        })
+        .catch(function(){
+          var c2 = lsGet(TRAVA_KEY) || {};
+          if(c2.temLogin === true){ show("mk-gate-login"); }
+          else { liberar(); }
+        });
+    })
+    .catch(function(){ liberar(); });
+}
+try { main(); } catch(e){ try { liberar(); } catch(e2){} }
+})();
+</script>
+
     <div class="toolbar">
       <div class="toolbar-in">
         <nav class="tabs" aria-label="Seções do sistema">
@@ -374,6 +601,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><rect x="8" y="13" width="8" height="6" rx="1"/><circle cx="12" cy="16" r="1"/></svg>
             Notas <span class="count" id="tabNotesCount" hidden>0</span>
           </button>
+          <button class="tab" data-tab="epi" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-1.5A8 8 0 0 1 10 6.6V5a2 2 0 0 1 4 0v1.6a8 8 0 0 1 6 7.9V16"/><path d="M2 16h20v2a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/></svg>
+            EPI <span class="count" id="tabEpiCount" hidden>0</span>
+          </button>
           <button class="tab" data-tab="backup" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
             Backup e instalação
@@ -391,6 +622,8 @@
     </div>
 
     <div class="wrap">
+      <datalist id="listaRecebedores"></datalist>
+
       <!-- ================= PAINEL ================= -->
       <section class="view active" id="view-painel">
         <div id="alertArea"></div>
@@ -484,6 +717,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             Nova nota
           </button>
+          <button class="btn" type="button" id="btnNomes">Gerenciar nomes</button>
         </div>
         <p class="hint">Anexe a foto da nota, do recibo ou do comprovante e preencha os dados de cada nota: nome, data, nome da pessoa que recebeu a nota, nome da empresa e valor. Cada anexo entra automaticamente na tabela de relatório abaixo — a mesma tabela que sai no PDF e na planilha Excel.</p>
 
@@ -518,6 +752,35 @@
           <div id="notasTableArea"></div>
         </div>
         <div id="notasEmpty" style="margin-top:12px"></div>
+      </section>
+
+      <!-- ================= EPI ================= -->
+      <section class="view" id="view-epi">
+        <div class="section-head">
+          <h2>Controle de EPI</h2>
+          <div class="spacer"></div>
+          <button class="btn primary" type="button" id="btnNewEpiItem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Novo item de EPI
+          </button>
+        </div>
+        <p class="hint">Estoque de equipamentos de proteção individual: cadastre o item, registre o que chegou (entrada) e o que saiu (saída, com quem retirou). O estoque atual é entradas menos saídas.</p>
+        <div class="stats" id="epiStats"></div>
+        <div class="table-wrap" style="margin-top:14px">
+          <div class="table-title">
+            <strong>Estoque atual</strong>
+            <span id="epiStockSub"></span>
+          </div>
+          <div id="epiStockArea"></div>
+        </div>
+        <div id="epiEmpty"></div>
+        <div class="table-wrap" style="margin-top:18px">
+          <div class="table-title">
+            <strong>Histórico de movimentações</strong>
+            <span id="epiHistSub"></span>
+          </div>
+          <div id="epiHistArea"></div>
+        </div>
       </section>
 
       <!-- ================= BACKUP ================= -->
@@ -753,7 +1016,8 @@
           </div>
           <div class="field" id="fldNotaRecebedor">
             <label for="nRecebedor">Nome da pessoa que recebeu a nota *</label>
-            <input type="text" id="nRecebedor" placeholder="Ex.: Nome completo de quem recebeu a nota" />
+            <input type="text" id="nRecebedor" list="listaRecebedores" placeholder="Ex.: Nome completo de quem recebeu a nota" autocomplete="off" />
+            <div style="margin-top:6px"><button class="btn small ghost" type="button" id="btnNomesForm">Gerenciar nomes</button></div>
             <div class="err">Informe o nome da pessoa que recebeu a nota.</div>
           </div>
           <div class="field" id="fldNotaFornecedor">
@@ -812,6 +1076,92 @@
       </div>
     </div>
 
+    <!-- ============ MODAL ITEM DE EPI ============ -->
+    <div class="overlay" id="epiItemOverlay" role="dialog" aria-modal="true" aria-labelledby="epiItemTitle">
+      <div class="modal" style="max-width:520px">
+        <h3 id="epiItemTitle">Novo item de EPI</h3>
+        <p class="sub">Cadastre o equipamento de proteção individual que você quer controlar no estoque.</p>
+        <form id="epiItemForm" novalidate>
+          <input type="hidden" id="epiItemId" />
+          <div class="field" id="fldEpiNome">
+            <label for="epiItemNome">Nome do EPI *</label>
+            <input type="text" id="epiItemNome" placeholder="Ex.: Capacete, luva, óculos, bota" />
+            <div class="err">Informe o nome do EPI.</div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="epiItemUnidade">Unidade</label>
+              <select id="epiItemUnidade"><option value="un">unidade (un)</option><option value="par">par</option><option value="caixa">caixa</option><option value="pacote">pacote</option><option value="rolo">rolo</option></select>
+            </div>
+            <div class="field">
+              <label for="epiItemMinimo">Estoque mínimo (aviso)</label>
+              <input type="number" id="epiItemMinimo" min="0" step="1" value="0" />
+            </div>
+          </div>
+          <div class="modal-actions">
+            <div class="spacer"></div>
+            <button class="btn" type="button" data-close>Cancelar</button>
+            <button class="btn primary" type="submit">Salvar item</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============ MODAL MOVIMENTAÇÃO DE EPI ============ -->
+    <div class="overlay" id="epiMovOverlay" role="dialog" aria-modal="true" aria-labelledby="epiMovTitle">
+      <div class="modal" style="max-width:520px">
+        <h3 id="epiMovTitle">Registrar entrada</h3>
+        <p class="sub" id="epiMovSub"></p>
+        <form id="epiMovForm" novalidate>
+          <input type="hidden" id="epiMovItemId" />
+          <input type="hidden" id="epiMovTipo" />
+          <div class="grid2">
+            <div class="field" id="fldEpiMovData">
+              <label for="epiMovData">Data *</label>
+              <input type="date" id="epiMovData" />
+              <div class="err">Informe a data.</div>
+            </div>
+            <div class="field" id="fldEpiMovQtd">
+              <label for="epiMovQtd">Quantidade *</label>
+              <input type="number" id="epiMovQtd" min="1" step="1" placeholder="Ex.: 10" />
+              <div class="err">Informe uma quantidade maior que zero.</div>
+            </div>
+          </div>
+          <div class="field" id="fldEpiMovQuem">
+            <label for="epiMovQuem">Quem retirou *</label>
+            <input type="text" id="epiMovQuem" list="listaRecebedores" placeholder="Nome de quem retirou o EPI" autocomplete="off" />
+            <div class="err">Informe quem retirou.</div>
+          </div>
+          <div class="field">
+            <label for="epiMovObs">Observação</label>
+            <input type="text" id="epiMovObs" placeholder="Ex.: Entrega para a obra Lote 22" />
+          </div>
+          <div class="modal-actions">
+            <div class="spacer"></div>
+            <button class="btn" type="button" data-close>Cancelar</button>
+            <button class="btn primary" type="submit">Registrar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============ MODAL GERENCIAR NOMES ============ -->
+    <div class="overlay" id="nomesOverlay" role="dialog" aria-modal="true" aria-labelledby="nomesTitle">
+      <div class="modal" style="max-width:520px">
+        <h3 id="nomesTitle">Gerenciar nomes</h3>
+        <p class="sub">Estes são os nomes que aparecem como sugestão no campo “Nome da pessoa que recebeu a nota”. Os nomes dos funcionários cadastrados já aparecem automaticamente e são gerenciados na aba Funcionários.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input type="text" id="novoNomeInput" placeholder="Nome completo para adicionar" style="flex:1;min-width:180px" />
+          <button class="btn primary" type="button" id="btnAddNome">Adicionar nome</button>
+        </div>
+        <div class="list" id="nomesList" style="margin-top:14px"></div>
+        <div class="modal-actions">
+          <div class="spacer"></div>
+          <button class="btn primary" type="button" data-close>Pronto</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ============ MODAL VER IMAGEM ============ -->
     <div class="overlay" id="viewerOverlay" role="dialog" aria-modal="true" aria-labelledby="viewerTitle">
       <div class="modal" style="max-width:720px">
@@ -843,11 +1193,13 @@
             var p = JSON.parse(raw);
             if (p && Array.isArray(p.employees) && Array.isArray(p.records)) {
               if (!Array.isArray(p.notes)) p.notes = [];
+              if (!p.epi || !Array.isArray(p.epi.itens) || !Array.isArray(p.epi.movs)) p.epi = { itens: [], movs: [] };
+              if (!Array.isArray(p.nomesNotas)) p.nomesNotas = seedNomesFromNotes(p.notes);
               return p;
             }
           }
         } catch (e) {}
-        return { employees: [], records: [], notes: [] };
+        return { employees: [], records: [], notes: [], epi: { itens: [], movs: [] }, nomesNotas: [] };
       }
       function saveState() {
         try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
@@ -995,7 +1347,7 @@
       }
 
       function render() {
-        renderPainel(); renderFuncionarios(); renderRecords(); renderNotas(); renderBackupInfo(); updateTabBadge();
+        renderPainel(); renderFuncionarios(); renderRecords(); renderNotas(); renderEpi(); renderBackupInfo(); updateTabBadge(); fillRecebedorList();
       }
 
       function alertEmployees() {
@@ -1123,7 +1475,9 @@
         el.textContent = "Hoje o sistema guarda " + state.employees.length + " funcionário(s), " +
           state.records.filter(function (r) { return r.tipo === "advertencia"; }).length + " advertência(s), " +
           state.records.filter(function (r) { return r.tipo === "atestado"; }).length + " atestado(s) e " +
-          (state.notes ? state.notes.length : 0) + " nota(s) anexada(s) neste aparelho.";
+          (state.notes ? state.notes.length : 0) + " nota(s) anexada(s) neste aparelho. Também guarda " +
+          ((state.epi && state.epi.itens) || []).length + " item(ns) de EPI e " +
+          ((state.epi && state.epi.movs) || []).length + " movimentação(ões) de EPI.";
       }
 
       /* ---------------- Notas anexadas / Relatório ---------------- */
@@ -1233,6 +1587,7 @@
         $("nForma").value = n ? (n.forma || "PIX") : "PIX";
         $("nObs").value = n ? (n.obs || "") : "";
         fillNotaEmpSelect(n ? n.empId : "");
+        fillRecebedorList();
         setNotaImage(n ? (n.img || "") : (presetImg || ""), n ? (n.imgName || "imagem da nota") : (presetName || ""));
         if (presetName) $("nImgName").textContent = presetName;
         ["fldNotaNome", "fldNotaData", "fldNotaRecebedor", "fldNotaFornecedor", "fldNotaValor"].forEach(function (i) { $(i).classList.remove("invalid"); });
@@ -1268,6 +1623,30 @@
           askConfirm("Excluir registro?", "Esse registro será apagado do histórico do funcionário.", function () {
             state.records = state.records.filter(function (r) { return r.id !== id; });
             saveState(); render(); toast("Registro excluído.");
+          });
+        }
+        if (act === "epientrada") openEpiMovModal(id, "entrada");
+        if (act === "episaida") openEpiMovModal(id, "saida");
+        if (act === "epiedititem") openEpiItemModal(id);
+        if (act === "epidelitem") {
+          var itDel = epiItemById(id);
+          askConfirm("Excluir este EPI?", "O item " + (itDel ? itDel.nome : "") + " e todo o histórico de entradas e saídas dele serão apagados.", function () {
+            state.epi.itens = state.epi.itens.filter(function (x) { return x.id !== id; });
+            state.epi.movs = state.epi.movs.filter(function (m) { return m.itemId !== id; });
+            saveState(); render(); toast("Item de EPI excluído.");
+          });
+        }
+        if (act === "delmov") {
+          askConfirm("Excluir esta movimentação?", "O registro de entrada/saída será apagado e o estoque será recalculado.", function () {
+            state.epi.movs = state.epi.movs.filter(function (m) { return m.id !== id; });
+            saveState(); render(); toast("Movimentação excluída.");
+          });
+        }
+        if (act === "delnome") {
+          var nmDel = b.getAttribute("data-nome");
+          askConfirm("Excluir este nome?", "O nome " + nmDel + " deixará de aparecer como sugestão. As notas já salvas com esse nome não mudam.", function () {
+            state.nomesNotas = (state.nomesNotas || []).filter(function (x) { return x !== nmDel; });
+            saveState(); fillRecebedorList(); renderNomesList(); toast("Nome excluído da lista.");
           });
         }
         if (act === "viewnota") openViewer(id);
@@ -1403,6 +1782,7 @@
         $("fldNotaFornecedor").classList.toggle("invalid", !forn); if (!forn) ok = false;
         $("fldNotaValor").classList.toggle("invalid", !($("nValor").value.trim() && valor > 0)); if (!($("nValor").value.trim() && valor > 0)) ok = false;
         if (!ok) return;
+        addNomeNota(recebedor);
         var id = $("nId").value;
         var dados = {
           nome: nomeNota, data: data, numero: $("nNumero").value.trim(), recebedor: recebedor,
@@ -1532,6 +1912,185 @@
         openOverlay("detailOverlay");
       }
 
+      /* ---------------- Nomes de quem recebe a nota ---------------- */
+      function seedNomesFromNotes(notesArr) {
+        var nomes = [];
+        (notesArr || []).forEach(function (n) {
+          var r = (n.recebedor || "").trim();
+          if (r && nomes.indexOf(r) === -1) nomes.push(r);
+        });
+        return nomes;
+      }
+      function getNomesNotas() {
+        var nomes = [];
+        (state.nomesNotas || []).forEach(function (n) { if (n && nomes.indexOf(n) === -1) nomes.push(n); });
+        state.employees.forEach(function (e) { if (e.nome && nomes.indexOf(e.nome) === -1) nomes.push(e.nome); });
+        seedNomesFromNotes(state.notes).forEach(function (n) { if (nomes.indexOf(n) === -1) nomes.push(n); });
+        return nomes.sort(function (a, b) { return a.localeCompare(b, "pt-BR"); });
+      }
+      function addNomeNota(nome) {
+        nome = (nome || "").trim();
+        if (!nome) return;
+        if (!Array.isArray(state.nomesNotas)) state.nomesNotas = [];
+        var jaExiste = state.employees.some(function (e) { return e.nome === nome; }) || state.nomesNotas.indexOf(nome) !== -1;
+        if (!jaExiste) state.nomesNotas.push(nome);
+      }
+      function fillRecebedorList() {
+        var dl = $("listaRecebedores"); if (!dl) return;
+        dl.innerHTML = getNomesNotas().map(function (n) { return '<option value="' + esc(n) + '">'; }).join("");
+      }
+      function openNomesManager() {
+        renderNomesList();
+        openOverlay("nomesOverlay");
+        setTimeout(function () { $("novoNomeInput").focus(); }, 60);
+      }
+      function renderNomesList() {
+        var list = $("nomesList"); if (!list) return;
+        var nomes = (state.nomesNotas || []).slice().sort(function (a, b) { return a.localeCompare(b, "pt-BR"); });
+        if (!nomes.length) {
+          list.innerHTML = '<div class="empty"><strong>Nenhum nome extra cadastrado</strong>Os nomes dos funcionários já aparecem na lista. Adicione aqui outros nomes de pessoas que recebem notas.</div>';
+          return;
+        }
+        list.innerHTML = nomes.map(function (n) {
+          return '<div class="rec"><div class="rec-body"><input type="text" class="nome-row-input" data-nome="' + esc(n) + '" value="' + esc(n) + '" aria-label="Editar nome" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface)" /></div><div class="row-actions"><button class="btn small danger" type="button" data-act="delnome" data-nome="' + esc(n) + '">Excluir</button></div></div>';
+        }).join("");
+      }
+      function addNomeManager() {
+        var v = $("novoNomeInput").value.trim();
+        if (!v) { toast("Digite o nome para adicionar."); return; }
+        if ((state.nomesNotas || []).indexOf(v) !== -1 || state.employees.some(function (e) { return e.nome === v; })) { toast("Esse nome já está na lista."); return; }
+        addNomeNota(v);
+        $("novoNomeInput").value = "";
+        saveState(); fillRecebedorList(); renderNomesList();
+        toast("Nome adicionado à lista.");
+      }
+
+      /* ---------------- EPI — controle de estoque ---------------- */
+      function epiItemById(id) { return ((state.epi && state.epi.itens) || []).find(function (x) { return x.id === id; }) || null; }
+      function epiEstoque(itemId) {
+        var movs = ((state.epi && state.epi.movs) || []).filter(function (m) { return m.itemId === itemId; });
+        var ent = 0, sai = 0;
+        movs.forEach(function (m) { if (m.tipo === "entrada") ent += Number(m.qtd) || 0; else sai += Number(m.qtd) || 0; });
+        return { entradas: ent, saidas: sai, atual: ent - sai };
+      }
+      function epiMovsOrdenados() {
+        return ((state.epi && state.epi.movs) || []).slice().sort(function (a, b) { return (a.data < b.data ? 1 : a.data > b.data ? -1 : 0); });
+      }
+      function renderEpi() {
+        if (!$("epiStats")) return;
+        var itens = (state.epi && state.epi.itens) || [], movs = (state.epi && state.epi.movs) || [];
+        var totalUn = 0, abaixo = 0;
+        itens.forEach(function (it) { var st = epiEstoque(it.id); totalUn += st.atual; if ((it.minimo || 0) > 0 && st.atual < it.minimo) abaixo++; });
+        var mes = toISO(today()).slice(0, 7);
+        var entMes = movs.filter(function (m) { return m.tipo === "entrada" && String(m.data || "").slice(0, 7) === mes; }).reduce(function (s, m) { return s + (Number(m.qtd) || 0); }, 0);
+        var saiMes = movs.filter(function (m) { return m.tipo === "saida" && String(m.data || "").slice(0, 7) === mes; }).reduce(function (s, m) { return s + (Number(m.qtd) || 0); }, 0);
+        $("epiStats").innerHTML =
+          '<div class="stat"><div class="num">' + itens.length + '</div><div class="lbl">Itens de EPI</div><div class="sub">cadastrados no estoque</div></div>' +
+          '<div class="stat"><div class="num">' + totalUn + '</div><div class="lbl">Unidades em estoque</div><div class="sub">entradas menos saídas</div></div>' +
+          '<div class="stat"><div class="num" style="color:var(--green)">' + entMes + '</div><div class="lbl">Chegaram no mês</div><div class="sub">entradas deste mês</div></div>' +
+          '<div class="stat' + (abaixo ? " bad" : "") + '"><div class="num">' + saiMes + '</div><div class="lbl">Saíram no mês</div><div class="sub">saídas deste mês' + (abaixo ? " · " + abaixo + " item(ns) abaixo do mínimo" : "") + '</div></div>';
+        var badge = $("tabEpiCount");
+        badge.hidden = abaixo === 0; badge.textContent = abaixo;
+        if (!itens.length) {
+          $("epiStockArea").innerHTML = "";
+          $("epiEmpty").innerHTML = '<div class="empty"><strong>Nenhum EPI cadastrado ainda</strong>Toque em “Novo item de EPI” e cadastre o primeiro — capacete, luva, óculos, bota, protetor auricular…</div>';
+        } else {
+          $("epiEmpty").innerHTML = "";
+          var rows = itens.map(function (it) {
+            var st = epiEstoque(it.id);
+            var baixo = (it.minimo || 0) > 0 && st.atual < it.minimo;
+            return "<tr><td><strong>" + esc(it.nome) + "</strong></td><td>" + esc(it.unidade || "un") + "</td><td class='num'>" + st.entradas + "</td><td class='num'>" + st.saidas + "</td><td class='num'><strong>" + st.atual + "</strong></td><td>" + (baixo ? '<span class="badge bad">Abaixo do mínimo (' + (it.minimo || 0) + ')</span>' : '<span class="badge good">OK</span>') + "</td><td><div class='row-actions'><button class='btn small' type='button' data-act='epientrada' data-id='" + it.id + "' style='color:var(--green);border-color:var(--green-line)'>Entrada</button><button class='btn small' type='button' data-act='episaida' data-id='" + it.id + "'>Saída</button><button class='btn small ghost' type='button' data-act='epiedititem' data-id='" + it.id + "'>Editar</button><button class='btn small danger' type='button' data-act='epidelitem' data-id='" + it.id + "'>Excluir</button></div></td></tr>";
+          }).join("");
+          $("epiStockArea").innerHTML = '<table class="report" aria-label="Estoque de EPI"><thead><tr><th>Item</th><th>Unidade</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Estoque</th><th>Status</th><th>Ações</th></tr></thead><tbody>' + rows + '</tbody></table>';
+        }
+        $("epiStockSub").textContent = itens.length ? itens.length + " item(ns)" : "";
+        var hist = epiMovsOrdenados();
+        $("epiHistSub").textContent = hist.length ? hist.length + " movimentação(ões)" : "Nenhuma movimentação ainda";
+        if (!hist.length) { $("epiHistArea").innerHTML = ""; return; }
+        var hrows = hist.map(function (m) {
+          var it = epiItemById(m.itemId);
+          return "<tr><td style='white-space:nowrap'>" + fmt(parseDate(m.data)) + "</td><td><strong>" + esc(it ? it.nome : "Item removido") + "</strong></td><td>" + (m.tipo === "entrada" ? '<span class="badge good">Entrada</span>' : '<span class="badge warn">Saída</span>') + "</td><td class='num'><strong>" + (Number(m.qtd) || 0) + "</strong></td><td>" + esc(m.quem || "—") + "</td><td>" + esc(m.obs || "—") + "</td><td><div class='row-actions'><button class='btn small danger' type='button' data-act='delmov' data-id='" + m.id + "'>Excluir</button></div></td></tr>";
+        }).join("");
+        $("epiHistArea").innerHTML = '<table class="report" aria-label="Histórico de EPI"><thead><tr><th>Data</th><th>Item</th><th>Tipo</th><th class="num">Qtd</th><th>Quem retirou</th><th>Observação</th><th>Ações</th></tr></thead><tbody>' + hrows + '</tbody></table>';
+      }
+      function openEpiItemModal(id) {
+        var it = id ? epiItemById(id) : null;
+        $("epiItemTitle").textContent = it ? "Editar item de EPI" : "Novo item de EPI";
+        $("epiItemId").value = it ? it.id : "";
+        $("epiItemNome").value = it ? it.nome : "";
+        $("epiItemUnidade").value = it ? (it.unidade || "un") : "un";
+        $("epiItemMinimo").value = it ? String(it.minimo || 0) : "0";
+        $("fldEpiNome").classList.remove("invalid");
+        openOverlay("epiItemOverlay");
+        setTimeout(function () { $("epiItemNome").focus(); }, 60);
+      }
+      function openEpiMovModal(itemId, tipo) {
+        var it = epiItemById(itemId); if (!it) return;
+        var st = epiEstoque(itemId);
+        $("epiMovTitle").textContent = (tipo === "entrada" ? "Registrar entrada — " : "Registrar saída — ") + it.nome;
+        $("epiMovSub").textContent = "Estoque atual: " + st.atual + " " + (it.unidade || "un") + (tipo === "saida" ? " · a saída não pode ser maior que o estoque." : "");
+        $("epiMovItemId").value = itemId;
+        $("epiMovTipo").value = tipo;
+        $("epiMovData").value = toISO(today());
+        $("epiMovQtd").value = "";
+        $("epiMovQuem").value = "";
+        $("epiMovObs").value = "";
+        $("fldEpiMovQuem").style.display = tipo === "saida" ? "" : "none";
+        $("fldEpiMovData").classList.remove("invalid"); $("fldEpiMovQtd").classList.remove("invalid"); $("fldEpiMovQuem").classList.remove("invalid");
+        fillRecebedorList();
+        openOverlay("epiMovOverlay");
+        setTimeout(function () { $("epiMovQtd").focus(); }, 60);
+      }
+      $("btnNewEpiItem").addEventListener("click", function () { openEpiItemModal(null); });
+      $("epiItemForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var nome = $("epiItemNome").value.trim();
+        $("fldEpiNome").classList.toggle("invalid", !nome);
+        if (!nome) return;
+        var id = $("epiItemId").value;
+        var unidade = $("epiItemUnidade").value, minimo = Math.max(0, parseInt($("epiItemMinimo").value, 10) || 0);
+        if (!state.epi) state.epi = { itens: [], movs: [] };
+        if (id) { var it = epiItemById(id); if (it) { it.nome = nome; it.unidade = unidade; it.minimo = minimo; } toast("Item de EPI atualizado."); }
+        else { state.epi.itens.push({ id: uid(), nome: nome, unidade: unidade, minimo: minimo }); toast("Item de EPI cadastrado."); }
+        saveState(); render(); closeOverlay($("epiItemOverlay"));
+      });
+      $("epiMovForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var itemId = $("epiMovItemId").value, tipo = $("epiMovTipo").value;
+        var data = $("epiMovData").value, qtd = parseInt($("epiMovQtd").value, 10);
+        var quem = $("epiMovQuem").value.trim(), obs = $("epiMovObs").value.trim();
+        var ok = true;
+        $("fldEpiMovData").classList.toggle("invalid", !data); if (!data) ok = false;
+        $("fldEpiMovQtd").classList.toggle("invalid", !(qtd > 0)); if (!(qtd > 0)) ok = false;
+        var precisaQuem = tipo === "saida";
+        $("fldEpiMovQuem").classList.toggle("invalid", precisaQuem && !quem); if (precisaQuem && !quem) ok = false;
+        if (!ok) return;
+        if (tipo === "saida") {
+          var st = epiEstoque(itemId);
+          if (qtd > st.atual) { toast("Estoque insuficiente: só há " + st.atual + " em estoque."); return; }
+        }
+        if (!state.epi) state.epi = { itens: [], movs: [] };
+        state.epi.movs.push({ id: uid(), itemId: itemId, tipo: tipo, data: data, qtd: qtd, quem: tipo === "saida" ? quem : "", obs: obs });
+        if (tipo === "saida" && quem) addNomeNota(quem);
+        saveState(); render(); closeOverlay($("epiMovOverlay"));
+        toast(tipo === "entrada" ? "Entrada registrada no estoque." : "Saída registrada no estoque.");
+      });
+      $("btnNomes").addEventListener("click", openNomesManager);
+      $("btnNomesForm").addEventListener("click", openNomesManager);
+      $("btnAddNome").addEventListener("click", addNomeManager);
+      $("novoNomeInput").addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); addNomeManager(); } });
+      $("nomesList").addEventListener("change", function (ev) {
+        var inp = ev.target.closest(".nome-row-input"); if (!inp) return;
+        var antigo = inp.getAttribute("data-nome"), novo = inp.value.trim();
+        if (!novo) { inp.value = antigo; toast("O nome não pode ficar vazio."); return; }
+        if (novo === antigo) return;
+        var idx = (state.nomesNotas || []).indexOf(antigo);
+        if (idx === -1) return;
+        if (state.nomesNotas.indexOf(novo) !== -1 || state.employees.some(function (e) { return e.nome === novo; })) { toast("Esse nome já existe na lista."); inp.value = antigo; return; }
+        state.nomesNotas[idx] = novo;
+        saveState(); fillRecebedorList(); renderNomesList(); toast("Nome atualizado.");
+      });
+
       /* ---------------- Busca e filtros ---------------- */
       $("empSearch").addEventListener("input", function () { empQuery = this.value; renderFuncionarios(); });
       $("empFilters").addEventListener("click", function (ev) {
@@ -1550,7 +2109,7 @@
         setTimeout(function () { URL.revokeObjectURL(url); }, 800);
       }
       $("btnExport").addEventListener("click", function () {
-        var payload = { app: "controle-periodo-de-experiencia", versao: 2, exportadoEm: new Date().toISOString(), employees: state.employees, records: state.records, notes: state.notes || [] };
+        var payload = { app: "controle-periodo-de-experiencia", versao: 3, exportadoEm: new Date().toISOString(), employees: state.employees, records: state.records, notes: state.notes || [], epi: state.epi || { itens: [], movs: [] }, nomesNotas: state.nomesNotas || [] };
         download("controle-experiencia-backup.json", JSON.stringify(payload, null, 2), "application/json");
         toast("Backup baixado. Guarde o arquivo em local seguro.");
       });
@@ -1563,7 +2122,8 @@
             var p = JSON.parse(String(reader.result));
             if (!p || !Array.isArray(p.employees) || !Array.isArray(p.records)) throw new Error("formato");
             askConfirm("Restaurar backup?", "Os dados atuais deste aparelho serão substituídos pelos " + p.employees.length + " funcionário(s) do arquivo de backup.", function () {
-              state = { employees: p.employees, records: p.records, notes: Array.isArray(p.notes) ? p.notes : [] };
+              var epiBk = (p.epi && Array.isArray(p.epi.itens) && Array.isArray(p.epi.movs)) ? p.epi : { itens: [], movs: [] };
+              state = { employees: p.employees, records: p.records, notes: Array.isArray(p.notes) ? p.notes : [], epi: epiBk, nomesNotas: Array.isArray(p.nomesNotas) ? p.nomesNotas : seedNomesFromNotes(p.notes) };
               saveState(); render(); toast("Backup restaurado com sucesso.");
             });
           } catch (err) { toast("Arquivo inválido. Escolha um backup gerado por este sistema."); }
@@ -1583,8 +2143,8 @@
         toast("Relatório em planilha baixado.");
       });
       $("btnWipe").addEventListener("click", function () {
-        askConfirm("Apagar todos os dados?", "Todos os funcionários, advertências, atestados e notas anexadas serão apagados deste aparelho. Essa ação não tem volta.", function () {
-          state = { employees: [], records: [], notes: [] }; saveState(); render(); toast("Todos os dados foram apagados.");
+        askConfirm("Apagar todos os dados?", "Todos os funcionários, advertências, atestados, notas anexadas e o controle de EPI serão apagados deste aparelho. Essa ação não tem volta.", function () {
+          state = { employees: [], records: [], notes: [], epi: { itens: [], movs: [] }, nomesNotas: [] }; saveState(); render(); toast("Todos os dados foram apagados.");
         });
       });
 
@@ -1668,6 +2228,34 @@
     new MutationObserver(function(){ ensureCredit(); }).observe(document.body, {childList:true, subtree:true, characterData:true});
   }
   setInterval(ensureCredit, 5000);
+})();
+</script>
+<script>
+/* Rastreador de uso — Central de Uso MK (Supabase) */
+(function(){
+  var SB_URL = "https://pxgseazqbdsiqinrosio.supabase.co";
+  var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4Z3NlYXpxYmRzaXFpbnJvc2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTMwNzksImV4cCI6MjExMjQ4OTA3OX0.D00byY4-gl_cq_DErYjOj2E335kQTkjDSz4e8VXgTPo";
+  var APP = "controle-de-experiencia";
+  var device = null;
+  try {
+    device = localStorage.getItem("mk-device-id");
+    if(!device){ device = "d" + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("mk-device-id", device); }
+  } catch(e){ device = "anon"; }
+  function log(event){
+    try {
+      var body = { app: APP, event: event, device: device };
+      try { var s = JSON.parse(localStorage.getItem("mk-sessao-" + APP) || "null"); if(s && s.nome && s.exp && Date.now() < s.exp){ body.usuario = s.nome; } } catch(e){}
+      var hdrs = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json", "Prefer": "return=minimal" };
+      fetch(SB_URL + "/rest/v1/uso_mk", { method: "POST", headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json", "Prefer": "return=minimal" }, body: JSON.stringify(body) }).then(function(r){
+        if(!r.ok && body.usuario){
+          fetch(SB_URL + "/rest/v1/uso_mk", { method: "POST", headers: hdrs, body: JSON.stringify({ app: APP, event: event, device: device }) }).catch(function(){});
+        }
+      }).catch(function(){});
+    } catch(e){}
+  }
+  window.__mkLogUso = log;
+  if(document.readyState === "complete"){ log("abriu"); }
+  else { window.addEventListener("load", function(){ log("abriu"); }); }
 })();
 </script>
 </body>
