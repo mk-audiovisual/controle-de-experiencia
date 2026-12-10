@@ -16,6 +16,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <style>
       :root {
         color-scheme: light;
@@ -504,6 +505,26 @@ function temSistema(sistemas, codigo){
   if(!sistemas) return false;
   return String(sistemas).split(",").map(function(s){ return s.trim(); }).indexOf(codigo) !== -1;
 }
+function abasDoRegistro(reg){
+  if(!reg || reg.abas == null) return null;
+  var a = reg.abas;
+  if(typeof a === "string"){ try { a = JSON.parse(a); } catch(e){ return null; } }
+  if(!a || typeof a !== "object") return null;
+  var lista = a[APP];
+  if(!Array.isArray(lista) || !lista.length) return null;
+  return lista.map(function(x){ return String(x); });
+}
+function fetchJsonComAbas(url){
+  return fetchTimeout(url, { headers: headers() }, 5000)
+    .then(function(r){
+      if(r.ok) return r.json();
+      if(url.indexOf(",abas") !== -1){
+        return fetchTimeout(url.replace(",abas", ""), { headers: headers() }, 5000)
+          .then(function(r2){ if(!r2.ok) throw new Error("http " + r2.status); return r2.json(); });
+      }
+      throw new Error("http " + r.status);
+    });
+}
 function sessaoValida(){
   var s = lsGet(SES_KEY);
   return !!(s && s.nome && s.exp && Date.now() < s.exp);
@@ -538,26 +559,26 @@ function entrar(){
   btn.disabled = true; btn.textContent = "Entrando...";
   errEl.textContent = "";
   sha256hex(login + "|" + senha).then(function(hash){
-    return fetchTimeout(SB_URL + "/rest/v1/logins?login=eq." + encodeURIComponent(login) + "&select=senha_hash,sistemas,ativo,nome", { headers: headers() }, 5000)
-      .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
+    return fetchJsonComAbas(SB_URL + "/rest/v1/logins?login=eq." + encodeURIComponent(login) + "&select=senha_hash,sistemas,ativo,nome,abas")
       .then(function(rows){
         var reg = (rows && rows[0]) || null;
-        if(validarLogin(reg, hash)){ return { ok: true, nome: reg.nome }; }
+        if(validarLogin(reg, hash)){ return { ok: true, nome: reg.nome, abas: abasDoRegistro(reg) }; }
         return { ok: false };
       })
       .catch(function(){
         var cache = lsGet(LOGINS_KEY) || [];
         var reg2 = null;
         for(var i = 0; i < cache.length; i++){ if(cache[i].login === login){ reg2 = cache[i]; break; } }
-        if(reg2 && validarLogin(reg2, hash)){ return { ok: true, nome: reg2.nome, offline: true }; }
+        if(reg2 && validarLogin(reg2, hash)){ return { ok: true, nome: reg2.nome, abas: abasDoRegistro(reg2), offline: true }; }
         if(!reg2){ throw new Error("sem-conexao"); }
         return { ok: false };
       });
   }).then(function(res){
     btn.disabled = false; btn.textContent = "Entrar";
     if(res && res.ok){
-      lsSet(SES_KEY, { nome: res.nome, exp: Date.now() + SES_HORAS * 3600 * 1000 });
+      lsSet(SES_KEY, { nome: res.nome, exp: Date.now() + SES_HORAS * 3600 * 1000, abas: res.abas || null });
       liberar();
+      if(window.aplicarPermissoesAbas){ try { window.aplicarPermissoesAbas(); } catch(e){} }
     } else {
       var m = registrarFalha();
       if(m > 0){ errEl.textContent = "Login ou senha errados. Aparelho bloqueado por " + BLOQ_MIN + " minutos."; }
@@ -619,8 +640,7 @@ function main(){
         return;
       }
       if(sessaoValida()){ liberar(); return; }
-      return fetchTimeout(SB_URL + "/rest/v1/logins?ativo=eq.true&select=login,senha_hash,sistemas,ativo,nome", { headers: headers() }, 5000)
-        .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
+      return fetchJsonComAbas(SB_URL + "/rest/v1/logins?ativo=eq.true&select=login,senha_hash,sistemas,ativo,nome,abas")
         .then(function(rows){
           var lista = (rows || []).filter(function(x){ return temSistema(x.sistemas, APP); });
           var temLogin = lista.length > 0;
@@ -685,6 +705,10 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
           <button class="tab" data-tab="seguranca" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
             <span class="tab-lbl">Segurança do Trabalho</span> <span class="count" id="tabSegCount" hidden>0</span>
+          </button>
+          <button class="tab" data-tab="pontos" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            <span class="tab-lbl">Pontos</span> <span class="count" id="tabPontoCount" hidden>0</span>
           </button>
           <button class="tab" data-tab="backup" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
@@ -977,6 +1001,41 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
           <div class="list" id="checkList"></div>
           <div id="checkEmpty" style="margin-top:12px"></div>
         </div>
+      </section>
+
+      <!-- ================= PONTOS ================= -->
+      <section class="view" id="view-pontos">
+        <div class="section-head">
+          <h2>Cartão de ponto</h2>
+          <div class="spacer"></div>
+          <button class="btn" type="button" id="btnZipPontos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+            Baixar cartões do mês em ZIP
+          </button>
+          <select id="pontoZipMes" aria-label="Mês do ZIP" style="padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)"></select>
+          <button class="btn primary" type="button" id="btnNewPonto">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Novo cartão de ponto
+          </button>
+        </div>
+        <p class="hint">Guarde a foto do cartão de ponto de cada funcionário, mês a mês. Tire a foto pela câmera ou escolha da galeria — pode ser mais de uma foto por cartão, frente e verso. Para baixar tudo de uma vez, escolha o mês e toque em “Baixar cartões do mês em ZIP”.</p>
+
+        <div class="stats" id="pontoStats"></div>
+
+        <div class="controls" style="margin-top:16px">
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="pontoSearch" placeholder="Buscar por funcionário ou observação…" aria-label="Buscar cartão de ponto" />
+          </div>
+          <select id="pontoMesFiltro" aria-label="Filtrar por mês" style="padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)">
+            <option value="">Todos os meses</option>
+          </select>
+          <select id="pontoEmpFiltro" aria-label="Filtrar por funcionário" style="padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)">
+            <option value="">Todos os funcionários</option>
+          </select>
+        </div>
+        <div class="list" id="pontoList"></div>
+        <div id="pontoEmpty" style="margin-top:12px"></div>
       </section>
 
       <!-- ================= BACKUP ================= -->
@@ -1629,6 +1688,72 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       </div>
     </div>
 
+    <!-- ============ MODAL CARTÃO DE PONTO ============ -->
+    <div class="overlay" id="pontoOverlay" role="dialog" aria-modal="true" aria-labelledby="pontoModalTitle">
+      <div class="modal" style="max-width:680px">
+        <h3 id="pontoModalTitle">Novo cartão de ponto</h3>
+        <p class="sub">Escolha o funcionário e o mês referente e anexe a foto do cartão de ponto. Pode ser mais de uma foto — frente e verso.</p>
+        <form id="pontoForm" novalidate>
+          <input type="hidden" id="pontoId" />
+          <div class="field" id="fldPontoEmp">
+            <label for="pontoEmp">Funcionário *</label>
+            <input type="search" id="pontoEmpSearch" placeholder="Buscar funcionário…" aria-label="Buscar funcionário" style="margin-bottom:6px" />
+            <select id="pontoEmp"></select>
+            <div class="err">Escolha o funcionário. Cadastre um funcionário primeiro, se a lista estiver vazia.</div>
+          </div>
+          <div class="grid2">
+            <div class="field" id="fldPontoMes">
+              <label for="pontoMes">Mês referente *</label>
+              <input type="month" id="pontoMes" />
+              <div class="err">Informe o mês referente.</div>
+            </div>
+            <div class="field">
+              <label for="pontoData">Data do registro</label>
+              <input type="date" id="pontoData" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="pontoObs">Observação</label>
+            <textarea id="pontoObs" placeholder="Anotação sobre o cartão (opcional)"></textarea>
+          </div>
+          <div class="field">
+            <label>Fotos do cartão</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+              <label class="btn" for="pontoFiles" style="margin:0">Escolher fotos</label>
+              <input type="file" id="pontoFiles" accept="image/*" multiple class="sr-only" />
+              <button class="btn" type="button" id="pontoCameraBtn">Tirar foto</button>
+              <input type="file" id="pontoCamera" accept="image/*" capture="environment" class="sr-only" />
+              <span style="color:var(--ink-2);font-size:0.85rem;align-self:center">Pode escolher várias de uma vez</span>
+            </div>
+            <div class="list" id="pontoFotos"></div>
+            <div id="pontoFotosEmpty" style="color:var(--ink-2);font-size:0.9rem">Nenhuma foto anexada ainda. Toque em “Escolher fotos” ou “Tirar foto”.</div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn danger" type="button" id="btnDeletePonto" hidden>Excluir</button>
+            <div class="spacer"></div>
+            <button class="btn" type="button" data-close>Cancelar</button>
+            <button class="btn primary" type="submit">Salvar cartão</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============ VISUALIZADOR DA FOTO DO CARTÃO ============ -->
+    <div class="overlay" id="pontoViewerOverlay" role="dialog" aria-modal="true" aria-labelledby="pontoViewerTitle">
+      <div class="modal" style="max-width:720px">
+        <h3 id="pontoViewerTitle">Cartão de ponto</h3>
+        <p class="sub" id="pontoViewerSub"></p>
+        <img class="viewer-img" id="pontoViewerImg" alt="Foto do cartão de ponto ampliada" />
+        <div class="modal-actions">
+          <button class="btn" type="button" id="pontoViewerPrev">‹ Anterior</button>
+          <button class="btn" type="button" id="pontoViewerNext">Próxima ›</button>
+          <button class="btn" type="button" id="pontoViewerDownload">Baixar foto</button>
+          <div class="spacer"></div>
+          <button class="btn primary" type="button" data-close>Fechar</button>
+        </div>
+      </div>
+    </div>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script>
@@ -1648,11 +1773,12 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
               if (!p.epi || !Array.isArray(p.epi.itens) || !Array.isArray(p.epi.movs)) p.epi = { itens: [], movs: [] };
               if (!Array.isArray(p.nomesNotas)) p.nomesNotas = seedNomesFromNotes(p.notes);
               p.seguranca = validSeguranca(p.seguranca);
+              p.pontos = validPontos(p.pontos);
               return p;
             }
           }
         } catch (e) {}
-        return { employees: [], records: [], notes: [], epi: { itens: [], movs: [] }, nomesNotas: [], seguranca: defaultSeguranca() };
+        return { employees: [], records: [], notes: [], epi: { itens: [], movs: [] }, nomesNotas: [], seguranca: defaultSeguranca(), pontos: [] };
       }
       function saveState() {
         try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
@@ -1748,10 +1874,33 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         b.addEventListener("click", function () { goTab(b.getAttribute("data-goto")); });
       });
       function goTab(name) {
+        if (ABAS_TODAS.indexOf(name) !== -1 && abasLiberadas().indexOf(name) === -1) return;
         currentTab = name;
         document.querySelectorAll(".tab").forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-tab") === name); });
         document.querySelectorAll("section.view").forEach(function (s) { s.classList.toggle("active", s.id === "view-" + name); });
         window.scrollTo({ top: 0 });
+      }
+
+      /* ---------------- Permissões por aba ---------------- */
+      var ABAS_TODAS = ["painel", "funcionarios", "advertencias", "atestados", "notas", "epi", "seguranca", "pontos", "backup"];
+      function abasLiberadas() {
+        var s = sessaoAtual();
+        if (!s || !s.abas || !s.abas.length) return ABAS_TODAS.slice();
+        return ABAS_TODAS.filter(function (t) { return s.abas.indexOf(t) !== -1; });
+      }
+      function aplicarPermissoesAbas() {
+        var ok = abasLiberadas();
+        document.querySelectorAll(".tab").forEach(function (t) {
+          var tab = t.getAttribute("data-tab");
+          t.style.display = (ok.indexOf(tab) !== -1) ? "" : "none";
+        });
+        document.querySelectorAll("[data-goto]").forEach(function (b) {
+          b.style.display = (ok.indexOf(b.getAttribute("data-goto")) !== -1) ? "" : "none";
+        });
+        var b1 = $("btnNewEmp"), b2 = $("btnNewEmp2");
+        if (b1) b1.style.display = (ok.indexOf("funcionarios") !== -1) ? "" : "none";
+        if (b2) b2.style.display = (ok.indexOf("funcionarios") !== -1) ? "" : "none";
+        if (ok.indexOf(currentTab) === -1) { goTab(ok[0]); }
       }
 
       /* ---------------- Perfil e Sair ---------------- */
@@ -1887,7 +2036,8 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       }
 
       function render() {
-        renderPainel(); renderFuncionarios(); renderRecords(); renderNotas(); renderEpi(); renderSeguranca(); renderBackupInfo(); updateTabBadge(); fillRecebedorList();
+        renderPainel(); renderFuncionarios(); renderRecords(); renderNotas(); renderEpi(); renderSeguranca(); renderPontos(); renderBackupInfo(); updateTabBadge(); fillRecebedorList();
+        aplicarPermissoesAbas();
       }
 
       function alertEmployees() {
@@ -2021,7 +2171,8 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
           ((state.seguranca && state.seguranca.treinamentos) || []).length + " treinamento(s), " +
           ((state.seguranca && state.seguranca.relatoriosFoto) || []).length + " relatório(s) fotográfico(s), " +
           ((state.seguranca && state.seguranca.inspecoes) || []).length + " inspeção(ões) e " +
-          ((state.seguranca && state.seguranca.checklists) || []).length + " checklist(s) de segurança do trabalho.";
+          ((state.seguranca && state.seguranca.checklists) || []).length + " checklist(s) de segurança do trabalho e " +
+          ((state.pontos || []).length) + " cartão(ões) de ponto.";
       }
 
       /* ---------------- Notas anexadas / Relatório ---------------- */
@@ -2249,6 +2400,16 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
           });
         }
         if (act === "segpdfcheck") pdfCheck(id);
+        if (act === "pontoview") { var pv = pontoById(id); var pvIdx = parseInt(b.getAttribute("data-foto") || "0", 10); if (pv && (pv.fotos || []).length) openPontoViewer(id, pvIdx); else if (pv) openPontoModal(id); }
+        if (act === "pontoedit") openPontoModal(id);
+        if (act === "pontodel") {
+          var pDel = pontoById(id);
+          var eDel = pDel && pDel.empId ? empById(pDel.empId) : null;
+          askConfirm("Excluir este cartão de ponto?", "O cartão de " + (eDel ? eDel.nome : "funcionário") + " do mês " + (pDel ? mesLabel(pDel.mes) : "") + " e as fotos dele serão apagados.", function () {
+            state.pontos = (state.pontos || []).filter(function (x) { return x.id !== id; });
+            saveState(); render(); toast("Cartão de ponto excluído.");
+          });
+        }
       });
       function decide(id, novoStatus) {
         var e = empById(id); if (!e) return;
@@ -3122,6 +3283,244 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         }
       });
 
+      /* ---------------- Cartão de ponto ---------------- */
+      function pontoById(id) { return (state.pontos || []).find(function (x) { return x.id === id; }) || null; }
+      function validPontos(arr) {
+        if (!Array.isArray(arr)) return [];
+        return arr.filter(function (p) { return p && typeof p.id === "string" && p.id; }).map(function (p) {
+          var fotos = Array.isArray(p.fotos) ? p.fotos.filter(function (f) { return f && f.img; }).map(function (f) { return { img: String(f.img), nome: String(f.nome || "cartao.jpg") }; }) : [];
+          return { id: p.id, empId: String(p.empId || ""), mes: String(p.mes || ""), data: String(p.data || ""), obs: String(p.obs || ""), fotos: fotos };
+        });
+      }
+      function mesLabel(m) {
+        if (!m) return "—";
+        var d = parseDate(m + "-02");
+        if (!d) return m;
+        var lbl = d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+        return lbl.charAt(0).toUpperCase() + lbl.slice(1);
+      }
+      function slugNome(s) {
+        var t = normTxt(s || "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+        return t || "funcionario";
+      }
+      function fotoExt(dataUrl) {
+        var m = /^data:image\/([a-z0-9]+)/i.exec(String(dataUrl || ""));
+        if (m && m[1] === "png") return "png";
+        if (m && m[1] === "webp") return "webp";
+        return "jpg";
+      }
+      var pontoQuery = "", pontoMesFiltro = "", pontoEmpFiltro = "";
+      var pontoDraft = [];
+      function fillPontoEmpSelect(selectedId) {
+        var sel = $("pontoEmp");
+        var q = normTxt($("pontoEmpSearch").value);
+        var list = state.employees.filter(function (e) { return e.id === selectedId || empMatch(e, q); });
+        if (!list.length) { sel.innerHTML = '<option value="" disabled>Nenhum funcionário encontrado</option>'; return; }
+        sel.innerHTML = list.map(function (e) {
+          return '<option value="' + e.id + '"' + (e.id === selectedId ? " selected" : "") + ">" + esc(e.nome) + "</option>";
+        }).join("");
+      }
+      function renderPontoDraft() {
+        var box = $("pontoFotos");
+        $("pontoFotosEmpty").style.display = pontoDraft.length ? "none" : "";
+        box.innerHTML = pontoDraft.map(function (f, i) {
+          return '<div class="rec"><img class="thumb" src="' + f.img + '" alt="Foto ' + (i + 1) + ' do cartão" style="width:72px;height:72px;object-fit:cover;border-radius:8px" />' +
+            '<div class="rec-body"><div class="rec-title">' + esc(f.nome || ("Foto " + (i + 1))) + '</div><div class="rec-sub">Foto ' + (i + 1) + ' do cartão de ponto</div></div>' +
+            '<div class="row-actions"><button class="btn small danger" type="button" data-ponto-foto-del="' + i + '">Excluir foto</button></div></div>';
+        }).join("");
+      }
+      function handlePontoFiles(files) {
+        var arr = Array.prototype.slice.call(files || []); if (!arr.length) return;
+        arr.forEach(function (f) {
+          compressImageFile(f, function (dataUrl, name) {
+            pontoDraft.push({ img: dataUrl, nome: name || "cartao.jpg" });
+            renderPontoDraft();
+          });
+        });
+      }
+      function openPontoModal(id) {
+        var p = id ? pontoById(id) : null;
+        $("pontoModalTitle").textContent = p ? "Editar cartão de ponto" : "Novo cartão de ponto";
+        $("pontoId").value = p ? p.id : "";
+        $("pontoEmpSearch").value = "";
+        fillPontoEmpSelect(p ? p.empId : (state.employees[0] && state.employees[0].id));
+        $("pontoMes").value = p ? (p.mes || "") : toISO(today()).slice(0, 7);
+        $("pontoData").value = p ? (p.data || "") : toISO(today());
+        $("pontoObs").value = p ? (p.obs || "") : "";
+        pontoDraft = p ? (p.fotos || []).map(function (f) { return { img: f.img || "", nome: f.nome || "cartao.jpg" }; }) : [];
+        renderPontoDraft();
+        ["fldPontoEmp", "fldPontoMes"].forEach(function (i) { $(i).classList.remove("invalid"); });
+        $("btnDeletePonto").hidden = !p;
+        $("btnDeletePonto").onclick = function () {
+          var e = p.empId ? empById(p.empId) : null;
+          askConfirm("Excluir este cartão de ponto?", "O cartão de " + (e ? e.nome : "funcionário") + " do mês " + mesLabel(p.mes) + " e as fotos dele serão apagados.", function () {
+            state.pontos = (state.pontos || []).filter(function (x) { return x.id !== p.id; });
+            saveState(); render(); closeOverlay($("pontoOverlay")); toast("Cartão de ponto excluído.");
+          });
+        };
+        openOverlay("pontoOverlay");
+        setTimeout(function () { $("pontoMes").focus(); }, 60);
+      }
+      function filteredPontos() {
+        var list = (state.pontos || []).slice().sort(function (a, b) {
+          if (a.mes !== b.mes) return a.mes < b.mes ? 1 : -1;
+          var ea = a.empId ? empById(a.empId) : null, eb = b.empId ? empById(b.empId) : null;
+          var na = ea ? ea.nome : "", nb = eb ? eb.nome : "";
+          return na.localeCompare(nb, "pt-BR");
+        });
+        return list.filter(function (p) {
+          if (pontoMesFiltro && p.mes !== pontoMesFiltro) return false;
+          if (pontoEmpFiltro && p.empId !== pontoEmpFiltro) return false;
+          if (pontoQuery) {
+            var e = p.empId ? empById(p.empId) : null;
+            var hay = normTxt([(e ? e.nome : ""), mesLabel(p.mes), p.obs || ""].join(" "));
+            if (hay.indexOf(normTxt(pontoQuery)) === -1) return false;
+          }
+          return true;
+        });
+      }
+      function renderPontos() {
+        if (!$("pontoList")) return;
+        var all = state.pontos || [];
+        var mesAtual = toISO(today()).slice(0, 7);
+        var totalFotos = all.reduce(function (s, p) { return s + ((p.fotos || []).length); }, 0);
+        var funcsMes = {};
+        all.forEach(function (p) { if (p.mes === mesAtual && p.empId) funcsMes[p.empId] = true; });
+        $("pontoStats").innerHTML =
+          '<div class="stat"><div class="num">' + all.length + '</div><div class="lbl">Cartões de ponto</div><div class="sub">registros arquivados</div></div>' +
+          '<div class="stat"><div class="num">' + Object.keys(funcsMes).length + '</div><div class="lbl">Funcionários neste mês</div><div class="sub">' + esc(mesLabel(mesAtual)) + '</div></div>' +
+          '<div class="stat"><div class="num">' + totalFotos + '</div><div class="lbl">Fotos guardadas</div><div class="sub">frente e verso dos cartões</div></div>';
+        var badge = $("tabPontoCount"); if (badge) { badge.hidden = !all.length; badge.textContent = all.length; }
+        var selMes = $("pontoMesFiltro"), meses = {};
+        all.forEach(function (p) { if (p.mes) meses[p.mes] = true; });
+        var curMes = selMes.value;
+        selMes.innerHTML = '<option value="">Todos os meses</option>' + Object.keys(meses).sort().reverse().map(function (m) {
+          return '<option value="' + m + '"' + (m === curMes ? " selected" : "") + ">" + esc(mesLabel(m)) + "</option>";
+        }).join("");
+        if (curMes && meses[curMes]) selMes.value = curMes;
+        var selEmp = $("pontoEmpFiltro"), curEmp = selEmp.value;
+        selEmp.innerHTML = '<option value="">Todos os funcionários</option>' + state.employees.map(function (e) {
+          return '<option value="' + e.id + '"' + (e.id === curEmp ? " selected" : "") + ">" + esc(e.nome) + "</option>";
+        }).join("");
+        if (curEmp && state.employees.some(function (e) { return e.id === curEmp; })) selEmp.value = curEmp;
+        var selZip = $("pontoZipMes"), curZip = selZip.value;
+        selZip.innerHTML = Object.keys(meses).sort().reverse().map(function (m) {
+          return '<option value="' + m + '"' + (m === curZip ? " selected" : "") + ">" + esc(mesLabel(m)) + "</option>";
+        }).join("");
+        if (!selZip.value && Object.keys(meses).length) selZip.value = meses[mesAtual] ? mesAtual : Object.keys(meses).sort().reverse()[0];
+        var list = filteredPontos();
+        if (!list.length) {
+          $("pontoList").innerHTML = "";
+          $("pontoEmpty").innerHTML = '<div class="empty"><strong>' + (all.length ? "Nada neste filtro" : "Nenhum cartão de ponto ainda") + '</strong>' + (all.length ? "Troque a busca, o mês ou o funcionário para ver os outros cartões." : "Toque em “Novo cartão de ponto”, escolha o funcionário e o mês referente e tire a foto do cartão.") + "</div>";
+          return;
+        }
+        $("pontoEmpty").innerHTML = "";
+        $("pontoList").innerHTML = list.map(function (p) {
+          var e = p.empId ? empById(p.empId) : null;
+          var fotos = p.fotos || [];
+          var thumb = (fotos[0] && fotos[0].img) ? '<img class="thumb" src="' + fotos[0].img + '" alt="Foto do cartão de ' + esc(e ? e.nome : "") + '" style="width:64px;height:64px;object-fit:cover;border-radius:8px" data-act="pontoview" data-id="' + p.id + '" data-foto="0" />' : '<div class="thumb-empty">Sem foto</div>';
+          return '<div class="rec">' + thumb + '<div class="rec-body"><div class="rec-title">' + esc(e ? e.nome : "Funcionário removido") + '</div><div class="rec-sub">' + esc(mesLabel(p.mes)) + (p.data ? " · registrado em " + fmt(parseDate(p.data)) : "") + '</div><div class="rec-desc">' + fotos.length + ' foto(s) do cartão' + (p.obs ? " · " + esc(p.obs) : "") + '</div></div><div class="row-actions"><button class="btn small" type="button" data-act="pontoview" data-id="' + p.id + '" data-foto="0">Ver foto</button><button class="btn small" type="button" data-act="pontoedit" data-id="' + p.id + '">Editar</button><button class="btn small danger" type="button" data-act="pontodel" data-id="' + p.id + '">Excluir</button></div></div>';
+        }).join("");
+      }
+      var pontoViewerId = null, pontoViewerIdx = 0;
+      function openPontoViewer(id, idx) {
+        var p = pontoById(id); if (!p || !(p.fotos || []).length) return;
+        pontoViewerId = id;
+        pontoViewerIdx = Math.max(0, Math.min(idx || 0, p.fotos.length - 1));
+        var e = p.empId ? empById(p.empId) : null;
+        $("pontoViewerTitle").textContent = "Cartão de ponto — " + (e ? e.nome : "Funcionário");
+        $("pontoViewerSub").textContent = mesLabel(p.mes) + " · Foto " + (pontoViewerIdx + 1) + " de " + p.fotos.length + (p.data ? " · registrado em " + fmt(parseDate(p.data)) : "") + (p.obs ? " · " + p.obs : "");
+        $("pontoViewerImg").src = p.fotos[pontoViewerIdx].img;
+        $("pontoViewerPrev").hidden = p.fotos.length < 2;
+        $("pontoViewerNext").hidden = p.fotos.length < 2;
+        openOverlay("pontoViewerOverlay");
+      }
+      function pontoViewerMove(delta) {
+        var p = pontoById(pontoViewerId); if (!p || !(p.fotos || []).length) return;
+        var n = p.fotos.length;
+        pontoViewerIdx = (pontoViewerIdx + delta + n) % n;
+        $("pontoViewerSub").textContent = mesLabel(p.mes) + " · Foto " + (pontoViewerIdx + 1) + " de " + n + (p.data ? " · registrado em " + fmt(parseDate(p.data)) : "") + (p.obs ? " · " + p.obs : "");
+        $("pontoViewerImg").src = p.fotos[pontoViewerIdx].img;
+      }
+      function downloadPontoZip(mes) {
+        var list = (state.pontos || []).filter(function (p) { return p.mes === mes; });
+        if (!list.length) { toast("Nenhum cartão de ponto no mês " + mesLabel(mes) + "."); return; }
+        var files = [];
+        var cont = {};
+        list.forEach(function (p) {
+          var e = p.empId ? empById(p.empId) : null;
+          var key = (p.empId || "sem-funcionario") + "|" + p.mes;
+          (p.fotos || []).forEach(function (f) {
+            if (!f.img || String(f.img).indexOf("data:") !== 0) return;
+            cont[key] = (cont[key] || 0) + 1;
+            files.push({ name: slugNome(e ? e.nome : "funcionario") + "_" + p.mes + "_" + cont[key] + "." + fotoExt(f.img), data: f.img });
+          });
+        });
+        if (!files.length) { toast("Os cartões deste mês não têm fotos para baixar."); return; }
+        if (!window.JSZip) {
+          toast("Sem conexão para montar o ZIP — baixando as fotos uma por uma.");
+          files.forEach(function (f, i) {
+            setTimeout(function () {
+              var a = document.createElement("a"); a.href = f.data; a.download = f.name;
+              document.body.appendChild(a); a.click(); a.remove();
+            }, i * 400);
+          });
+          return;
+        }
+        try {
+          var zip = new window.JSZip();
+          files.forEach(function (f) {
+            var base64 = String(f.data).split(",")[1] || "";
+            zip.file(f.name, base64, { base64: true });
+          });
+          zip.generateAsync({ type: "blob" }).then(function (blob) {
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a"); a.href = url; a.download = "cartoes-de-ponto_" + mes + ".zip";
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+            toast("ZIP baixado com " + files.length + " foto(s) do mês " + mesLabel(mes) + ".");
+          }, function () { toast("Não foi possível montar o ZIP. Tente de novo."); });
+        } catch (err) { toast("Não foi possível montar o ZIP. Tente de novo."); }
+      }
+
+      /* ----- Eventos da aba ----- */
+      $("btnNewPonto").addEventListener("click", function () { openPontoModal(null); });
+      $("pontoSearch").addEventListener("input", function () { pontoQuery = this.value; renderPontos(); });
+      $("pontoMesFiltro").addEventListener("change", function () { pontoMesFiltro = this.value; renderPontos(); });
+      $("pontoEmpFiltro").addEventListener("change", function () { pontoEmpFiltro = this.value; renderPontos(); });
+      $("pontoEmpSearch").addEventListener("input", function () { fillPontoEmpSelect($("pontoEmp").value); });
+      $("pontoFiles").addEventListener("change", function () { handlePontoFiles(this.files); this.value = ""; });
+      $("pontoCamera").addEventListener("change", function () { handlePontoFiles(this.files); this.value = ""; });
+      $("pontoCameraBtn").addEventListener("click", function () { $("pontoCamera").click(); });
+      $("pontoFotos").addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-ponto-foto-del]"); if (!b) return;
+        pontoDraft.splice(parseInt(b.getAttribute("data-ponto-foto-del"), 10), 1);
+        renderPontoDraft();
+      });
+      $("pontoForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var empId = $("pontoEmp").value, mes = $("pontoMes").value;
+        var ok = true;
+        $("fldPontoEmp").classList.toggle("invalid", !empId); if (!empId) ok = false;
+        $("fldPontoMes").classList.toggle("invalid", !mes); if (!mes) ok = false;
+        if (!ok) return;
+        var dados = { empId: empId, mes: mes, data: $("pontoData").value || toISO(today()), obs: $("pontoObs").value.trim(), fotos: pontoDraft.slice() };
+        var id = $("pontoId").value;
+        if (id) { var p = pontoById(id); if (p) Object.assign(p, dados); toast("Cartão de ponto atualizado."); }
+        else { if (!Array.isArray(state.pontos)) state.pontos = []; state.pontos.push(Object.assign({ id: uid() }, dados)); toast("Cartão de ponto salvo."); }
+        saveState(); render(); closeOverlay($("pontoOverlay"));
+      });
+      $("btnZipPontos").addEventListener("click", function () { downloadPontoZip($("pontoZipMes").value); });
+      $("pontoViewerDownload").addEventListener("click", function () {
+        var p = pontoById(pontoViewerId); if (!p || !p.fotos[pontoViewerIdx]) return;
+        var e = p.empId ? empById(p.empId) : null;
+        var a = document.createElement("a"); a.href = p.fotos[pontoViewerIdx].img;
+        a.download = slugNome(e ? e.nome : "funcionario") + "_" + p.mes + "_" + (pontoViewerIdx + 1) + "." + fotoExt(p.fotos[pontoViewerIdx].img);
+        document.body.appendChild(a); a.click(); a.remove();
+      });
+      $("pontoViewerPrev").addEventListener("click", function () { pontoViewerMove(-1); });
+      $("pontoViewerNext").addEventListener("click", function () { pontoViewerMove(1); });
+
       /* ---------------- Nomes de quem recebe a nota ---------------- */
       function seedNomesFromNotes(notesArr) {
         var nomes = [];
@@ -3361,7 +3760,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         setTimeout(function () { URL.revokeObjectURL(url); }, 800);
       }
       $("btnExport").addEventListener("click", function () {
-        var payload = { app: "controle-periodo-de-experiencia", versao: 4, exportadoEm: new Date().toISOString(), employees: state.employees, records: state.records, notes: state.notes || [], epi: state.epi || { itens: [], movs: [] }, nomesNotas: state.nomesNotas || [], seguranca: state.seguranca || defaultSeguranca() };
+        var payload = { app: "controle-periodo-de-experiencia", versao: 5, exportadoEm: new Date().toISOString(), employees: state.employees, records: state.records, notes: state.notes || [], epi: state.epi || { itens: [], movs: [] }, nomesNotas: state.nomesNotas || [], seguranca: state.seguranca || defaultSeguranca(), pontos: state.pontos || [] };
         download("controle-experiencia-backup.json", JSON.stringify(payload, null, 2), "application/json");
         toast("Backup baixado. Guarde o arquivo em local seguro.");
       });
@@ -3375,7 +3774,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
             if (!p || !Array.isArray(p.employees) || !Array.isArray(p.records)) throw new Error("formato");
             askConfirm("Restaurar backup?", "Os dados atuais deste aparelho serão substituídos pelos " + p.employees.length + " funcionário(s) do arquivo de backup.", function () {
               var epiBk = (p.epi && Array.isArray(p.epi.itens) && Array.isArray(p.epi.movs)) ? p.epi : { itens: [], movs: [] };
-              state = { employees: p.employees, records: p.records, notes: Array.isArray(p.notes) ? p.notes : [], epi: epiBk, nomesNotas: Array.isArray(p.nomesNotas) ? p.nomesNotas : seedNomesFromNotes(p.notes), seguranca: validSeguranca(p.seguranca) };
+              state = { employees: p.employees, records: p.records, notes: Array.isArray(p.notes) ? p.notes : [], epi: epiBk, nomesNotas: Array.isArray(p.nomesNotas) ? p.nomesNotas : seedNomesFromNotes(p.notes), seguranca: validSeguranca(p.seguranca), pontos: validPontos(p.pontos) };
               saveState(); render(); toast("Backup restaurado com sucesso.");
             });
           } catch (err) { toast("Arquivo inválido. Escolha um backup gerado por este sistema."); }
@@ -3395,8 +3794,8 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         toast("Relatório em planilha baixado.");
       });
       $("btnWipe").addEventListener("click", function () {
-        askConfirm("Apagar todos os dados?", "Todos os funcionários, advertências, atestados, notas anexadas, o controle de EPI e os registros de segurança do trabalho serão apagados deste aparelho. Essa ação não tem volta.", function () {
-          state = { employees: [], records: [], notes: [], epi: { itens: [], movs: [] }, nomesNotas: [], seguranca: defaultSeguranca() }; saveState(); render(); toast("Todos os dados foram apagados.");
+        askConfirm("Apagar todos os dados?", "Todos os funcionários, advertências, atestados, notas anexadas, o controle de EPI, os registros de segurança do trabalho e os cartões de ponto serão apagados deste aparelho. Essa ação não tem volta.", function () {
+          state = { employees: [], records: [], notes: [], epi: { itens: [], movs: [] }, nomesNotas: [], seguranca: defaultSeguranca(), pontos: [] }; saveState(); render(); toast("Todos os dados foram apagados.");
         });
       });
 
@@ -3474,7 +3873,8 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
    Tabelas: exp_employees, exp_records, exp_notes, exp_epi_items,
    exp_epi_movs, exp_nomes_notas (ver schema.sql) e exp_seg_treinamentos,
    exp_seg_fotos, exp_seg_inspecoes, exp_seg_checklists,
-   exp_seg_checklist_itens (ver schema-seguranca.sql).
+   exp_seg_checklist_itens (ver schema-seguranca.sql) e exp_pontos
+   (ver schema-pontos.sql).
    ========================================================================== */
 (function () {
   "use strict";
@@ -3531,6 +3931,10 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         list: function () { var out = []; var ci = (state.seguranca && state.seguranca.checklistItens) || {}; SEG_CATS.forEach(function (cat) { (ci[cat.key] || []).forEach(function (it, idx) { out.push({ id: it.id, categoria: cat.key, texto: it.texto, ordem: idx }); }); }); return out; },
         toRow: function (e, u) { return { id: e.id, categoria: e.categoria || "", texto: e.texto || "", ordem: (typeof e.ordem === "number" ? e.ordem : 0), updated_at: u }; },
         fromRow: function (r) { return { id: r.id, categoria: r.categoria || "", texto: r.texto || "", ordem: (typeof r.ordem === "number" ? r.ordem : 0) }; } },
+      { key: "pontos", table: "exp_pontos", keyCol: "id",
+        list: function () { return state.pontos || []; },
+        toRow: function (e, u) { return { id: e.id, emp_id: e.empId || "", mes: e.mes || "", data: e.data || null, obs: e.obs || "", fotos: e.fotos || [], updated_at: u }; },
+        fromRow: function (r) { var f = r.fotos; if (typeof f === "string") { try { f = JSON.parse(f); } catch (e) { f = []; } } return { id: r.id, empId: r.emp_id || "", mes: r.mes || "", data: r.data || "", obs: r.obs || "", fotos: Array.isArray(f) ? f : [] }; } },
       { key: "nomes", table: "exp_nomes_notas", keyCol: "nome",
         list: function () { return (state.nomesNotas || []).map(function (n) { return { nome: n }; }); },
         toRow: function (e, u) { return { nome: e.nome, updated_at: u }; },
@@ -3720,6 +4124,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       if (def.key === "segInspecoes") { if (!state.seguranca) state.seguranca = defaultSeguranca(); var i0 = state.seguranca.inspecoes.findIndex(function (x) { return x.id === local.id; }); if (i0 >= 0) state.seguranca.inspecoes[i0] = local; else state.seguranca.inspecoes.push(local); return; }
       if (def.key === "segChecklists") { if (!state.seguranca) state.seguranca = defaultSeguranca(); var c0 = state.seguranca.checklists.findIndex(function (x) { return x.id === local.id; }); if (c0 >= 0) state.seguranca.checklists[c0] = local; else state.seguranca.checklists.push(local); return; }
       if (def.key === "segCheckItens") { if (!state.seguranca) state.seguranca = defaultSeguranca(); if (!state.seguranca.checklistItens) state.seguranca.checklistItens = {}; var cat = local.categoria; if (!Array.isArray(state.seguranca.checklistItens[cat])) state.seguranca.checklistItens[cat] = []; var ci0 = state.seguranca.checklistItens[cat].findIndex(function (x) { return x.id === local.id; }); var item = { id: local.id, texto: local.texto }; if (ci0 >= 0) state.seguranca.checklistItens[cat][ci0] = item; else state.seguranca.checklistItens[cat].splice(Math.min(local.ordem || 0, state.seguranca.checklistItens[cat].length), 0, item); return; }
+      if (def.key === "pontos") { if (!Array.isArray(state.pontos)) state.pontos = []; var p0 = state.pontos.findIndex(function (x) { return x.id === local.id; }); if (p0 >= 0) state.pontos[p0] = local; else state.pontos.push(local); return; }
       if (def.key === "nomes") { if (!Array.isArray(state.nomesNotas)) state.nomesNotas = []; if (state.nomesNotas.indexOf(local.nome) === -1) state.nomesNotas.push(local.nome); return; }
     }
 
