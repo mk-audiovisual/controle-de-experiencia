@@ -614,7 +614,7 @@ function entrar(){
   }).then(function(res){
     btn.disabled = false; btn.textContent = "Entrar";
     if(res && res.ok){
-      lsSet(SES_KEY, { nome: res.nome, exp: Date.now() + SES_HORAS * 3600 * 1000, abas: res.abas || null });
+      lsSet(SES_KEY, { login: login, nome: res.nome, exp: Date.now() + SES_HORAS * 3600 * 1000, abas: res.abas || null });
       liberar();
       if(window.aplicarPermissoesAbas){ try { window.aplicarPermissoesAbas(); } catch(e){} }
     } else {
@@ -750,7 +750,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
           </button>
           <button class="tab" data-tab="backup" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
-            <span class="tab-lbl">Backup e instalação</span>
+            <span class="tab-lbl">Backup e instalação</span> <span class="count" id="tabExclusoesCount" hidden>0</span>
           </button>
         </nav>
         <button class="btn ghost" id="btnInstallTop" type="button" hidden>
@@ -1174,6 +1174,16 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
           <div class="row">
             <button class="btn danger" type="button" id="btnWipe">Apagar todos os dados</button>
           </div>
+        </div>
+
+        <div class="panel">
+          <h3>Exclusões — relatório</h3>
+          <p>Registro permanente de tudo que foi apagado deste sistema, com data e hora, o que foi excluído e quem excluiu. As entradas do registro não podem ser apagadas por aqui — ficam guardadas no banco de dados e voltam na sincronização.</p>
+          <div class="row">
+            <button class="btn" type="button" id="btnPdfExclusoes">Baixar relatório (PDF)</button>
+            <button class="btn" type="button" id="btnZapExclusoes">Enviar por WhatsApp</button>
+          </div>
+          <div class="list" id="exclusoesList" style="margin-top:12px"></div>
         </div>
       </section>
     </div>
@@ -1938,11 +1948,12 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
               if (!Array.isArray(p.nomesNotas)) p.nomesNotas = seedNomesFromNotes(p.notes);
               p.seguranca = validSeguranca(p.seguranca);
               p.pontos = validPontos(p.pontos);
+              if (!Array.isArray(p.exclusoes)) p.exclusoes = [];
               return p;
             }
           }
         } catch (e) {}
-        return { employees: [], records: [], notes: [], epi: { itens: [], movs: [] }, nomesNotas: [], seguranca: defaultSeguranca(), pontos: [] };
+        return { employees: [], records: [], notes: [], epi: { itens: [], movs: [] }, nomesNotas: [], seguranca: defaultSeguranca(), pontos: [], exclusoes: [] };
       }
       function saveState() {
         try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
@@ -2028,6 +2039,68 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       $("confirmYes").addEventListener("click", function () {
         closeOverlay($("confirmOverlay")); if (confirmCb) { var cb = confirmCb; confirmCb = null; cb(); }
       });
+
+      /* ---------------- Resumo legível das exclusões ----------------
+         Usado no registro de exclusões (state.exclusoes): cada exclusão
+         guarda um resumo em português do que foi apagado, para o relatório
+         da aba Backup e da Central mostrar sem precisar adivinhar. */
+      function resumoNota(n) {
+        if (!n) return "Nota";
+        var r = "Nota " + (n.nome || "—");
+        if (n.empresa || n.fornecedor) r += " — " + (n.empresa || n.fornecedor);
+        if (n.numero) r += " · Nº " + n.numero;
+        if (n.valor) r += " · " + fmtMoney(n.valor);
+        return r;
+      }
+      function resumoRegistro(r) {
+        if (!r) return "Registro";
+        var e = r.empId ? empById(r.empId) : null;
+        var t = r.tipo === "advertencia" ? "Advertência" : (r.tipo === "atestado" ? "Atestado" : "Registro");
+        return t + " de " + (e ? e.nome : "funcionário removido") + " — " + (r.motivo || "") + " (" + fmt(parseDate(r.data)) + ")";
+      }
+      function resumoTreinamento(t) {
+        if (!t) return "Treinamento";
+        var e = t.empId ? empById(t.empId) : null;
+        return "Treinamento " + (t.curso || "—") + " de " + (e ? e.nome : "funcionário removido") + (t.certificado ? " (" + t.certificado + ")" : "");
+      }
+      function resumoCertificado(c) {
+        if (!c) return "Certificado";
+        return "Certificado " + (c.curso || "NR-33") + " de " + (c.nome || "—") + (c.certificado ? " (" + c.certificado + ")" : "");
+      }
+      function resumoFotoRel(r) {
+        if (!r) return "Relatório fotográfico";
+        return "Relatório fotográfico da obra " + (r.obra || "—") + " (" + fmt(parseDate(r.data)) + ")";
+      }
+      function resumoInspecao(i) {
+        if (!i) return "Inspeção de segurança";
+        return "Inspeção de segurança da obra " + (i.obra || "—") + " (" + fmt(parseDate(i.data)) + ")";
+      }
+      function resumoChecklist(c) {
+        if (!c) return "Checklist de segurança";
+        return "Checklist de segurança da obra " + (c.obra || "—") + " (" + fmt(parseDate(c.data)) + ")";
+      }
+      function resumoPonto(p) {
+        if (!p) return "Cartão de ponto";
+        var e = p.empId ? empById(p.empId) : null;
+        return "Cartão de ponto de " + (e ? e.nome : "funcionário removido") + " — " + mesLabel(p.mes);
+      }
+      function resumoEpiItem(it, nMovs) {
+        if (!it) return "Item de EPI";
+        var r = "Item de EPI " + (it.nome || "—") + (it.ca ? " (CA " + it.ca + ")" : "");
+        if (nMovs) r += " + " + nMovs + " movimentação(ões) de estoque";
+        return r;
+      }
+      function resumoEpiMov(m) {
+        if (!m) return "Movimentação de EPI";
+        var it = m.itemId ? epiItemById(m.itemId) : null;
+        return "Movimentação de EPI: " + (m.tipo === "entrada" ? "Entrada" : "Saída") + " de " + (Number(m.qtd) || 0) + "x " + (it ? it.nome : "item removido");
+      }
+      function resumoFuncionario(e, nRecs) {
+        if (!e) return "Funcionário";
+        var r = "Funcionário " + (e.nome || "—") + (e.cargo ? " (" + e.cargo + ")" : "");
+        if (nRecs) r += " + " + nRecs + " registro(s) de advertência/atestado";
+        return r;
+      }
 
       /* ---------------- Navegação ---------------- */
       var currentTab = "painel";
@@ -2200,7 +2273,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       }
 
       function render() {
-        renderPainel(); renderFuncionarios(); renderRecords(); renderNotas(); renderEpi(); renderSeguranca(); renderPontos(); renderBackupInfo(); updateTabBadge(); fillRecebedorList();
+        renderPainel(); renderFuncionarios(); renderRecords(); renderNotas(); renderEpi(); renderSeguranca(); renderPontos(); renderBackupInfo(); renderExclusoes(); updateTabBadge(); fillRecebedorList();
         aplicarPermissoesAbas();
       }
 
@@ -2336,8 +2409,65 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
           ((state.seguranca && state.seguranca.relatoriosFoto) || []).length + " relatório(s) fotográfico(s), " +
           ((state.seguranca && state.seguranca.inspecoes) || []).length + " inspeção(ões) e " +
           ((state.seguranca && state.seguranca.checklists) || []).length + " checklist(s) de segurança do trabalho e " +
-          ((state.pontos || []).length) + " cartão(ões) de ponto.";
+          ((state.pontos || []).length) + " cartão(ões) de ponto e " +
+          ((state.exclusoes || []).length) + " exclusão(ões) registrada(s).";
       }
+
+      /* ---------------- Relatório de exclusões ----------------
+         Lista do registro (state.exclusoes), da mais recente para a mais
+         antiga, com PDF e texto para WhatsApp. O registro só cresce: não
+         há botão para apagar entradas dele. */
+      var TIPO_EXCLUSAO_NOME = { certificado: "Certificado", treinamento: "Treinamento", "relatorio-fotografico": "Relatório fotográfico", inspecao: "Inspeção", checklist: "Checklist", "item-checklist": "Item de checklist", nota: "Nota", advertencia: "Advertência", atestado: "Atestado", registro: "Registro", funcionario: "Funcionário", "epi-item": "Item de EPI", "epi-movimentacao": "Movimentação de EPI", nome: "Nome", ponto: "Cartão de ponto" };
+      function tipoExclusaoNome(t) { return TIPO_EXCLUSAO_NOME[t] || t || "Exclusão"; }
+      function fmtDataHora(iso) {
+        if (!iso) return "—";
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return String(iso);
+        return d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+      }
+      function exclusoesOrdenadas() { return (state.exclusoes || []).slice().sort(function (a, b) { return String(b.data || "") < String(a.data || "") ? -1 : 1; }); }
+      function renderExclusoes() {
+        var box = $("exclusoesList"); if (!box) return;
+        var list = exclusoesOrdenadas();
+        var badge = $("tabExclusoesCount"); if (badge) { badge.hidden = !list.length; badge.textContent = list.length; }
+        if (!list.length) {
+          box.innerHTML = '<div class="empty"><strong>Nenhuma exclusão registrada ainda</strong>Quando alguém excluir um item do sistema, aparece aqui quem excluiu, o quê e quando — e fica guardado no banco de dados.</div>';
+          return;
+        }
+        box.innerHTML = list.map(function (x) {
+          return '<div class="rec"><div class="rec-body"><div class="rec-title">' + esc(x.resumo || tipoExclusaoNome(x.tipo)) + '</div><div class="rec-sub">' + esc(tipoExclusaoNome(x.tipo)) + " · " + esc(fmtDataHora(x.data)) + '</div><div class="rec-desc">Excluído por ' + esc(x.porNome || "—") + " (" + esc(x.porLogin || "sem login") + ")</div></div></div>";
+        }).join("");
+      }
+      function textoRelatorioExclusoes() {
+        var list = exclusoesOrdenadas();
+        var linhas = ["Relatório de Exclusões — Controle de Período de Experiência", "Gerado em " + new Date().toLocaleString("pt-BR"), "Total: " + list.length + " exclusão(ões)", ""];
+        list.forEach(function (x, i) { linhas.push((i + 1) + ". " + fmtDataHora(x.data) + " — " + tipoExclusaoNome(x.tipo) + ": " + (x.resumo || "—") + " — por " + (x.porNome || "—") + " (" + (x.porLogin || "sem login") + ")"); });
+        return linhas.join("\n");
+      }
+      $("btnPdfExclusoes").addEventListener("click", function () {
+        var list = exclusoesOrdenadas();
+        if (!list.length) { toast("Nenhuma exclusão registrada para gerar o relatório."); return; }
+        if (!window.jspdf || !window.jspdf.jsPDF) { toast("Não foi possível carregar o gerador de PDF. Verifique a internet e tente de novo."); return; }
+        var doc = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+        doc.setFontSize(16); doc.setTextColor(13, 79, 99); doc.text("Relatório de Exclusões", 14, 15);
+        doc.setFontSize(10); doc.setTextColor(90, 90, 90);
+        doc.text("Controle de Período de Experiência · Gerado em " + new Date().toLocaleString("pt-BR") + " · " + list.length + " exclusão(ões)", 14, 22);
+        var body = list.map(function (x, i) { return [i + 1, fmtDataHora(x.data), tipoExclusaoNome(x.tipo), x.resumo || "—", (x.porNome || "—") + " (" + (x.porLogin || "sem login") + ")"]; });
+        if (doc.autoTable) {
+          doc.autoTable({ startY: 27, head: [["#", "Data e hora", "Tipo", "O que foi excluído", "Excluído por"]], body: body,
+            styles: { fontSize: 8, cellPadding: 2.2 }, headStyles: { fillColor: [13, 79, 99] }, alternateRowStyles: { fillColor: [246, 249, 250] } });
+        } else {
+          var y = 30;
+          body.forEach(function (r) { doc.setFontSize(9); doc.setTextColor(30, 30, 30); doc.text(r[0] + ". " + r[1] + " — " + r[2] + ": " + r[3] + " — por " + r[4], 14, y); y += 7; if (y > 280) { doc.addPage(); y = 15; } });
+        }
+        doc.save("relatorio-de-exclusoes.pdf");
+        toast("Relatório de exclusões baixado em PDF.");
+      });
+      $("btnZapExclusoes").addEventListener("click", function () {
+        var list = exclusoesOrdenadas();
+        if (!list.length) { toast("Nenhuma exclusão registrada para enviar."); return; }
+        window.open("https://wa.me/?text=" + encodeURIComponent(textoRelatorioExclusoes()), "_blank");
+      });
 
       /* ---------------- Notas anexadas / Relatório ---------------- */
       function fmtMoney(v) {
@@ -2458,8 +2588,9 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         ["fldNotaNome", "fldNotaData", "fldNotaRecebedor", "fldNotaFornecedor", "fldNotaValor"].forEach(function (i) { $(i).classList.remove("invalid"); });
         $("btnDeleteNota").hidden = !n;
         $("btnDeleteNota").onclick = function () {
-          askConfirm("Excluir esta nota?", "A nota " + (n.nome || n.empresa || n.fornecedor || "") + " e a imagem anexada serão apagadas da tabela.", function () {
+          askConfirm("Excluir esta nota?", "A nota " + (n.nome || n.empresa || n.fornecedor || "") + " e a imagem anexada serão apagadas da tabela. Será apagado permanentemente do banco de dados e não poderá ser recuperado.", function () {
             state.notes = state.notes.filter(function (x) { return x.id !== n.id; });
+            if (window.registrarExclusao) window.registrarExclusao("notes", "exp_notes", n.id, "nota", resumoNota(n));
             saveState(); render(); closeOverlay($("notaOverlay")); toast("Nota excluída da tabela.");
           });
         };
@@ -2485,8 +2616,10 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         if (act === "efetivar") decide(id, "efetivado");
         if (act === "desligar") decide(id, "desligado");
         if (act === "delrec") {
-          askConfirm("Excluir registro?", "Esse registro será apagado do histórico do funcionário.", function () {
+          var rDel = state.records.find(function (r) { return r.id === id; }) || null;
+          askConfirm("Excluir registro?", "Esse registro será apagado do histórico do funcionário. Será apagado permanentemente do banco de dados e não poderá ser recuperado.", function () {
             state.records = state.records.filter(function (r) { return r.id !== id; });
+            if (window.registrarExclusao) window.registrarExclusao("records", "exp_records", id, (rDel && rDel.tipo) || "registro", resumoRegistro(rDel));
             saveState(); render(); toast("Registro excluído.");
           });
         }
@@ -2495,15 +2628,19 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         if (act === "epiedititem") openEpiItemModal(id);
         if (act === "epidelitem") {
           var itDel = epiItemById(id);
-          askConfirm("Excluir este EPI?", "O item " + (itDel ? itDel.nome : "") + " e todo o histórico de entradas e saídas dele serão apagados.", function () {
+          askConfirm("Excluir este EPI?", "O item " + (itDel ? itDel.nome : "") + " e todo o histórico de entradas e saídas dele serão apagados. Será apagado permanentemente do banco de dados e não poderá ser recuperado.", function () {
+            var movsDel = state.epi.movs.filter(function (m) { return m.itemId === id; });
             state.epi.itens = state.epi.itens.filter(function (x) { return x.id !== id; });
             state.epi.movs = state.epi.movs.filter(function (m) { return m.itemId !== id; });
+            if (window.registrarExclusao) { movsDel.forEach(function (m) { window.registrarExclusao("epiMovs", "exp_epi_movs", m.id); }); window.registrarExclusao("epiItens", "exp_epi_items", id, "epi-item", resumoEpiItem(itDel, movsDel.length)); }
             saveState(); render(); toast("Item de EPI excluído.");
           });
         }
         if (act === "delmov") {
-          askConfirm("Excluir esta movimentação?", "O registro de entrada/saída será apagado e o estoque será recalculado.", function () {
+          var mDel = ((state.epi && state.epi.movs) || []).find(function (m) { return m.id === id; }) || null;
+          askConfirm("Excluir esta movimentação?", "O registro de entrada/saída será apagado e o estoque será recalculado. Será apagado permanentemente do banco de dados e não poderá ser recuperado.", function () {
             state.epi.movs = state.epi.movs.filter(function (m) { return m.id !== id; });
+            if (window.registrarExclusao) window.registrarExclusao("epiMovs", "exp_epi_movs", id, "epi-movimentacao", resumoEpiMov(mDel));
             saveState(); render(); toast("Movimentação excluída.");
           });
         }
@@ -2511,8 +2648,9 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
           var rowDel = b.closest ? b.closest(".rec") : null;
           var inpDel = rowDel ? rowDel.querySelector(".nome-row-input") : null;
           var nmDel = (inpDel && inpDel.value.trim()) || b.getAttribute("data-nome");
-          askConfirm("Excluir este nome?", "O nome " + nmDel + " deixará de aparecer como sugestão. As notas já salvas com esse nome não mudam.", function () {
+          askConfirm("Excluir este nome?", "O nome " + nmDel + " deixará de aparecer como sugestão. As notas já salvas com esse nome não mudam. Será apagado permanentemente do banco de dados e não poderá ser recuperado.", function () {
             state.nomesNotas = (state.nomesNotas || []).filter(function (x) { return x !== nmDel; });
+            if (window.registrarExclusao) window.registrarExclusao("nomes", "exp_nomes_notas", nmDel, "nome", "Nome da lista de notas: " + nmDel);
             saveState(); fillRecebedorList(); renderNomesList(); toast("Nome excluído da lista.");
           });
         }
@@ -2520,17 +2658,19 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         if (act === "editnota") openNotaModal(id);
         if (act === "delnota") {
           var nn = noteById(id);
-          askConfirm("Excluir esta nota?", "A nota" + (nn && (nn.nome || nn.empresa || nn.fornecedor) ? " " + (nn.nome || nn.empresa || nn.fornecedor) : "") + " e a imagem anexada serão apagadas da tabela.", function () {
+          askConfirm("Excluir esta nota?", "A nota" + (nn && (nn.nome || nn.empresa || nn.fornecedor) ? " " + (nn.nome || nn.empresa || nn.fornecedor) : "") + " e a imagem anexada serão apagadas da tabela. Será apagado permanentemente do banco de dados e não poderá ser recuperado.", function () {
             state.notes = state.notes.filter(function (x) { return x.id !== id; });
+            if (window.registrarExclusao) window.registrarExclusao("notes", "exp_notes", id, "nota", resumoNota(nn));
             saveState(); render(); toast("Nota excluída da tabela.");
           });
         }
         if (act === "segedittrei") openTreiModal(id);
         if (act === "segdeltrei") {
           var tDel = treiById(id);
-          askConfirm("Excluir este treinamento?", "O certificado de " + (tDel && tDel.curso ? tDel.curso : "treinamento") + " será apagado do controle de treinamentos.", function () {
+          askConfirm("Excluir este treinamento?", "O certificado de " + (tDel && tDel.curso ? tDel.curso : "treinamento") + " será apagado do controle de treinamentos. Será apagado permanentemente do banco de dados e não poderá ser recuperado.", function () {
             var s0 = ensureSeguranca();
             s0.treinamentos = s0.treinamentos.filter(function (x) { return x.id !== id; });
+            if (window.registrarExclusao) window.registrarExclusao("segTreinamentos", "exp_seg_treinamentos", id, "treinamento", resumoTreinamento(tDel));
             saveState(); render(); toast("Treinamento excluído.");
           });
         }
@@ -2539,18 +2679,20 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         if (act === "segpdfcert") pdfCertificado(id);
         if (act === "segdelcert") {
           var cDel = certById(id);
-          askConfirm("Excluir este certificado?", "O certificado de " + (cDel && cDel.nome ? cDel.nome : "participante") + (cDel && cDel.certificado ? " (" + cDel.certificado + ")" : "") + " será apagado.", function () {
+          askConfirm("Excluir este certificado?", "O certificado de " + (cDel && cDel.nome ? cDel.nome : "participante") + (cDel && cDel.certificado ? " (" + cDel.certificado + ")" : "") + " será apagado. Será apagado permanentemente do banco de dados e não poderá ser recuperado.", function () {
             var s4 = ensureSeguranca();
             s4.certificados = s4.certificados.filter(function (x) { return x.id !== id; });
+            if (window.registrarExclusao) window.registrarExclusao("segCertificados", "exp_seg_certificados", id, "certificado", resumoCertificado(cDel));
             saveState(); render(); toast("Certificado excluído.");
           });
         }
         if (act === "segeditfoto") openFotoRelModal(id);
         if (act === "segdelfoto") {
           var fDel = fotoRelById(id);
-          askConfirm("Excluir este relatório fotográfico?", "O relatório da obra " + (fDel ? fDel.obra : "") + " e todas as fotos dele serão apagados.", function () {
+          askConfirm("Excluir este relatório fotográfico?", "O relatório da obra " + (fDel ? fDel.obra : "") + " e todas as fotos dele serão apagados. Será apagado permanentemente do banco de dados e não poderá ser recuperado.", function () {
             var s1 = ensureSeguranca();
             s1.relatoriosFoto = s1.relatoriosFoto.filter(function (x) { return x.id !== id; });
+            if (window.registrarExclusao) window.registrarExclusao("segFotos", "exp_seg_fotos", id, "relatorio-fotografico", resumoFotoRel(fDel));
             saveState(); render(); toast("Relatório fotográfico excluído.");
           });
         }
@@ -2558,9 +2700,10 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         if (act === "segeditinsp") openInspModal(id);
         if (act === "segdelinsp") {
           var iDel = inspById(id);
-          askConfirm("Excluir esta inspeção?", "A inspeção da obra " + (iDel ? iDel.obra : "") + " e todos os riscos registrados nela serão apagados.", function () {
+          askConfirm("Excluir esta inspeção?", "A inspeção da obra " + (iDel ? iDel.obra : "") + " e todos os riscos registrados nela serão apagados. Será apagado permanentemente do banco de dados e não poderá ser recuperado.", function () {
             var s2 = ensureSeguranca();
             s2.inspecoes = s2.inspecoes.filter(function (x) { return x.id !== id; });
+            if (window.registrarExclusao) window.registrarExclusao("segInspecoes", "exp_seg_inspecoes", id, "inspecao", resumoInspecao(iDel));
             saveState(); render(); toast("Inspeção excluída.");
           });
         }
@@ -2568,9 +2711,10 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         if (act === "segeditcheck") openCheckModal(id);
         if (act === "segdelcheck") {
           var cDel = checkById(id);
-          askConfirm("Excluir este checklist?", "O checklist da obra " + (cDel ? cDel.obra : "") + " será apagado.", function () {
+          askConfirm("Excluir este checklist?", "O checklist da obra " + (cDel ? cDel.obra : "") + " será apagado. Será apagado permanentemente do banco de dados e não poderá ser recuperado.", function () {
             var s3 = ensureSeguranca();
             s3.checklists = s3.checklists.filter(function (x) { return x.id !== id; });
+            if (window.registrarExclusao) window.registrarExclusao("segChecklists", "exp_seg_checklists", id, "checklist", resumoChecklist(cDel));
             saveState(); render(); toast("Checklist excluído.");
           });
         }
@@ -2580,8 +2724,9 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         if (act === "pontodel") {
           var pDel = pontoById(id);
           var eDel = pDel && pDel.empId ? empById(pDel.empId) : null;
-          askConfirm("Excluir este cartão de ponto?", "O cartão de " + (eDel ? eDel.nome : "funcionário") + " do mês " + (pDel ? mesLabel(pDel.mes) : "") + " e as fotos dele serão apagados.", function () {
+          askConfirm("Excluir este cartão de ponto?", "O cartão de " + (eDel ? eDel.nome : "funcionário") + " do mês " + (pDel ? mesLabel(pDel.mes) : "") + " e as fotos dele serão apagados. Será apagado permanentemente do banco de dados e não poderá ser recuperado.", function () {
             state.pontos = (state.pontos || []).filter(function (x) { return x.id !== id; });
+            if (window.registrarExclusao) window.registrarExclusao("pontos", "exp_pontos", id, "ponto", resumoPonto(pDel));
             saveState(); render(); toast("Cartão de ponto excluído.");
           });
         }
@@ -2617,9 +2762,11 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         $("fldNome").classList.remove("invalid"); $("fldAdmissao").classList.remove("invalid");
         $("btnDeleteEmp").hidden = !e;
         $("btnDeleteEmp").onclick = function () {
-          askConfirm("Excluir " + e.nome + "?", "O funcionário e todo o histórico de advertências e atestados dele serão apagados.", function () {
+          askConfirm("Excluir " + e.nome + "?", "O funcionário e todo o histórico de advertências e atestados dele serão apagados. Será apagado permanentemente do banco de dados e não poderá ser recuperado.", function () {
+            var recsDel = state.records.filter(function (r) { return r.empId === e.id; });
             state.employees = state.employees.filter(function (x) { return x.id !== e.id; });
             state.records = state.records.filter(function (r) { return r.empId !== e.id; });
+            if (window.registrarExclusao) { recsDel.forEach(function (r) { window.registrarExclusao("records", "exp_records", r.id); }); window.registrarExclusao("employees", "exp_employees", e.id, "funcionario", resumoFuncionario(e, recsDel.length)); }
             saveState(); render(); closeOverlay($("empOverlay")); toast("Funcionário excluído.");
           });
         };
@@ -3698,9 +3845,11 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         var del = ev.target.closest("[data-checkitem-del]");
         if (del) {
           var cat2 = del.getAttribute("data-checkitem-del"), cid = del.getAttribute("data-id");
-          askConfirm("Excluir este item?", "O item deixará de aparecer nos próximos checklists. Os checklists já salvos não mudam.", function () {
+          askConfirm("Excluir este item?", "O item deixará de aparecer nos próximos checklists. Os checklists já salvos não mudam. Será apagado permanentemente do banco de dados e não poderá ser recuperado.", function () {
             var s2 = ensureSeguranca();
+            var itDel2 = (s2.checklistItens[cat2] || []).find(function (x) { return x.id === cid; }) || null;
             s2.checklistItens[cat2] = (s2.checklistItens[cat2] || []).filter(function (x) { return x.id !== cid; });
+            if (window.registrarExclusao) window.registrarExclusao("segCheckItens", "exp_seg_checklist_itens", cid, "item-checklist", "Item de checklist (" + segCatNome(cat2) + "): " + (itDel2 ? itDel2.texto : cid));
             saveState(); renderCheckItensManager(); toast("Item excluído.");
           });
         }
@@ -3776,8 +3925,9 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         $("btnDeletePonto").hidden = !p;
         $("btnDeletePonto").onclick = function () {
           var e = p.empId ? empById(p.empId) : null;
-          askConfirm("Excluir este cartão de ponto?", "O cartão de " + (e ? e.nome : "funcionário") + " do mês " + mesLabel(p.mes) + " e as fotos dele serão apagados.", function () {
+          askConfirm("Excluir este cartão de ponto?", "O cartão de " + (e ? e.nome : "funcionário") + " do mês " + mesLabel(p.mes) + " e as fotos dele serão apagados. Será apagado permanentemente do banco de dados e não poderá ser recuperado.", function () {
             state.pontos = (state.pontos || []).filter(function (x) { return x.id !== p.id; });
+            if (window.registrarExclusao) window.registrarExclusao("pontos", "exp_pontos", p.id, "ponto", resumoPonto(p));
             saveState(); render(); closeOverlay($("pontoOverlay")); toast("Cartão de ponto excluído.");
           });
         };
@@ -4183,7 +4333,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         setTimeout(function () { URL.revokeObjectURL(url); }, 800);
       }
       $("btnExport").addEventListener("click", function () {
-        var payload = { app: "controle-periodo-de-experiencia", versao: 6, exportadoEm: new Date().toISOString(), employees: state.employees, records: state.records, notes: state.notes || [], epi: state.epi || { itens: [], movs: [] }, nomesNotas: state.nomesNotas || [], seguranca: state.seguranca || defaultSeguranca(), pontos: state.pontos || [] };
+        var payload = { app: "controle-periodo-de-experiencia", versao: 7, exportadoEm: new Date().toISOString(), employees: state.employees, records: state.records, notes: state.notes || [], epi: state.epi || { itens: [], movs: [] }, nomesNotas: state.nomesNotas || [], seguranca: state.seguranca || defaultSeguranca(), pontos: state.pontos || [], exclusoes: state.exclusoes || [] };
         download("controle-experiencia-backup.json", JSON.stringify(payload, null, 2), "application/json");
         toast("Backup baixado. Guarde o arquivo em local seguro.");
       });
@@ -4197,7 +4347,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
             if (!p || !Array.isArray(p.employees) || !Array.isArray(p.records)) throw new Error("formato");
             askConfirm("Restaurar backup?", "Os dados atuais deste aparelho serão substituídos pelos " + p.employees.length + " funcionário(s) do arquivo de backup.", function () {
               var epiBk = (p.epi && Array.isArray(p.epi.itens) && Array.isArray(p.epi.movs)) ? p.epi : { itens: [], movs: [] };
-              state = { employees: p.employees, records: p.records, notes: Array.isArray(p.notes) ? p.notes : [], epi: epiBk, nomesNotas: Array.isArray(p.nomesNotas) ? p.nomesNotas : seedNomesFromNotes(p.notes), seguranca: validSeguranca(p.seguranca), pontos: validPontos(p.pontos) };
+              state = { employees: p.employees, records: p.records, notes: Array.isArray(p.notes) ? p.notes : [], epi: epiBk, nomesNotas: Array.isArray(p.nomesNotas) ? p.nomesNotas : seedNomesFromNotes(p.notes), seguranca: validSeguranca(p.seguranca), pontos: validPontos(p.pontos), exclusoes: Array.isArray(p.exclusoes) ? p.exclusoes : [] };
               saveState(); render(); toast("Backup restaurado com sucesso.");
             });
           } catch (err) { toast("Arquivo inválido. Escolha um backup gerado por este sistema."); }
@@ -4218,7 +4368,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       });
       $("btnWipe").addEventListener("click", function () {
         askConfirm("Apagar todos os dados?", "Todos os funcionários, advertências, atestados, notas anexadas, o controle de EPI, os registros de segurança do trabalho e os cartões de ponto serão apagados deste aparelho. Os dados continuam salvos no banco de dados e voltam na próxima sincronização.", function () {
-          state = { employees: [], records: [], notes: [], epi: { itens: [], movs: [] }, nomesNotas: [], seguranca: defaultSeguranca(), pontos: [] }; saveState(); render(); toast("Todos os dados foram apagados.");
+          state = { employees: [], records: [], notes: [], epi: { itens: [], movs: [] }, nomesNotas: [], seguranca: defaultSeguranca(), pontos: [], exclusoes: [] }; saveState(); render(); toast("Todos os dados foram apagados.");
         });
       });
 
@@ -4297,7 +4447,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
    exp_epi_movs, exp_nomes_notas (ver schema.sql) e exp_seg_treinamentos,
    exp_seg_fotos, exp_seg_inspecoes, exp_seg_checklists,
    exp_seg_checklist_itens (ver schema-seguranca.sql) e exp_pontos
-   (ver schema-pontos.sql).
+   (ver schema-pontos.sql) e exp_exclusoes (ver schema-exclusoes.sql).
    ========================================================================== */
 (function () {
   "use strict";
@@ -4365,7 +4515,11 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       { key: "nomes", table: "exp_nomes_notas", keyCol: "nome",
         list: function () { return (state.nomesNotas || []).map(function (n) { return { nome: n }; }); },
         toRow: function (e, u) { return { nome: e.nome, updated_at: u }; },
-        fromRow: function (r) { return { nome: r.nome }; } }
+        fromRow: function (r) { return { nome: r.nome }; } },
+      { key: "exclusoes", table: "exp_exclusoes", keyCol: "id",
+        list: function () { return state.exclusoes || []; },
+        toRow: function (e, u) { return { id: e.id, sistema: e.sistema || "controle-de-experiencia", tipo: e.tipo || "", resumo: e.resumo || "", item_id: e.itemId || "", por_nome: e.porNome || "", por_login: e.porLogin || "", criado_em: e.data || null, updated_at: u }; },
+        fromRow: function (r) { return { id: r.id, sistema: r.sistema || "controle-de-experiencia", tipo: r.tipo || "", resumo: r.resumo || "", itemId: r.item_id || "", porNome: r.por_nome || "", porLogin: r.por_login || "", data: r.criado_em || r.updated_at || "" }; } }
     ];
 
     /* ---------------- utilidades ---------------- */
@@ -4404,6 +4558,53 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       o.push({ t: table, k: key, op: op });
       saveOutbox(o);
     }
+    /* Exclusão intencional de um item (chamado por TODOS os handlers de
+       exclusão do aplicativo, antes do saveState()):
+       1) enfileira o DELETE na outbox (persiste em localStorage; o DELETE
+          vai para o banco quando voltar a internet, mesmo offline);
+       2) remove a chave do mapa de sincronização NA MESMA HORA, antes do
+          onLocalChange rodar — assim a proteção localVazio (que protege
+          um aparelho em branco de apagar o banco) não confunde a exclusão
+          intencional com limpeza do aparelho: sem a chave no mapa, o
+          onLocalChange nem vê a falta do item, e o DELETE já está na fila.
+          Isso corrige o bug do ÚLTIMO item da lista "voltar" no próximo
+          pull (a proteção descartava o mapa e não enfileirava o DELETE).
+       3) se tipo/resumo forem passados, registra a exclusão no relatório
+          (state.exclusoes), que sincroniza como linha nova de
+          exp_exclusoes. Chamadas sem tipo/resumo (cascatas: registros de
+          um funcionário excluído, movimentações de um EPI excluído) só
+          apagam no banco, sem poluir o relatório — o item principal já
+          registra a cascata no resumo.
+       Os caminhos de limpeza em massa (Apagar todos os dados, restaurar
+       backup, limpar dados do navegador) NÃO passam por aqui: a proteção
+       localVazio continua valendo para eles e o banco não é apagado. */
+    function registrarExclusao(defKey, table, key, tipo, resumo) {
+      try {
+        if (key === null || key === undefined || key === "") return;
+        var k = String(key);
+        enqueue(table, k, "delete");
+        var m = loadMeta();
+        if (m.map && m.map[defKey]) delete m.map[defKey][k];
+        saveMeta(m);
+        if (tipo) {
+          if (!Array.isArray(state.exclusoes)) state.exclusoes = [];
+          var s = null;
+          try { s = JSON.parse(localStorage.getItem("mk-sessao-controle-de-experiencia") || "null"); } catch (e) {}
+          var valido = !!(s && s.nome && s.exp && Date.now() < s.exp);
+          state.exclusoes.push({
+            id: "exc-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+            sistema: "controle-de-experiencia",
+            tipo: tipo,
+            resumo: resumo || "",
+            itemId: k,
+            porNome: valido ? (s.nome || "—") : "—",
+            porLogin: valido ? (s.login || "sem login") : "sem login",
+            data: nowIso()
+          });
+        }
+      } catch (e) { /* exclusão local já aconteceu; o sync nunca pode quebrar o app */ }
+    }
+    window.registrarExclusao = registrarExclusao;
     /* Compara o estado atual com o mapa da última sincronização e enfileira
        tudo o que mudou (criado, editado ou apagado). É chamado a cada
        saveState() e uma vez ao abrir o aplicativo — assim a primeira
@@ -4563,6 +4764,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       if (def.key === "segCertificados") { if (!state.seguranca) state.seguranca = defaultSeguranca(); if (!Array.isArray(state.seguranca.certificados)) state.seguranca.certificados = []; var cc0 = state.seguranca.certificados.findIndex(function (x) { return x.id === local.id; }); if (cc0 >= 0) state.seguranca.certificados[cc0] = local; else state.seguranca.certificados.push(local); return; }
       if (def.key === "pontos") { if (!Array.isArray(state.pontos)) state.pontos = []; var p0 = state.pontos.findIndex(function (x) { return x.id === local.id; }); if (p0 >= 0) state.pontos[p0] = local; else state.pontos.push(local); return; }
       if (def.key === "nomes") { if (!Array.isArray(state.nomesNotas)) state.nomesNotas = []; if (state.nomesNotas.indexOf(local.nome) === -1) state.nomesNotas.push(local.nome); return; }
+      if (def.key === "exclusoes") { if (!Array.isArray(state.exclusoes)) state.exclusoes = []; var x0 = state.exclusoes.findIndex(function (x) { return x.id === local.id; }); if (x0 < 0) state.exclusoes.push(local); return; }
     }
 
     /* ---------------- ciclo completo ---------------- */
