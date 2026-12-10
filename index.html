@@ -3794,7 +3794,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         toast("Relatório em planilha baixado.");
       });
       $("btnWipe").addEventListener("click", function () {
-        askConfirm("Apagar todos os dados?", "Todos os funcionários, advertências, atestados, notas anexadas, o controle de EPI, os registros de segurança do trabalho e os cartões de ponto serão apagados deste aparelho. Essa ação não tem volta.", function () {
+        askConfirm("Apagar todos os dados?", "Todos os funcionários, advertências, atestados, notas anexadas, o controle de EPI, os registros de segurança do trabalho e os cartões de ponto serão apagados deste aparelho. Os dados continuam salvos no banco de dados e voltam na próxima sincronização.", function () {
           state = { employees: [], records: [], notes: [], epi: { itens: [], movs: [] }, nomesNotas: [], seguranca: defaultSeguranca(), pontos: [] }; saveState(); render(); toast("Todos os dados foram apagados.");
         });
       });
@@ -4001,8 +4001,17 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
             }
           });
           var oldKeys = m.map[def.key] ? Object.keys(m.map[def.key]) : [];
+          var localVazio = Object.keys(seen).length === 0;
           oldKeys.forEach(function (k) {
             if (!seen[k]) {
+              if (localVazio) {
+                /* O aparelho ficou com a lista vazia (limpeza, restauração
+                   ou botão Apagar) mas o banco tem os dados: NUNCA apagar
+                   no banco por causa disso. Descarta só o registro antigo
+                   e deixa o próximo pull baixar tudo do banco de novo. */
+                delete m.map[def.key][k];
+                return;
+              }
               enqueue(def.table, k, "delete");
               delete m.map[def.key][k];
             }
