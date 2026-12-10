@@ -26,12 +26,15 @@
         --surface-2: #f6f9fa;
         --ink: #122530;
         --ink-2: #47606e;
-        --ink-3: #7b93a1;
+        --ink-3: #57707f;
         --line: #d7e2e7;
         --brand: #0d4f63;
         --brand-strong: #0a3d4d;
         --brand-soft: #e0eef2;
-        --amber: #b97d0e;
+        --brand-text: #0d4f63;
+        --red-btn: #c23b2e;
+        --green-btn: #177a4c;
+        --amber: #8a5a00;
         --amber-bg: #fdf3d7;
         --amber-line: #ecd28a;
         --red: #c23b2e;
@@ -40,7 +43,7 @@
         --green: #177a4c;
         --green-bg: #e4f4ec;
         --green-line: #a9dcc2;
-        --blue: #1d6fb8;
+        --blue: #16609e;
         --blue-bg: #e5f0fa;
         --shadow: 0 10px 30px rgba(13, 59, 76, 0.10);
         --radius: 14px;
@@ -53,11 +56,14 @@
           --surface-2: #0f1f29;
           --ink: #e9f2f6;
           --ink-2: #a9bfca;
-          --ink-3: #718894;
+          --ink-3: #7e97a3;
           --line: #223945;
           --brand: #2b7d99;
-          --brand-strong: #57a7c2;
+          --brand-strong: #1f6b84;
           --brand-soft: #14333f;
+          --brand-text: #7cc4db;
+          --red-btn: #c0392b;
+          --green-btn: #2e7d54;
           --amber: #e5b84e;
           --amber-bg: #2e2712;
           --amber-line: #6b5a1e;
@@ -84,7 +90,7 @@
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]), textarea { min-height: 2.25rem; }
       button { font: inherit; cursor: pointer; }
       input, select, textarea { font: inherit; color: var(--ink); }
-      a { color: var(--brand); }
+      a { color: var(--brand-text); }
 
       .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px 64px; }
 
@@ -109,10 +115,10 @@
       .tab:hover { background: var(--surface); }
       .tab.active { background: var(--brand); color: #fff; }
       .tab .count {
-        background: var(--red); color: #fff; border-radius: 999px;
+        background: var(--red-btn); color: #fff; border-radius: 999px;
         font-size: 0.72rem; font-weight: 800; padding: 1px 7px; line-height: 1.5;
       }
-      .tab.active .count { background: #fff; color: var(--red); }
+      .tab.active .count { background: #fff; color: var(--red-btn); }
       .btn {
         border: 1px solid var(--line); background: var(--surface); color: var(--ink);
         border-radius: 10px; padding: 8px 14px; font-weight: 700; font-size: 0.92rem;
@@ -139,7 +145,7 @@
       }
       .perfil-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
       .perfil-nome { font-weight: 800; font-size: 0.95rem; }
-      .perfil-link { background: none; border: none; color: var(--brand); font-size: 0.8rem; font-weight: 700; cursor: pointer; padding: 2px 4px; min-height: 0; }
+      .perfil-link { background: none; border: none; color: var(--brand-text); font-size: 0.8rem; font-weight: 700; cursor: pointer; padding: 2px 4px; min-height: 0; }
       .perfil-link.sair { color: var(--red); }
       .perfil-mobile {
         align-items: center; gap: 10px; flex-wrap: wrap;
@@ -240,7 +246,7 @@
         display: inline-flex; align-items: center; gap: 5px; border-radius: 999px;
         font-size: 0.75rem; font-weight: 800; padding: 3px 10px; white-space: nowrap;
       }
-      .badge.ok { background: var(--brand-soft); color: var(--brand); }
+      .badge.ok { background: var(--brand-soft); color: var(--brand-text); }
       .badge.warn { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-line); }
       .badge.bad { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-line); }
       .badge.good { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-line); }
@@ -434,7 +440,7 @@
       .img-preview-box .fname { font-size: 0.85rem; font-weight: 700; overflow-wrap: anywhere; }
       .img-preview-box .fsub { font-size: 0.8rem; color: var(--ink-2); }
       .viewer-img { width: 100%; max-height: 68vh; object-fit: contain; border-radius: 10px; background: #0a141b; }
-      .cat-pill { display: inline-block; background: var(--brand-soft); color: var(--brand); border-radius: 999px; padding: 2px 9px; font-size: 0.75rem; font-weight: 800; white-space: nowrap; }
+      .cat-pill { display: inline-block; background: var(--brand-soft); color: var(--brand-text); border-radius: 999px; padding: 2px 9px; font-size: 0.75rem; font-weight: 800; white-space: nowrap; }
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
       @media (max-width: 680px) {
         .toolbar { position: static; }
@@ -1312,7 +1318,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         <div class="modal-actions">
           <div class="spacer"></div>
           <button class="btn" type="button" data-close>Cancelar</button>
-          <button class="btn primary" type="button" id="confirmYes" style="background:var(--red);border-color:var(--red)">Confirmar</button>
+          <button class="btn primary" type="button" id="confirmYes" style="background:var(--red-btn);border-color:var(--red-btn)">Confirmar</button>
         </div>
       </div>
     </div>
@@ -2033,7 +2039,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       function askConfirm(title, text, cb) {
         $("confirmTitle").textContent = title; $("confirmText").textContent = text;
         var yes = $("confirmYes");
-        yes.style.background = "var(--red)"; yes.style.borderColor = "var(--red)"; yes.textContent = "Confirmar";
+        yes.style.background = "var(--red-btn)"; yes.style.borderColor = "var(--red-btn)"; yes.textContent = "Confirmar";
         confirmCb = cb; openOverlay("confirmOverlay");
       }
       $("confirmYes").addEventListener("click", function () {
@@ -2336,7 +2342,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
           up.innerHTML = '<div class="empty"><strong>Nada por aqui</strong>Sem vencimentos próximos fora da zona de alerta.</div>';
         } else {
           up.innerHTML = upcoming.map(function (x) {
-            return '<div class="rec"><div class="ic blue" style="background:var(--brand-soft);color:var(--brand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div class="rec-body"><div class="rec-title">' + esc(x.e.nome) + '</div><div class="rec-sub">Termina em ' + fmt(x.info.fim) + " · dia " + x.info.passados + " de " + x.e.prazo + " · " + esc(diasTexto(x.e, x.info).toLowerCase()) + '</div></div><button class="btn small" type="button" data-act="detail" data-id="' + x.e.id + '">Ver</button></div>';
+            return '<div class="rec"><div class="ic blue" style="background:var(--brand-soft);color:var(--brand-text)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div class="rec-body"><div class="rec-title">' + esc(x.e.nome) + '</div><div class="rec-sub">Termina em ' + fmt(x.info.fim) + " · dia " + x.info.passados + " de " + x.e.prazo + " · " + esc(diasTexto(x.e, x.info).toLowerCase()) + '</div></div><button class="btn small" type="button" data-act="detail" data-id="' + x.e.id + '">Ver</button></div>';
           }).join("");
         }
       }
@@ -2742,8 +2748,8 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
             toast(novoStatus === "efetivado" ? e.nome + " foi efetivado. Parabéns!" : "Desligamento de " + e.nome + " registrado.");
           });
         /* botão de confirmação verde para efetivar */
-        $("confirmYes").style.background = novoStatus === "efetivado" ? "var(--green)" : "var(--red)";
-        $("confirmYes").style.borderColor = novoStatus === "efetivado" ? "var(--green)" : "var(--red)";
+        $("confirmYes").style.background = novoStatus === "efetivado" ? "var(--green-btn)" : "var(--red-btn)";
+        $("confirmYes").style.borderColor = novoStatus === "efetivado" ? "var(--green-btn)" : "var(--red-btn)";
         $("confirmYes").textContent = novoStatus === "efetivado" ? "Efetivar" : "Confirmar";
       }
 
