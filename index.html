@@ -338,6 +338,44 @@
       @media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } }
       .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
       .modal-actions .spacer { flex: 1; }
+
+      /* ---------- Certificados (Segurança do Trabalho) ---------- */
+      .segcert-wrap { overflow-x: auto; margin-top: 16px; }
+      .segcert { width: 100%; max-width: 1000px; min-height: 600px; background: #fff; color: #222; border: 5px solid #0d8282; padding: 26px 34px; margin: 0 auto; position: relative; text-align: left; }
+      .segcert::before { content: ""; position: absolute; inset: 8px; border: 1px solid #9cc; pointer-events: none; }
+      .segcert-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+      .segcert-logo { font-size: 34px; font-weight: 900; color: #0d8282; line-height: 1; font-family: Arial, Helvetica, sans-serif; }
+      .segcert-logo small { display: block; font-size: 11px; letter-spacing: 2px; margin-top: 4px; }
+      .segcert-right { text-align: right; font-size: 12px; font-weight: bold; font-family: Arial, Helvetica, sans-serif; }
+      .segcert-right span { display: block; font-weight: normal; margin-top: 3px; }
+      .segcert hr { border: none; border-top: 2px solid #0d8282; margin: 18px 0; }
+      .segcert h2 { text-align: center; color: #0d8282; font-size: 30px; letter-spacing: 1px; margin: 10px 0 22px; font-family: Arial, Helvetica, sans-serif; }
+      .segcert-quem { text-align: center; font-size: 15px; line-height: 1.7; font-family: Arial, Helvetica, sans-serif; }
+      .segcert-quem b { font-size: 20px; text-transform: uppercase; }
+      .segcert-curso { background: #eef7f7; color: #0d8282; font-weight: 900; text-align: center; font-size: 19px; padding: 18px 10px; border-radius: 10px; margin: 20px 0; font-family: Arial, Helvetica, sans-serif; }
+      .segcert table { width: 100%; border-collapse: collapse; background: #eef7f7; border-radius: 10px; overflow: hidden; }
+      .segcert table th { color: #0d8282; font-size: 12px; padding: 10px 6px 4px; font-family: Arial, Helvetica, sans-serif; }
+      .segcert table td { text-align: center; font-size: 14px; font-weight: bold; padding: 2px 6px 12px; font-family: Arial, Helvetica, sans-serif; }
+      .segcert-baixo { display: flex; gap: 30px; margin-top: 24px; }
+      .segcert-conteudo { flex: 1.2; }
+      .segcert-conteudo h3 { color: #0d8282; font-size: 14px; border-bottom: 1px solid #9cc; padding-bottom: 4px; margin-bottom: 8px; font-family: Arial, Helvetica, sans-serif; }
+      .segcert-conteudo ol { font-size: 12.5px; line-height: 1.8; padding-left: 18px; font-family: Arial, Helvetica, sans-serif; }
+      .segcert-assin { flex: 1; text-align: center; font-size: 12px; font-family: Arial, Helvetica, sans-serif; }
+      .segcert-assin img { height: 52px; margin-bottom: -6px; max-width: 100%; }
+      .segcert-linha { border-top: 1.5px solid #222; padding-top: 4px; margin-top: 2px; }
+      .segcert-assin b { font-size: 13px; }
+      .segcert-cargo { color: #555; line-height: 1.5; margin-top: 2px; }
+      .segcert-sig { width: 100%; height: 160px; border: 1.5px solid #0d8282; border-radius: 10px; background: #fff; touch-action: none; }
+      @media (max-width: 640px) { .segcert { padding: 18px 14px; } .segcert h2 { font-size: 24px; } .segcert-baixo { flex-direction: column; gap: 18px; } }
+      @media print {
+        body.cert-printing * { visibility: hidden; }
+        body.cert-printing #certPrint, body.cert-printing #certPrint * { visibility: visible; }
+        body.cert-printing #certFormPreview, body.cert-printing #certFormPreview * { visibility: visible; }
+        body.cert-printing #certPrint, body.cert-printing #certFormPreview { position: absolute; inset: 0; width: 100%; }
+        body.cert-printing .segcert-wrap { overflow: visible; margin-top: 0; }
+        body.cert-printing .segcert { border-width: 4px; width: 100%; max-width: none; min-height: auto; }
+        @page { size: A4 landscape; margin: 0; }
+      }
       .timeline { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
       .timeline .rec { box-shadow: none; }
 
@@ -910,7 +948,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         <div class="section-head">
           <h2>Segurança do Trabalho</h2>
         </div>
-        <p class="hint">Tudo de segurança do trabalho num só lugar: treinamentos com certificados e vencimentos, relatório fotográfico das condições da obra, inspeções com riscos e medidas corretivas, e checklist de máquinas, equipamentos, escavações, ferramentas e sinalização. Tudo fica arquivado e gera PDF para enviar.</p>
+        <p class="hint">Tudo de segurança do trabalho num só lugar: treinamentos com certificados e vencimentos, emissão de certificados no modelo MRRT, relatório fotográfico das condições da obra, inspeções com riscos e medidas corretivas, e checklist de máquinas, equipamentos, escavações, ferramentas e sinalização. Tudo fica arquivado e gera PDF para enviar.</p>
 
         <div class="stats" id="segStats"></div>
 
@@ -920,6 +958,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
             <button class="chip" type="button" data-seg="fotos">Relatório fotográfico</button>
             <button class="chip" type="button" data-seg="inspecoes">Inspeções</button>
             <button class="chip" type="button" data-seg="checklist">Checklist</button>
+            <button class="chip" type="button" data-seg="certificados">📜 Certificados</button>
           </div>
         </div>
 
@@ -1000,6 +1039,33 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
           <p class="hint">Confira máquinas, equipamentos, escavações, ferramentas e sinalização, marcando cada item como Conforme, Não conforme ou Não se aplica. O resumo mostra quantos itens ficaram conformes e quantos não conformes.</p>
           <div class="list" id="checkList"></div>
           <div id="checkEmpty" style="margin-top:12px"></div>
+        </div>
+
+        <!-- ---- Certificados ---- -->
+        <div id="seg-certificados" hidden>
+          <div class="section-head">
+            <h2>Certificados</h2>
+            <div class="spacer"></div>
+            <button class="btn primary" type="button" id="btnNewCert">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Novo certificado
+            </button>
+          </div>
+          <p class="hint">Emita o certificado do treinamento no modelo MRRT (NR-33), com a assinatura do participante desenhada na tela e a assinatura da instrutora. O PDF sai em A4 paisagem, pronto para imprimir e enviar. Dá para gerar o certificado direto da lista de treinamentos, com os dados já preenchidos.</p>
+          <div class="controls">
+            <div class="search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="certSearch" placeholder="Buscar por nome, curso, norma ou nº do certificado…" aria-label="Buscar certificado" />
+            </div>
+          </div>
+          <div class="table-wrap">
+            <div class="table-title">
+              <strong>Certificados emitidos</strong>
+              <span id="certSub"></span>
+            </div>
+            <div id="certArea"></div>
+          </div>
+          <div id="certEmpty" style="margin-top:12px"></div>
         </div>
       </section>
 
@@ -1491,6 +1557,104 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
             <button class="btn primary" type="submit">Salvar treinamento</button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- ============ MODAL CERTIFICADO ============ -->
+    <div class="overlay" id="certOverlay" role="dialog" aria-modal="true" aria-labelledby="certModalTitle">
+      <div class="modal" style="max-width:720px">
+        <h3 id="certModalTitle">Novo certificado</h3>
+        <p class="sub">Preencha os dados do participante. A prévia do certificado aparece abaixo, igual ao modelo MRRT, e o PDF sai em A4 paisagem.</p>
+        <form id="certForm" novalidate>
+          <div class="field" id="fldCertEmp">
+            <label for="certEmp">Funcionário *</label>
+            <input type="search" id="certEmpSearch" placeholder="Buscar funcionário…" aria-label="Buscar funcionário" style="margin-bottom:6px" />
+            <select id="certEmp"></select>
+            <div class="err">Escolha o funcionário. Cadastre um funcionário primeiro, se a lista estiver vazia.</div>
+          </div>
+          <div class="grid2">
+            <div class="field" id="fldCertNome">
+              <label for="certNome">Nome do participante *</label>
+              <input type="text" id="certNome" placeholder="Ex.: Alisson de Lima Pessoa" />
+              <div class="err">Informe o nome do participante.</div>
+            </div>
+            <div class="field" id="fldCertCpf">
+              <label for="certCpf">CPF *</label>
+              <input type="text" id="certCpf" placeholder="000.000.000-00" maxlength="14" />
+              <div class="err">Informe o CPF do participante.</div>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="certCurso">Curso</label>
+              <input type="text" id="certCurso" />
+            </div>
+            <div class="field">
+              <label for="certNorma">NR / Norma</label>
+              <input type="text" id="certNorma" />
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="certNumero">Nº do certificado</label>
+              <input type="text" id="certNumero" placeholder="Ex.: MRRT-2026-ALP-14" />
+            </div>
+            <div class="field">
+              <label for="certInstituicao">Instituição</label>
+              <input type="text" id="certInstituicao" placeholder="Ex.: CFAP - São Paulo" />
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="certLocal">Local do treinamento</label>
+              <input type="text" id="certLocal" />
+            </div>
+            <div class="field">
+              <label for="certCarga">Carga horária</label>
+              <input type="text" id="certCarga" />
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="certData">Data do curso</label>
+              <input type="date" id="certData" />
+            </div>
+            <div class="field">
+              <label for="certEmissao">Data de emissão</label>
+              <input type="date" id="certEmissao" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="certVencimento">Data de vencimento</label>
+            <input type="date" id="certVencimento" />
+          </div>
+          <div class="field">
+            <label>Assinatura do participante (assine com o dedo ou o mouse)</label>
+            <canvas id="certSigPad" class="segcert-sig" width="600" height="160"></canvas>
+            <div style="margin-top:8px"><button class="btn" type="button" id="btnClearCertSig">Limpar assinatura</button></div>
+          </div>
+          <div class="modal-actions">
+            <div class="spacer"></div>
+            <button class="btn" type="button" data-close>Cancelar</button>
+            <button class="btn" type="button" id="btnCertPdfForm">Baixar PDF</button>
+            <button class="btn primary" type="submit">Salvar certificado</button>
+          </div>
+        </form>
+        <div class="segcert-wrap" id="certFormPreview"></div>
+      </div>
+    </div>
+
+    <!-- ============ MODAL VER CERTIFICADO ============ -->
+    <div class="overlay" id="certViewOverlay" role="dialog" aria-modal="true" aria-labelledby="certViewTitle">
+      <div class="modal" style="max-width:860px">
+        <h3 id="certViewTitle">Certificado</h3>
+        <p class="sub" id="certViewSub"></p>
+        <div class="segcert-wrap" id="certPrint"></div>
+        <div class="modal-actions">
+          <div class="spacer"></div>
+          <button class="btn" type="button" data-close>Fechar</button>
+          <button class="btn primary" type="button" id="btnCertPdfView">Baixar PDF</button>
+        </div>
       </div>
     </div>
 
@@ -2370,6 +2534,17 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
             saveState(); render(); toast("Treinamento excluído.");
           });
         }
+        if (act === "segcertificado") openCertFromTreinamento(id);
+        if (act === "segviewcert") viewCertificado(id);
+        if (act === "segpdfcert") pdfCertificado(id);
+        if (act === "segdelcert") {
+          var cDel = certById(id);
+          askConfirm("Excluir este certificado?", "O certificado de " + (cDel && cDel.nome ? cDel.nome : "participante") + (cDel && cDel.certificado ? " (" + cDel.certificado + ")" : "") + " será apagado.", function () {
+            var s4 = ensureSeguranca();
+            s4.certificados = s4.certificados.filter(function (x) { return x.id !== id; });
+            saveState(); render(); toast("Certificado excluído.");
+          });
+        }
         if (act === "segeditfoto") openFotoRelModal(id);
         if (act === "segdelfoto") {
           var fDel = fotoRelById(id);
@@ -2717,7 +2892,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         };
       }
       function defaultSeguranca() {
-        return { treinamentos: [], relatoriosFoto: [], inspecoes: [], checklists: [], checklistItens: defaultChecklistItens() };
+        return { treinamentos: [], relatoriosFoto: [], inspecoes: [], checklists: [], checklistItens: defaultChecklistItens(), certificados: [] };
       }
       function validSeguranca(s) {
         var d = defaultSeguranca();
@@ -2726,6 +2901,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         d.relatoriosFoto = Array.isArray(s.relatoriosFoto) ? s.relatoriosFoto : [];
         d.inspecoes = Array.isArray(s.inspecoes) ? s.inspecoes : [];
         d.checklists = Array.isArray(s.checklists) ? s.checklists : [];
+        d.certificados = Array.isArray(s.certificados) ? s.certificados : [];
         if (s.checklistItens && typeof s.checklistItens === "object") {
           SEG_CATS.forEach(function (c) { if (Array.isArray(s.checklistItens[c.key])) d.checklistItens[c.key] = s.checklistItens[c.key]; });
         }
@@ -2738,6 +2914,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         if (!Array.isArray(s.relatoriosFoto)) s.relatoriosFoto = [];
         if (!Array.isArray(s.inspecoes)) s.inspecoes = [];
         if (!Array.isArray(s.checklists)) s.checklists = [];
+        if (!Array.isArray(s.certificados)) s.certificados = [];
         if (!s.checklistItens || typeof s.checklistItens !== "object") s.checklistItens = defaultChecklistItens();
         SEG_CATS.forEach(function (c) { if (!Array.isArray(s.checklistItens[c.key])) s.checklistItens[c.key] = []; });
         return s;
@@ -2818,7 +2995,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         $("treiEmpty").innerHTML = "";
         var rows = list.map(function (t) {
           var e = t.empId ? empById(t.empId) : null;
-          return "<tr><td><strong>" + esc(e ? e.nome : "—") + "</strong></td><td><strong>" + esc(t.curso || "—") + "</strong><br><span style='color:var(--ink-2);font-size:0.88rem'>" + esc(t.norma || "—") + "</span></td><td>" + esc(t.certificado || "—") + "</td><td>" + esc(t.instituicao || "—") + "</td><td style='white-space:nowrap'>" + fmt(parseDate(t.emissao)) + "</td><td style='white-space:nowrap'><strong>" + fmt(parseDate(t.vencimento)) + "</strong></td><td>" + treiBadge(t) + "</td><td><div class='row-actions'><button class='btn small' type='button' data-act='segedittrei' data-id='" + t.id + "'>Editar</button><button class='btn small danger' type='button' data-act='segdeltrei' data-id='" + t.id + "'>Excluir</button></div></td></tr>";
+          return "<tr><td><strong>" + esc(e ? e.nome : "—") + "</strong></td><td><strong>" + esc(t.curso || "—") + "</strong><br><span style='color:var(--ink-2);font-size:0.88rem'>" + esc(t.norma || "—") + "</span></td><td>" + esc(t.certificado || "—") + "</td><td>" + esc(t.instituicao || "—") + "</td><td style='white-space:nowrap'>" + fmt(parseDate(t.emissao)) + "</td><td style='white-space:nowrap'><strong>" + fmt(parseDate(t.vencimento)) + "</strong></td><td>" + treiBadge(t) + "</td><td><div class='row-actions'><button class='btn small' type='button' data-act='segedittrei' data-id='" + t.id + "'>Editar</button><button class='btn small' type='button' data-act='segcertificado' data-id='" + t.id + "'>Certificado</button><button class='btn small danger' type='button' data-act='segdeltrei' data-id='" + t.id + "'>Excluir</button></div></td></tr>";
         }).join("");
         $("treiArea").innerHTML = '<table class="report" aria-label="Treinamentos e certificados"><thead><tr><th>Funcionário</th><th>Curso / Norma</th><th>Certificado</th><th>Instituição</th><th>Emissão</th><th>Vencimento</th><th>Situação</th><th>Ações</th></tr></thead><tbody>' + rows + "</tbody></table>";
       }
@@ -2842,6 +3019,205 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         }
         doc.save(empFiltro ? "treinamentos-" + normTxt(empFiltro.nome).replace(/\s+/g, "-") + ".pdf" : "treinamentos-e-certificados.pdf");
         toast("PDF de treinamentos gerado.");
+      }
+
+      /* ----- Certificados ----- */
+      /* Assinatura da instrutora (Daniela Moura do Nascimento), copiada do aplicativo de Certificados NR-33. */
+      var CERT_INSTRUTORA_SIG = "data:image/png;base64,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";
+      var CERT_INSTRUTORA = { nome: "DANIELA MOURA DO NASCIMENTO", cargo: "Técnica em Segurança do Trabalho", registro: "0235564/SP" };
+      var CERT_CURSO_PADRAO = "NR-33 – Trabalho em Espaços Confinados – Trabalhador Autorizado";
+      function certById(id) { return (ensureSeguranca().certificados || []).find(function (x) { return x.id === id; }) || null; }
+      var certQuery = "";
+      var certSigData = "";
+      var certViewId = "";
+      function certInitials(name) {
+        return (name || "").trim().split(/\s+/).map(function (w) { return w[0] || ""; }).join("").toUpperCase().slice(0, 4) || "XXX";
+      }
+      function suggestCertNumero(nome) {
+        var seq = String((ensureSeguranca().certificados || []).length + 1).padStart(2, "0");
+        return "MRRT-2026-" + certInitials(nome) + "-" + seq;
+      }
+      function maskCertCpf(el) {
+        var v = el.value.replace(/\D/g, "").slice(0, 11);
+        v = v.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+        el.value = v;
+      }
+      function readCertForm() {
+        return {
+          empId: $("certEmp").value || "",
+          nome: $("certNome").value.trim(),
+          cpf: $("certCpf").value.trim(),
+          curso: $("certCurso").value.trim(),
+          norma: $("certNorma").value.trim(),
+          certificado: $("certNumero").value.trim(),
+          instituicao: $("certInstituicao").value.trim(),
+          local: $("certLocal").value.trim(),
+          carga: $("certCarga").value.trim(),
+          data: $("certData").value || "",
+          emissao: $("certEmissao").value || "",
+          vencimento: $("certVencimento").value || "",
+          assinatura: certSigData || ""
+        };
+      }
+      /* Prévia do certificado, igual ao modelo do aplicativo de Certificados NR-33. */
+      function certificadoHTML(c) {
+        var nome = (c.nome || "").trim() || "NOME DO PARTICIPANTE";
+        var cpf = (c.cpf || "").trim() || "___.___.___-__";
+        var sig = c.assinatura
+          ? '<img src="' + c.assinatura + '" alt="Assinatura do participante" />'
+          : '<div style="height:52px"></div>';
+        return '<div class="segcert">' +
+          '<div class="segcert-head"><div class="segcert-logo">MRRT<small>SERVIÇOS EM SANEAMENTO</small></div>' +
+          '<div class="segcert-right">MRRT SERVIÇOS EM SANEAMENTO<span>CNPJ: 43.643.463/0001-84</span></div></div>' +
+          '<hr><h2>CERTIFICADO DE PARTICIPAÇÃO</h2>' +
+          '<div class="segcert-quem">Certificamos que o colaborador<br><b>' + esc(nome) + '</b><br>portador do CPF <b>' + esc(cpf) + '</b>, participou satisfatoriamente do:</div>' +
+          '<div class="segcert-curso">' + esc(c.curso || CERT_CURSO_PADRAO) + '</div>' +
+          '<table><tr><th>LOCAL DO TREINAMENTO</th><th>CARGA HORÁRIA</th><th>DATA DO CURSO</th><th>CERTIFICADO Nº</th></tr>' +
+          '<tr><td>' + esc(c.local || "—") + '</td><td>' + esc(c.carga || "—") + '</td><td>' + (c.data ? fmt(parseDate(c.data)) : "__/__/____") + '</td><td>' + esc(c.certificado || "—") + '</td></tr></table>' +
+          '<div class="segcert-baixo"><div class="segcert-conteudo"><h3>CONTEÚDO PROGRAMÁTICO</h3><ol>' +
+          '<li>Conceitos e identificação de espaços confinados</li>' +
+          '<li>Reconhecimento de riscos, avaliação e controle</li>' +
+          '<li>Medidas de prevenção, PET e procedimentos de entrada</li>' +
+          '<li>Uso de equipamentos, comunicação e atuação do trabalhador autorizado</li>' +
+          '</ol></div>' +
+          '<div class="segcert-assin"><img src="' + CERT_INSTRUTORA_SIG + '" alt="Assinatura da instrutora" />' +
+          '<div class="segcert-linha"><b>' + CERT_INSTRUTORA.nome + '</b><div class="segcert-cargo">Técnica em Segurança do Trabalho<br>Registro Técnico nº ' + CERT_INSTRUTORA.registro + '<br>INSTRUTORA</div></div></div>' +
+          '<div class="segcert-assin">' + sig +
+          '<div class="segcert-linha"><b>' + esc(nome) + '</b><div class="segcert-cargo">CPF: ' + esc(cpf) + '<br>PARTICIPANTE</div></div></div>' +
+          '</div></div>';
+      }
+      function renderCertPreview() {
+        var box = $("certFormPreview");
+        if (box) box.innerHTML = certificadoHTML(readCertForm());
+      }
+      function fillCertEmpSelect(selectedId) {
+        var sel = $("certEmp");
+        var q = normTxt($("certEmpSearch").value);
+        var list = state.employees.filter(function (e) { return e.id === selectedId || empMatch(e, q); });
+        if (!list.length) { sel.innerHTML = '<option value="" disabled>Nenhum funcionário encontrado</option>'; return; }
+        sel.innerHTML = list.map(function (e) {
+          return '<option value="' + e.id + '"' + (e.id === selectedId ? " selected" : "") + ">" + esc(e.nome) + "</option>";
+        }).join("");
+      }
+      function clearCertSig() {
+        var cv = $("certSigPad");
+        if (cv) cv.getContext("2d").clearRect(0, 0, cv.width, cv.height);
+        certSigData = "";
+        renderCertPreview();
+      }
+      var certSigSetup = false;
+      function setupCertSigPad() {
+        if (certSigSetup) return;
+        var cv = $("certSigPad");
+        if (!cv) return;
+        certSigSetup = true;
+        var ctx = cv.getContext("2d");
+        ctx.lineWidth = 2.5; ctx.lineCap = "round"; ctx.strokeStyle = "#111";
+        var drawing = false, last = null;
+        function pos(e) {
+          var r = cv.getBoundingClientRect();
+          var t = e.touches ? e.touches[0] : e;
+          return { x: (t.clientX - r.left) * (cv.width / r.width), y: (t.clientY - r.top) * (cv.height / r.height) };
+        }
+        function start(e) { e.preventDefault(); drawing = true; last = pos(e); }
+        function move(e) {
+          if (!drawing) return; e.preventDefault();
+          var p = pos(e);
+          ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+          last = p;
+        }
+        function end() { if (!drawing) return; drawing = false; certSigData = cv.toDataURL("image/png"); renderCertPreview(); }
+        cv.addEventListener("mousedown", start);
+        cv.addEventListener("mousemove", move);
+        cv.addEventListener("mouseup", end);
+        cv.addEventListener("mouseleave", end);
+        cv.addEventListener("touchstart", start, { passive: false });
+        cv.addEventListener("touchmove", move, { passive: false });
+        cv.addEventListener("touchend", end);
+      }
+      function openCertModal(prefill) {
+        var p = prefill || {};
+        $("certModalTitle").textContent = "Novo certificado";
+        $("certEmpSearch").value = "";
+        fillCertEmpSelect(p.empId || (state.employees[0] && state.employees[0].id));
+        var emp = p.empId ? empById(p.empId) : null;
+        $("certNome").value = p.nome || (emp ? emp.nome : "");
+        $("certCpf").value = p.cpf || "";
+        $("certCurso").value = p.curso || CERT_CURSO_PADRAO;
+        $("certNorma").value = p.norma || "NR-33";
+        $("certNumero").value = p.certificado || suggestCertNumero($("certNome").value);
+        $("certNumero").dataset.fixed = p.certificado ? "1" : "";
+        $("certInstituicao").value = p.instituicao || "";
+        $("certLocal").value = p.local || "CFAP - São Paulo";
+        $("certCarga").value = p.carga || "16 HORAS";
+        $("certData").value = p.data || "";
+        $("certEmissao").value = p.emissao || "";
+        $("certVencimento").value = p.vencimento || "";
+        clearCertSig();
+        ["fldCertEmp", "fldCertNome", "fldCertCpf"].forEach(function (i) { $(i).classList.remove("invalid"); });
+        setupCertSigPad();
+        renderCertPreview();
+        openOverlay("certOverlay");
+      }
+      function openCertFromTreinamento(id) {
+        var t = treiById(id);
+        if (!t) return;
+        var e = t.empId ? empById(t.empId) : null;
+        goSegModulo("certificados");
+        openCertModal({
+          empId: t.empId || "",
+          nome: e ? e.nome : "",
+          curso: t.curso || "",
+          norma: t.norma || "",
+          certificado: t.certificado || "",
+          instituicao: t.instituicao || "",
+          emissao: t.emissao || "",
+          vencimento: t.vencimento || ""
+        });
+      }
+      function filteredCertificados() {
+        var list = (ensureSeguranca().certificados || []).slice().sort(function (a, b) { return (a.data || "") < (b.data || "") ? 1 : -1; });
+        if (!certQuery) return list;
+        var q = normTxt(certQuery);
+        return list.filter(function (c) {
+          var hay = normTxt([c.nome, c.curso, c.norma, c.certificado].join(" "));
+          return hay.indexOf(q) !== -1;
+        });
+      }
+      function renderCertificados() {
+        var s = ensureSeguranca();
+        var list = filteredCertificados();
+        $("certSub").textContent = list.length ? list.length + " certificado(s)" : "";
+        if (!list.length) {
+          $("certArea").innerHTML = "";
+          $("certEmpty").innerHTML = '<div class="empty"><strong>' + (s.certificados.length ? "Nada neste filtro" : "Nenhum certificado emitido ainda") + '</strong>' + (s.certificados.length ? "Troque a busca para ver os outros certificados." : "Toque em “Novo certificado” ou use o botão “Certificado” na lista de treinamentos.") + "</div>";
+          return;
+        }
+        $("certEmpty").innerHTML = "";
+        var rows = list.map(function (c) {
+          return "<tr><td><strong>" + esc(c.nome || "—") + "</strong></td><td><strong>" + esc(c.curso || "—") + "</strong><br><span style='color:var(--ink-2);font-size:0.88rem'>" + esc(c.norma || "—") + "</span></td><td style='white-space:nowrap'>" + (c.data ? fmt(parseDate(c.data)) : "—") + "</td><td>" + esc(c.certificado || "—") + "</td><td><div class='row-actions'><button class='btn small' type='button' data-act='segviewcert' data-id='" + c.id + "'>Ver</button><button class='btn small' type='button' data-act='segpdfcert' data-id='" + c.id + "'>PDF</button><button class='btn small danger' type='button' data-act='segdelcert' data-id='" + c.id + "'>Excluir</button></div></td></tr>";
+        }).join("");
+        $("certArea").innerHTML = '<table class="report" aria-label="Certificados emitidos"><thead><tr><th>Nome</th><th>Curso / Norma</th><th>Data</th><th>Nº do certificado</th><th>Ações</th></tr></thead><tbody>' + rows + "</tbody></table>";
+      }
+      function viewCertificado(id) {
+        var c = certById(id);
+        if (!c) return;
+        certViewId = id;
+        $("certViewSub").textContent = (c.nome || "") + " · " + (c.curso || "") + (c.certificado ? " · Nº " + c.certificado : "");
+        $("certPrint").innerHTML = certificadoHTML(c);
+        openOverlay("certViewOverlay");
+      }
+      function printCertificado(titulo) {
+        document.title = titulo || "Certificado";
+        document.body.classList.add("cert-printing");
+        window.print();
+        setTimeout(function () { document.body.classList.remove("cert-printing"); }, 800);
+      }
+      function pdfCertificado(id) {
+        var c = certById(id);
+        if (!c) return;
+        viewCertificado(id);
+        setTimeout(function () { printCertificado("Certificado " + (c.certificado || "NR-33") + " - " + (c.nome || "")); }, 300);
       }
 
       /* ----- Relatório fotográfico ----- */
@@ -3110,7 +3486,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       function goSegModulo(m) {
         segModulo = m;
         document.querySelectorAll("#segSubNav .chip").forEach(function (c) { c.classList.toggle("active", c.getAttribute("data-seg") === m); });
-        ["treinamentos", "fotos", "inspecoes", "checklist"].forEach(function (k) { var el = $("seg-" + k); if (el) el.hidden = k !== m; });
+        ["treinamentos", "fotos", "inspecoes", "checklist", "certificados"].forEach(function (k) { var el = $("seg-" + k); if (el) el.hidden = k !== m; });
       }
       function renderSeguranca() {
         if (!$("segStats")) return;
@@ -3129,7 +3505,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         var badge = $("tabSegCount");
         var n = vencidos + vencendo;
         if (badge) { badge.hidden = n === 0; badge.textContent = n; }
-        renderTreinamentos(); renderFotoRels(); renderInspecoes(); renderChecklists();
+        renderTreinamentos(); renderFotoRels(); renderInspecoes(); renderChecklists(); renderCertificados();
       }
 
       /* ----- Eventos da aba ----- */
@@ -3156,6 +3532,53 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         if (id) { var t = treiById(id); if (t) Object.assign(t, dados); toast("Treinamento atualizado."); }
         else { s.treinamentos.push(Object.assign({ id: uid() }, dados)); toast("Treinamento cadastrado."); }
         saveState(); render(); closeOverlay($("treiOverlay"));
+      });
+      /* ----- Eventos dos certificados ----- */
+      $("btnNewCert").addEventListener("click", function () { openCertModal(null); });
+      $("certSearch").addEventListener("input", function () { certQuery = this.value; renderCertificados(); });
+      $("certEmpSearch").addEventListener("input", function () { fillCertEmpSelect($("certEmp").value); });
+      $("certEmp").addEventListener("change", function () {
+        var e = empById(this.value);
+        if (e) {
+          $("certNome").value = e.nome;
+          if (!$("certNumero").dataset.fixed) $("certNumero").value = suggestCertNumero(e.nome);
+        }
+        renderCertPreview();
+      });
+      $("certNome").addEventListener("input", function () {
+        if (!$("certNumero").dataset.fixed) $("certNumero").value = suggestCertNumero(this.value);
+        renderCertPreview();
+      });
+      $("certCpf").addEventListener("input", function () { maskCertCpf(this); renderCertPreview(); });
+      ["certCurso", "certNorma", "certInstituicao", "certLocal", "certCarga", "certData", "certEmissao", "certVencimento"].forEach(function (id) {
+        $(id).addEventListener("input", renderCertPreview);
+      });
+      $("certNumero").addEventListener("input", function () { this.dataset.fixed = "1"; renderCertPreview(); });
+      $("btnClearCertSig").addEventListener("click", clearCertSig);
+      $("btnCertPdfForm").addEventListener("click", function () {
+        var f = readCertForm();
+        if (!f.nome) { toast("Digite o nome do participante antes de baixar."); return; }
+        printCertificado("Certificado " + (f.certificado || "NR-33") + " - " + f.nome);
+      });
+      $("btnCertPdfView").addEventListener("click", function () {
+        var c = certById(certViewId);
+        if (!c) return;
+        printCertificado("Certificado " + (c.certificado || "NR-33") + " - " + (c.nome || ""));
+      });
+      $("certForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var empId = $("certEmp").value, nome = $("certNome").value.trim(), cpf = $("certCpf").value.trim();
+        var ok = true;
+        $("fldCertEmp").classList.toggle("invalid", !empId); if (!empId) ok = false;
+        $("fldCertNome").classList.toggle("invalid", !nome); if (!nome) ok = false;
+        $("fldCertCpf").classList.toggle("invalid", !cpf); if (!cpf) ok = false;
+        if (!ok) return;
+        var f = readCertForm();
+        if (!f.certificado) f.certificado = suggestCertNumero(f.nome);
+        var s = ensureSeguranca();
+        s.certificados.push(Object.assign({ id: uid() }, f));
+        saveState(); render(); closeOverlay($("certOverlay"));
+        toast("Certificado " + f.certificado + " emitido e arquivado.");
       });
       $("btnNewFotoRel").addEventListener("click", function () { openFotoRelModal(null); });
       $("fotoFiles").addEventListener("change", function () { handleFotoRelFiles(this.files); this.value = ""; });
@@ -3760,7 +4183,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         setTimeout(function () { URL.revokeObjectURL(url); }, 800);
       }
       $("btnExport").addEventListener("click", function () {
-        var payload = { app: "controle-periodo-de-experiencia", versao: 5, exportadoEm: new Date().toISOString(), employees: state.employees, records: state.records, notes: state.notes || [], epi: state.epi || { itens: [], movs: [] }, nomesNotas: state.nomesNotas || [], seguranca: state.seguranca || defaultSeguranca(), pontos: state.pontos || [] };
+        var payload = { app: "controle-periodo-de-experiencia", versao: 6, exportadoEm: new Date().toISOString(), employees: state.employees, records: state.records, notes: state.notes || [], epi: state.epi || { itens: [], movs: [] }, nomesNotas: state.nomesNotas || [], seguranca: state.seguranca || defaultSeguranca(), pontos: state.pontos || [] };
         download("controle-experiencia-backup.json", JSON.stringify(payload, null, 2), "application/json");
         toast("Backup baixado. Guarde o arquivo em local seguro.");
       });
@@ -3931,6 +4354,10 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         list: function () { var out = []; var ci = (state.seguranca && state.seguranca.checklistItens) || {}; SEG_CATS.forEach(function (cat) { (ci[cat.key] || []).forEach(function (it, idx) { out.push({ id: it.id, categoria: cat.key, texto: it.texto, ordem: idx }); }); }); return out; },
         toRow: function (e, u) { return { id: e.id, categoria: e.categoria || "", texto: e.texto || "", ordem: (typeof e.ordem === "number" ? e.ordem : 0), updated_at: u }; },
         fromRow: function (r) { return { id: r.id, categoria: r.categoria || "", texto: r.texto || "", ordem: (typeof r.ordem === "number" ? r.ordem : 0) }; } },
+      { key: "segCertificados", table: "exp_seg_certificados", keyCol: "id",
+        list: function () { return (state.seguranca && state.seguranca.certificados) || []; },
+        toRow: function (e, u) { return { id: e.id, emp_id: e.empId || "", nome: e.nome || "", cpf: e.cpf || "", curso: e.curso || "", norma: e.norma || "", certificado: e.certificado || "", instituicao: e.instituicao || "", local: e.local || "", carga: e.carga || "", data: e.data || null, emissao: e.emissao || null, vencimento: e.vencimento || null, assinatura: e.assinatura || "", updated_at: u }; },
+        fromRow: function (r) { return { id: r.id, empId: r.emp_id || "", nome: r.nome || "", cpf: r.cpf || "", curso: r.curso || "", norma: r.norma || "", certificado: r.certificado || "", instituicao: r.instituicao || "", local: r.local || "", carga: r.carga || "", data: r.data || "", emissao: r.emissao || "", vencimento: r.vencimento || "", assinatura: r.assinatura || "" }; } },
       { key: "pontos", table: "exp_pontos", keyCol: "id",
         list: function () { return state.pontos || []; },
         toRow: function (e, u) { return { id: e.id, emp_id: e.empId || "", mes: e.mes || "", data: e.data || null, obs: e.obs || "", fotos: e.fotos || [], updated_at: u }; },
@@ -4133,6 +4560,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       if (def.key === "segInspecoes") { if (!state.seguranca) state.seguranca = defaultSeguranca(); var i0 = state.seguranca.inspecoes.findIndex(function (x) { return x.id === local.id; }); if (i0 >= 0) state.seguranca.inspecoes[i0] = local; else state.seguranca.inspecoes.push(local); return; }
       if (def.key === "segChecklists") { if (!state.seguranca) state.seguranca = defaultSeguranca(); var c0 = state.seguranca.checklists.findIndex(function (x) { return x.id === local.id; }); if (c0 >= 0) state.seguranca.checklists[c0] = local; else state.seguranca.checklists.push(local); return; }
       if (def.key === "segCheckItens") { if (!state.seguranca) state.seguranca = defaultSeguranca(); if (!state.seguranca.checklistItens) state.seguranca.checklistItens = {}; var cat = local.categoria; if (!Array.isArray(state.seguranca.checklistItens[cat])) state.seguranca.checklistItens[cat] = []; var ci0 = state.seguranca.checklistItens[cat].findIndex(function (x) { return x.id === local.id; }); var item = { id: local.id, texto: local.texto }; if (ci0 >= 0) state.seguranca.checklistItens[cat][ci0] = item; else state.seguranca.checklistItens[cat].splice(Math.min(local.ordem || 0, state.seguranca.checklistItens[cat].length), 0, item); return; }
+      if (def.key === "segCertificados") { if (!state.seguranca) state.seguranca = defaultSeguranca(); if (!Array.isArray(state.seguranca.certificados)) state.seguranca.certificados = []; var cc0 = state.seguranca.certificados.findIndex(function (x) { return x.id === local.id; }); if (cc0 >= 0) state.seguranca.certificados[cc0] = local; else state.seguranca.certificados.push(local); return; }
       if (def.key === "pontos") { if (!Array.isArray(state.pontos)) state.pontos = []; var p0 = state.pontos.findIndex(function (x) { return x.id === local.id; }); if (p0 >= 0) state.pontos[p0] = local; else state.pontos.push(local); return; }
       if (def.key === "nomes") { if (!Array.isArray(state.nomesNotas)) state.nomesNotas = []; if (state.nomesNotas.indexOf(local.nome) === -1) state.nomesNotas.push(local.nome); return; }
     }
