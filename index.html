@@ -682,6 +682,10 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-1.5A8 8 0 0 1 10 6.6V5a2 2 0 0 1 4 0v1.6a8 8 0 0 1 6 7.9V16"/><path d="M2 16h20v2a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/></svg>
             <span class="tab-lbl">EPI</span> <span class="count" id="tabEpiCount" hidden>0</span>
           </button>
+          <button class="tab" data-tab="seguranca" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+            <span class="tab-lbl">Segurança do Trabalho</span> <span class="count" id="tabSegCount" hidden>0</span>
+          </button>
           <button class="tab" data-tab="backup" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
             <span class="tab-lbl">Backup e instalação</span>
@@ -874,6 +878,104 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
             <span id="epiHistSub"></span>
           </div>
           <div id="epiHistArea"></div>
+        </div>
+      </section>
+
+      <!-- ================= SEGURANÇA DO TRABALHO ================= -->
+      <section class="view" id="view-seguranca">
+        <div class="section-head">
+          <h2>Segurança do Trabalho</h2>
+        </div>
+        <p class="hint">Tudo de segurança do trabalho num só lugar: treinamentos com certificados e vencimentos, relatório fotográfico das condições da obra, inspeções com riscos e medidas corretivas, e checklist de máquinas, equipamentos, escavações, ferramentas e sinalização. Tudo fica arquivado e gera PDF para enviar.</p>
+
+        <div class="stats" id="segStats"></div>
+
+        <div class="controls" style="margin-top:16px">
+          <div class="chips" id="segSubNav">
+            <button class="chip active" type="button" data-seg="treinamentos">Treinamentos</button>
+            <button class="chip" type="button" data-seg="fotos">Relatório fotográfico</button>
+            <button class="chip" type="button" data-seg="inspecoes">Inspeções</button>
+            <button class="chip" type="button" data-seg="checklist">Checklist</button>
+          </div>
+        </div>
+
+        <!-- ---- Treinamentos ---- -->
+        <div id="seg-treinamentos">
+          <div class="section-head">
+            <h2>Treinamentos e certificados</h2>
+            <div class="spacer"></div>
+            <button class="btn" type="button" id="btnPdfTrei">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+              Gerar PDF
+            </button>
+            <button class="btn primary" type="button" id="btnNewTrei">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Novo treinamento
+            </button>
+          </div>
+          <div class="controls">
+            <div class="search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="treiSearch" placeholder="Buscar por funcionário, curso, norma ou certificado…" aria-label="Buscar treinamento" />
+            </div>
+            <select id="treiEmpFiltro" aria-label="Filtrar por funcionário" style="padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)">
+              <option value="">Todos os funcionários (PDF da lista)</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <div class="table-title">
+              <strong>Certificados e vencimentos</strong>
+              <span id="treiSub"></span>
+            </div>
+            <div id="treiArea"></div>
+          </div>
+          <div id="treiEmpty" style="margin-top:12px"></div>
+        </div>
+
+        <!-- ---- Relatório fotográfico ---- -->
+        <div id="seg-fotos" hidden>
+          <div class="section-head">
+            <h2>Relatório fotográfico</h2>
+            <div class="spacer"></div>
+            <button class="btn primary" type="button" id="btnNewFotoRel">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Novo relatório fotográfico
+            </button>
+          </div>
+          <p class="hint">Registre as condições da obra com foto: cada foto tem legenda, condição encontrada e marcação de irregularidade. O PDF sai com as fotos e as descrições, pronto para enviar.</p>
+          <div class="list" id="fotoRelList"></div>
+          <div id="fotoRelEmpty" style="margin-top:12px"></div>
+        </div>
+
+        <!-- ---- Inspeções ---- -->
+        <div id="seg-inspecoes" hidden>
+          <div class="section-head">
+            <h2>Inspeções de segurança</h2>
+            <div class="spacer"></div>
+            <button class="btn primary" type="button" id="btnNewInsp">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Nova inspeção
+            </button>
+          </div>
+          <p class="hint">Em cada inspeção, identifique os riscos encontrados e registre a medida corretiva de cada um, com responsável, prazo e situação. O PDF sai com os riscos e as medidas.</p>
+          <div class="list" id="inspList"></div>
+          <div id="inspEmpty" style="margin-top:12px"></div>
+        </div>
+
+        <!-- ---- Checklist ---- -->
+        <div id="seg-checklist" hidden>
+          <div class="section-head">
+            <h2>Checklist de inspeção</h2>
+            <div class="spacer"></div>
+            <button class="btn" type="button" id="btnCheckItens">Editar itens do checklist</button>
+            <button class="btn primary" type="button" id="btnNewCheck">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Novo checklist
+            </button>
+          </div>
+          <p class="hint">Confira máquinas, equipamentos, escavações, ferramentas e sinalização, marcando cada item como Conforme, Não conforme ou Não se aplica. O resumo mostra quantos itens ficaram conformes e quantos não conformes.</p>
+          <div class="list" id="checkList"></div>
+          <div id="checkEmpty" style="margin-top:12px"></div>
         </div>
       </section>
 
@@ -1279,6 +1381,239 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       </div>
     </div>
 
+    <!-- ============ MODAL TREINAMENTO ============ -->
+    <div class="overlay" id="treiOverlay" role="dialog" aria-modal="true" aria-labelledby="treiModalTitle">
+      <div class="modal" style="max-width:620px">
+        <h3 id="treiModalTitle">Novo treinamento</h3>
+        <p class="sub">Cadastre o treinamento e o certificado do funcionário. O sistema avisa quando o vencimento estiver perto (30 dias) ou já tiver passado.</p>
+        <form id="treiForm" novalidate>
+          <input type="hidden" id="treiId" />
+          <div class="field" id="fldTreiEmp">
+            <label for="treiEmp">Funcionário *</label>
+            <input type="search" id="treiEmpSearch" placeholder="Buscar funcionário…" aria-label="Buscar funcionário" style="margin-bottom:6px" />
+            <select id="treiEmp"></select>
+            <div class="err">Escolha o funcionário. Cadastre um funcionário primeiro, se a lista estiver vazia.</div>
+          </div>
+          <div class="grid2">
+            <div class="field" id="fldTreiCurso">
+              <label for="treiCurso">Curso / treinamento *</label>
+              <input type="text" id="treiCurso" placeholder="Ex.: Trabalho em Espaços Confinados" />
+              <div class="err">Informe o curso ou treinamento.</div>
+            </div>
+            <div class="field">
+              <label for="treiNorma">NR / Norma</label>
+              <input type="text" id="treiNorma" placeholder="Ex.: NR-33, NR-35" />
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="treiCertificado">Nº do certificado</label>
+              <input type="text" id="treiCertificado" placeholder="Ex.: MRRT-2026-001" />
+            </div>
+            <div class="field">
+              <label for="treiInstituicao">Instituição</label>
+              <input type="text" id="treiInstituicao" placeholder="Ex.: CFAP - São Paulo" />
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="treiEmissao">Data de emissão</label>
+              <input type="date" id="treiEmissao" />
+            </div>
+            <div class="field" id="fldTreiVenc">
+              <label for="treiVencimento">Data de vencimento *</label>
+              <input type="date" id="treiVencimento" />
+              <div class="err">Informe a data de vencimento do certificado.</div>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <div class="spacer"></div>
+            <button class="btn" type="button" data-close>Cancelar</button>
+            <button class="btn primary" type="submit">Salvar treinamento</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============ MODAL RELATÓRIO FOTOGRÁFICO ============ -->
+    <div class="overlay" id="fotoRelOverlay" role="dialog" aria-modal="true" aria-labelledby="fotoRelModalTitle">
+      <div class="modal" style="max-width:680px">
+        <h3 id="fotoRelModalTitle">Novo relatório fotográfico</h3>
+        <p class="sub">Registre as condições da obra com fotos. Em cada foto, escreva a legenda, a condição encontrada e marque se é uma irregularidade.</p>
+        <form id="fotoRelForm" novalidate>
+          <input type="hidden" id="fotoRelId" />
+          <div class="grid2">
+            <div class="field" id="fldFotoObra">
+              <label for="fotoObra">Obra / local *</label>
+              <input type="text" id="fotoObra" placeholder="Ex.: Obra Lote 22" />
+              <div class="err">Informe a obra ou o local.</div>
+            </div>
+            <div class="field" id="fldFotoData">
+              <label for="fotoData">Data *</label>
+              <input type="date" id="fotoData" />
+              <div class="err">Informe a data.</div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fotoResp">Responsável pelo registro</label>
+            <input type="text" id="fotoResp" placeholder="Ex.: Nome de quem fez o registro" />
+          </div>
+          <div class="field">
+            <label for="fotoObs">Observações do relatório</label>
+            <textarea id="fotoObs" placeholder="Resumo das condições encontradas (opcional)"></textarea>
+          </div>
+          <div class="field">
+            <label>Fotos do relatório</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+              <label class="btn" for="fotoFiles" style="margin:0">Escolher fotos</label>
+              <input type="file" id="fotoFiles" accept="image/*" multiple class="sr-only" />
+              <button class="btn" type="button" id="fotoCameraBtn">Tirar foto</button>
+              <input type="file" id="fotoCamera" accept="image/*" capture="environment" class="sr-only" />
+              <span style="color:var(--ink-2);font-size:0.85rem;align-self:center">Pode escolher várias de uma vez</span>
+            </div>
+            <div class="list" id="fotoRelFotos"></div>
+            <div id="fotoRelFotosEmpty" style="color:var(--ink-2);font-size:0.9rem">Nenhuma foto anexada ainda. Toque em “Escolher fotos” ou “Tirar foto”.</div>
+          </div>
+          <div class="modal-actions">
+            <div class="spacer"></div>
+            <button class="btn" type="button" data-close>Cancelar</button>
+            <button class="btn primary" type="submit">Salvar relatório</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============ MODAL INSPEÇÃO DE SEGURANÇA ============ -->
+    <div class="overlay" id="inspOverlay" role="dialog" aria-modal="true" aria-labelledby="inspModalTitle">
+      <div class="modal" style="max-width:680px">
+        <h3 id="inspModalTitle">Nova inspeção de segurança</h3>
+        <p class="sub">Identifique os riscos encontrados na obra e registre a medida corretiva de cada um, com responsável, prazo e situação.</p>
+        <form id="inspForm" novalidate>
+          <input type="hidden" id="inspId" />
+          <div class="grid2">
+            <div class="field" id="fldInspData">
+              <label for="inspData">Data *</label>
+              <input type="date" id="inspData" />
+              <div class="err">Informe a data.</div>
+            </div>
+            <div class="field" id="fldInspObra">
+              <label for="inspObra">Obra / local *</label>
+              <input type="text" id="inspObra" placeholder="Ex.: Obra Lote 22" />
+              <div class="err">Informe a obra ou o local.</div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="inspInspetor">Inspetor</label>
+            <input type="text" id="inspInspetor" placeholder="Ex.: Nome de quem fez a inspeção" />
+          </div>
+          <div class="field">
+            <label for="inspObs">Observações da inspeção</label>
+            <textarea id="inspObs" placeholder="Resumo da inspeção (opcional)"></textarea>
+          </div>
+          <div class="field">
+            <label>Riscos identificados e medidas corretivas</label>
+            <div class="list" id="inspRiscos"></div>
+            <div id="inspRiscosEmpty" style="color:var(--ink-2);font-size:0.9rem">Nenhum risco registrado ainda. Adicione o primeiro abaixo.</div>
+            <div class="panel" style="margin-top:12px">
+              <h3>Adicionar risco</h3>
+              <div class="grid2">
+                <div class="field" id="fldRiscoNome">
+                  <label for="riscoNome">Risco *</label>
+                  <input type="text" id="riscoNome" placeholder="Ex.: Queda de altura no andaime" />
+                  <div class="err">Descreva o risco.</div>
+                </div>
+                <div class="field">
+                  <label for="riscoLocal">Local / setor</label>
+                  <input type="text" id="riscoLocal" placeholder="Ex.: Andaime do bloco B" />
+                </div>
+              </div>
+              <div class="grid2">
+                <div class="field">
+                  <label for="riscoGrav">Gravidade</label>
+                  <select id="riscoGrav"><option value="baixa">Baixa</option><option value="media" selected>Média</option><option value="alta">Alta</option></select>
+                </div>
+                <div class="field">
+                  <label for="riscoSituacao">Situação</label>
+                  <select id="riscoSituacao"><option value="pendente" selected>Pendente</option><option value="andamento">Em andamento</option><option value="concluida">Concluída</option></select>
+                </div>
+              </div>
+              <div class="field" id="fldRiscoMedida">
+                <label for="riscoMedida">Medida corretiva *</label>
+                <input type="text" id="riscoMedida" placeholder="Ex.: Instalar guarda-corpo e treinar a equipe" />
+                <div class="err">Informe a medida corretiva.</div>
+              </div>
+              <div class="grid2">
+                <div class="field">
+                  <label for="riscoResp">Responsável pela correção</label>
+                  <input type="text" id="riscoResp" placeholder="Ex.: Nome do responsável" />
+                </div>
+                <div class="field">
+                  <label for="riscoPrazo">Prazo para corrigir</label>
+                  <input type="date" id="riscoPrazo" />
+                </div>
+              </div>
+              <button class="btn primary" type="button" id="btnAddRisco">Adicionar risco</button>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <div class="spacer"></div>
+            <button class="btn" type="button" data-close>Cancelar</button>
+            <button class="btn primary" type="submit">Salvar inspeção</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============ MODAL CHECKLIST ============ -->
+    <div class="overlay" id="checkOverlay" role="dialog" aria-modal="true" aria-labelledby="checkModalTitle">
+      <div class="modal" style="max-width:680px">
+        <h3 id="checkModalTitle">Novo checklist de inspeção</h3>
+        <p class="sub">Marque cada item como Conforme, Não conforme ou Não se aplica, e escreva uma observação quando precisar.</p>
+        <form id="checkForm" novalidate>
+          <input type="hidden" id="checkId" />
+          <div class="grid2">
+            <div class="field" id="fldCheckData">
+              <label for="checkData">Data *</label>
+              <input type="date" id="checkData" />
+              <div class="err">Informe a data.</div>
+            </div>
+            <div class="field" id="fldCheckObra">
+              <label for="checkObra">Obra / local *</label>
+              <input type="text" id="checkObra" placeholder="Ex.: Obra Lote 22" />
+              <div class="err">Informe a obra ou o local.</div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="checkInspetor">Inspetor</label>
+            <input type="text" id="checkInspetor" placeholder="Ex.: Nome de quem fez o checklist" />
+          </div>
+          <div id="checkCategorias"></div>
+          <div class="field">
+            <label for="checkObs">Observações do checklist</label>
+            <textarea id="checkObs" placeholder="Resumo do que foi encontrado (opcional)"></textarea>
+          </div>
+          <div class="modal-actions">
+            <div class="spacer"></div>
+            <button class="btn" type="button" data-close>Cancelar</button>
+            <button class="btn primary" type="submit">Salvar checklist</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============ MODAL ITENS DO CHECKLIST ============ -->
+    <div class="overlay" id="checkItensOverlay" role="dialog" aria-modal="true" aria-labelledby="checkItensTitle">
+      <div class="modal" style="max-width:620px">
+        <h3 id="checkItensTitle">Itens do checklist</h3>
+        <p class="sub">Estes são os itens padrão de cada categoria. Você pode adicionar itens novos ou excluir os que não usa mais — os checklists já salvos não mudam.</p>
+        <div id="checkItensArea"></div>
+        <div class="modal-actions">
+          <div class="spacer"></div>
+          <button class="btn primary" type="button" data-close>Pronto</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ============ MODAL VER IMAGEM ============ -->
     <div class="overlay" id="viewerOverlay" role="dialog" aria-modal="true" aria-labelledby="viewerTitle">
       <div class="modal" style="max-width:720px">
@@ -1312,11 +1647,12 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
               if (!Array.isArray(p.notes)) p.notes = [];
               if (!p.epi || !Array.isArray(p.epi.itens) || !Array.isArray(p.epi.movs)) p.epi = { itens: [], movs: [] };
               if (!Array.isArray(p.nomesNotas)) p.nomesNotas = seedNomesFromNotes(p.notes);
+              p.seguranca = validSeguranca(p.seguranca);
               return p;
             }
           }
         } catch (e) {}
-        return { employees: [], records: [], notes: [], epi: { itens: [], movs: [] }, nomesNotas: [] };
+        return { employees: [], records: [], notes: [], epi: { itens: [], movs: [] }, nomesNotas: [], seguranca: defaultSeguranca() };
       }
       function saveState() {
         try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
@@ -1551,7 +1887,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       }
 
       function render() {
-        renderPainel(); renderFuncionarios(); renderRecords(); renderNotas(); renderEpi(); renderBackupInfo(); updateTabBadge(); fillRecebedorList();
+        renderPainel(); renderFuncionarios(); renderRecords(); renderNotas(); renderEpi(); renderSeguranca(); renderBackupInfo(); updateTabBadge(); fillRecebedorList();
       }
 
       function alertEmployees() {
@@ -1681,7 +2017,11 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
           state.records.filter(function (r) { return r.tipo === "atestado"; }).length + " atestado(s) e " +
           (state.notes ? state.notes.length : 0) + " nota(s) anexada(s) neste aparelho. Também guarda " +
           ((state.epi && state.epi.itens) || []).length + " item(ns) de EPI e " +
-          ((state.epi && state.epi.movs) || []).length + " movimentação(ões) de EPI.";
+          ((state.epi && state.epi.movs) || []).length + " movimentação(ões) de EPI. Também guarda " +
+          ((state.seguranca && state.seguranca.treinamentos) || []).length + " treinamento(s), " +
+          ((state.seguranca && state.seguranca.relatoriosFoto) || []).length + " relatório(s) fotográfico(s), " +
+          ((state.seguranca && state.seguranca.inspecoes) || []).length + " inspeção(ões) e " +
+          ((state.seguranca && state.seguranca.checklists) || []).length + " checklist(s) de segurança do trabalho.";
       }
 
       /* ---------------- Notas anexadas / Relatório ---------------- */
@@ -1870,6 +2210,45 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
             saveState(); render(); toast("Nota excluída da tabela.");
           });
         }
+        if (act === "segedittrei") openTreiModal(id);
+        if (act === "segdeltrei") {
+          var tDel = treiById(id);
+          askConfirm("Excluir este treinamento?", "O certificado de " + (tDel && tDel.curso ? tDel.curso : "treinamento") + " será apagado do controle de treinamentos.", function () {
+            var s0 = ensureSeguranca();
+            s0.treinamentos = s0.treinamentos.filter(function (x) { return x.id !== id; });
+            saveState(); render(); toast("Treinamento excluído.");
+          });
+        }
+        if (act === "segeditfoto") openFotoRelModal(id);
+        if (act === "segdelfoto") {
+          var fDel = fotoRelById(id);
+          askConfirm("Excluir este relatório fotográfico?", "O relatório da obra " + (fDel ? fDel.obra : "") + " e todas as fotos dele serão apagados.", function () {
+            var s1 = ensureSeguranca();
+            s1.relatoriosFoto = s1.relatoriosFoto.filter(function (x) { return x.id !== id; });
+            saveState(); render(); toast("Relatório fotográfico excluído.");
+          });
+        }
+        if (act === "segpdffoto") pdfFotoRel(id);
+        if (act === "segeditinsp") openInspModal(id);
+        if (act === "segdelinsp") {
+          var iDel = inspById(id);
+          askConfirm("Excluir esta inspeção?", "A inspeção da obra " + (iDel ? iDel.obra : "") + " e todos os riscos registrados nela serão apagados.", function () {
+            var s2 = ensureSeguranca();
+            s2.inspecoes = s2.inspecoes.filter(function (x) { return x.id !== id; });
+            saveState(); render(); toast("Inspeção excluída.");
+          });
+        }
+        if (act === "segpdfinsp") pdfInsp(id);
+        if (act === "segeditcheck") openCheckModal(id);
+        if (act === "segdelcheck") {
+          var cDel = checkById(id);
+          askConfirm("Excluir este checklist?", "O checklist da obra " + (cDel ? cDel.obra : "") + " será apagado.", function () {
+            var s3 = ensureSeguranca();
+            s3.checklists = s3.checklists.filter(function (x) { return x.id !== id; });
+            saveState(); render(); toast("Checklist excluído.");
+          });
+        }
+        if (act === "segpdfcheck") pdfCheck(id);
       });
       function decide(id, novoStatus) {
         var e = empById(id); if (!e) return;
@@ -2128,6 +2507,621 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         openOverlay("detailOverlay");
       }
 
+      /* ---------------- Segurança do Trabalho ---------------- */
+      var SEG_CATS = [
+        { key: "maquinas", nome: "Máquinas" },
+        { key: "equipamentos", nome: "Equipamentos" },
+        { key: "escavacoes", nome: "Escavações" },
+        { key: "ferramentas", nome: "Ferramentas" },
+        { key: "sinalizacao", nome: "Sinalização" }
+      ];
+      function segCatNome(key) { for (var i = 0; i < SEG_CATS.length; i++) { if (SEG_CATS[i].key === key) return SEG_CATS[i].nome; } return key; }
+      function defaultChecklistItens() {
+        return {
+          maquinas: [
+            { id: uid(), texto: "Freios e dispositivos de parada funcionando" },
+            { id: uid(), texto: "Proteções e guardas instaladas" },
+            { id: uid(), texto: "Nível de óleo e fluidos adequado" },
+            { id: uid(), texto: "Pneus e esteiras em bom estado" },
+            { id: uid(), texto: "Alarme de ré e buzina funcionando" },
+            { id: uid(), texto: "Extintor de incêndio válido e fixado" }
+          ],
+          equipamentos: [
+            { id: uid(), texto: "Equipamentos com manutenção em dia" },
+            { id: uid(), texto: "Cabos e extensões sem danos" },
+            { id: uid(), texto: "Ferramentas elétricas com aterramento" },
+            { id: uid(), texto: "Andaimes e escadas em bom estado" },
+            { id: uid(), texto: "Iluminação adequada da área" }
+          ],
+          escavacoes: [
+            { id: uid(), texto: "Escavação escorada ou talude seguro" },
+            { id: uid(), texto: "Sinalização ao redor da escavação" },
+            { id: uid(), texto: "Acesso seguro (escada ou rampa)" },
+            { id: uid(), texto: "Material escavado afastado da borda" },
+            { id: uid(), texto: "Drenagem da escavação adequada" }
+          ],
+          ferramentas: [
+            { id: uid(), texto: "Ferramentas manuais em bom estado" },
+            { id: uid(), texto: "Ferramentas sem partes soltas ou quebradas" },
+            { id: uid(), texto: "Ferramentas guardadas em local adequado" },
+            { id: uid(), texto: "Ferramentas de corte com proteção" }
+          ],
+          sinalizacao: [
+            { id: uid(), texto: "Placas de advertência instaladas" },
+            { id: uid(), texto: "Área isolada com fita ou cone" },
+            { id: uid(), texto: "Sinalização de emergência visível" },
+            { id: uid(), texto: "Rotas de fuga desobstruídas" },
+            { id: uid(), texto: "EPI obrigatório sinalizado" }
+          ]
+        };
+      }
+      function defaultSeguranca() {
+        return { treinamentos: [], relatoriosFoto: [], inspecoes: [], checklists: [], checklistItens: defaultChecklistItens() };
+      }
+      function validSeguranca(s) {
+        var d = defaultSeguranca();
+        if (!s || typeof s !== "object") return d;
+        d.treinamentos = Array.isArray(s.treinamentos) ? s.treinamentos : [];
+        d.relatoriosFoto = Array.isArray(s.relatoriosFoto) ? s.relatoriosFoto : [];
+        d.inspecoes = Array.isArray(s.inspecoes) ? s.inspecoes : [];
+        d.checklists = Array.isArray(s.checklists) ? s.checklists : [];
+        if (s.checklistItens && typeof s.checklistItens === "object") {
+          SEG_CATS.forEach(function (c) { if (Array.isArray(s.checklistItens[c.key])) d.checklistItens[c.key] = s.checklistItens[c.key]; });
+        }
+        return d;
+      }
+      function ensureSeguranca() {
+        if (!state.seguranca || typeof state.seguranca !== "object") state.seguranca = defaultSeguranca();
+        var s = state.seguranca;
+        if (!Array.isArray(s.treinamentos)) s.treinamentos = [];
+        if (!Array.isArray(s.relatoriosFoto)) s.relatoriosFoto = [];
+        if (!Array.isArray(s.inspecoes)) s.inspecoes = [];
+        if (!Array.isArray(s.checklists)) s.checklists = [];
+        if (!s.checklistItens || typeof s.checklistItens !== "object") s.checklistItens = defaultChecklistItens();
+        SEG_CATS.forEach(function (c) { if (!Array.isArray(s.checklistItens[c.key])) s.checklistItens[c.key] = []; });
+        return s;
+      }
+      var GRAV_TXT = { baixa: "Baixa", media: "Média", alta: "Alta" };
+      var SIT_TXT = { pendente: "Pendente", andamento: "Em andamento", concluida: "Concluída" };
+
+      /* ----- Treinamentos ----- */
+      function treiStatus(t) {
+        if (!t.vencimento) return { tipo: "sem", dias: null, texto: "Sem vencimento" };
+        var d = diffDays(today(), parseDate(t.vencimento));
+        if (d < 0) return { tipo: "vencido", dias: -d, texto: "Vencido há " + (-d) + (d === -1 ? " dia" : " dias") };
+        if (d === 0) return { tipo: "vence", dias: 0, texto: "Vence hoje" };
+        if (d <= 30) return { tipo: "vence", dias: d, texto: "Vence em " + d + (d === 1 ? " dia" : " dias") };
+        return { tipo: "ok", dias: d, texto: "Válido · vence em " + d + " dias" };
+      }
+      function treiBadge(t) {
+        var st = treiStatus(t);
+        if (st.tipo === "vencido") return '<span class="badge bad">' + esc(st.texto) + "</span>";
+        if (st.tipo === "vence") return '<span class="badge warn">' + esc(st.texto) + "</span>";
+        if (st.tipo === "sem") return '<span class="badge muted">Sem vencimento</span>';
+        return '<span class="badge good">' + esc(st.texto) + "</span>";
+      }
+      function treiById(id) { return (ensureSeguranca().treinamentos || []).find(function (x) { return x.id === id; }) || null; }
+      var treiQuery = "", treiEmpFiltro = "";
+      function filteredTreinamentos() {
+        var list = (ensureSeguranca().treinamentos || []).slice().sort(function (a, b) { return (a.vencimento || "") < (b.vencimento || "") ? -1 : 1; });
+        return list.filter(function (t) {
+          if (treiEmpFiltro && t.empId !== treiEmpFiltro) return false;
+          if (treiQuery) {
+            var e = t.empId ? empById(t.empId) : null;
+            var hay = normTxt([e ? e.nome : "", t.curso, t.norma, t.certificado, t.instituicao].join(" "));
+            if (hay.indexOf(normTxt(treiQuery)) === -1) return false;
+          }
+          return true;
+        });
+      }
+      function fillTreiEmpSelect(selectedId) {
+        var sel = $("treiEmp");
+        var q = normTxt($("treiEmpSearch").value);
+        var list = state.employees.filter(function (e) { return e.id === selectedId || empMatch(e, q); });
+        if (!list.length) { sel.innerHTML = '<option value="" disabled>Nenhum funcionário encontrado</option>'; return; }
+        sel.innerHTML = list.map(function (e) {
+          return '<option value="' + e.id + '"' + (e.id === selectedId ? " selected" : "") + ">" + esc(e.nome) + "</option>";
+        }).join("");
+      }
+      function openTreiModal(id) {
+        var t = id ? treiById(id) : null;
+        $("treiModalTitle").textContent = t ? "Editar treinamento" : "Novo treinamento";
+        $("treiId").value = t ? t.id : "";
+        $("treiEmpSearch").value = "";
+        fillTreiEmpSelect(t ? t.empId : (state.employees[0] && state.employees[0].id));
+        $("treiCurso").value = t ? (t.curso || "") : "";
+        $("treiNorma").value = t ? (t.norma || "") : "";
+        $("treiCertificado").value = t ? (t.certificado || "") : "";
+        $("treiInstituicao").value = t ? (t.instituicao || "") : "";
+        $("treiEmissao").value = t ? (t.emissao || "") : "";
+        $("treiVencimento").value = t ? (t.vencimento || "") : "";
+        ["fldTreiEmp", "fldTreiCurso", "fldTreiVenc"].forEach(function (i) { $(i).classList.remove("invalid"); });
+        openOverlay("treiOverlay");
+        setTimeout(function () { $("treiCurso").focus(); }, 60);
+      }
+      function renderTreinamentos() {
+        var s = ensureSeguranca();
+        var sel = $("treiEmpFiltro");
+        var cur = sel.value;
+        sel.innerHTML = '<option value="">Todos os funcionários (PDF da lista)</option>' + state.employees.map(function (e) {
+          return '<option value="' + e.id + '"' + (e.id === cur ? " selected" : "") + ">" + esc(e.nome) + "</option>";
+        }).join("");
+        if (cur && state.employees.some(function (e) { return e.id === cur; })) sel.value = cur;
+        var list = filteredTreinamentos();
+        $("treiSub").textContent = list.length ? list.length + " treinamento(s)" : "";
+        if (!list.length) {
+          $("treiArea").innerHTML = "";
+          $("treiEmpty").innerHTML = '<div class="empty"><strong>' + (s.treinamentos.length ? "Nada neste filtro" : "Nenhum treinamento cadastrado ainda") + '</strong>' + (s.treinamentos.length ? "Troque a busca ou o funcionário para ver os outros treinamentos." : "Toque em “Novo treinamento” e cadastre o primeiro certificado com a data de vencimento.") + "</div>";
+          return;
+        }
+        $("treiEmpty").innerHTML = "";
+        var rows = list.map(function (t) {
+          var e = t.empId ? empById(t.empId) : null;
+          return "<tr><td><strong>" + esc(e ? e.nome : "—") + "</strong></td><td><strong>" + esc(t.curso || "—") + "</strong><br><span style='color:var(--ink-2);font-size:0.88rem'>" + esc(t.norma || "—") + "</span></td><td>" + esc(t.certificado || "—") + "</td><td>" + esc(t.instituicao || "—") + "</td><td style='white-space:nowrap'>" + fmt(parseDate(t.emissao)) + "</td><td style='white-space:nowrap'><strong>" + fmt(parseDate(t.vencimento)) + "</strong></td><td>" + treiBadge(t) + "</td><td><div class='row-actions'><button class='btn small' type='button' data-act='segedittrei' data-id='" + t.id + "'>Editar</button><button class='btn small danger' type='button' data-act='segdeltrei' data-id='" + t.id + "'>Excluir</button></div></td></tr>";
+        }).join("");
+        $("treiArea").innerHTML = '<table class="report" aria-label="Treinamentos e certificados"><thead><tr><th>Funcionário</th><th>Curso / Norma</th><th>Certificado</th><th>Instituição</th><th>Emissão</th><th>Vencimento</th><th>Situação</th><th>Ações</th></tr></thead><tbody>' + rows + "</tbody></table>";
+      }
+      function pdfTreinamentos() {
+        var list = filteredTreinamentos();
+        if (!list.length) { toast("Nenhum treinamento no filtro atual para gerar o PDF."); return; }
+        if (!window.jspdf || !window.jspdf.jsPDF) { toast("Não foi possível carregar o gerador de PDF. Verifique a internet e tente de novo."); return; }
+        var empFiltro = treiEmpFiltro ? empById(treiEmpFiltro) : null;
+        var doc = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+        doc.setFontSize(16); doc.setTextColor(13, 79, 99);
+        doc.text(empFiltro ? "Treinamentos — " + empFiltro.nome : "Treinamentos e certificados", 14, 15);
+        doc.setFontSize(10); doc.setTextColor(90, 90, 90);
+        doc.text("Controle de Período de Experiência · Segurança do Trabalho · Gerado em " + new Date().toLocaleString("pt-BR") + " · " + list.length + " treinamento(s)", 14, 22);
+        var body = list.map(function (t, i) {
+          var e = t.empId ? empById(t.empId) : null;
+          return [i + 1, e ? e.nome : "—", t.curso || "—", t.norma || "—", t.certificado || "—", t.instituicao || "—", fmt(parseDate(t.emissao)), fmt(parseDate(t.vencimento)), treiStatus(t).texto];
+        });
+        if (doc.autoTable) {
+          doc.autoTable({ startY: 27, head: [["#", "Funcionário", "Curso", "Norma", "Certificado", "Instituição", "Emissão", "Vencimento", "Situação"]], body: body,
+            styles: { fontSize: 8, cellPadding: 2.2 }, headStyles: { fillColor: [13, 79, 99] }, alternateRowStyles: { fillColor: [246, 249, 250] } });
+        }
+        doc.save(empFiltro ? "treinamentos-" + normTxt(empFiltro.nome).replace(/\s+/g, "-") + ".pdf" : "treinamentos-e-certificados.pdf");
+        toast("PDF de treinamentos gerado.");
+      }
+
+      /* ----- Relatório fotográfico ----- */
+      function fotoRelById(id) { return (ensureSeguranca().relatoriosFoto || []).find(function (x) { return x.id === id; }) || null; }
+      var fotoDraft = [];
+      function renderFotoDraft() {
+        var box = $("fotoRelFotos");
+        $("fotoRelFotosEmpty").style.display = fotoDraft.length ? "none" : "";
+        box.innerHTML = fotoDraft.map(function (f, i) {
+          return '<div class="rec"><img class="thumb" src="' + f.img + '" alt="Foto ' + (i + 1) + ' do relatório" style="width:72px;height:72px;object-fit:cover;border-radius:8px" />' +
+            '<div class="rec-body"><input type="text" data-foto="legenda" data-i="' + i + '" value="' + esc(f.legenda || "") + '" placeholder="Legenda da foto" aria-label="Legenda da foto" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface);margin-bottom:6px" />' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap"><select data-foto="condicao" data-i="' + i + '" aria-label="Condição encontrada" style="padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface)">' +
+            ["Boa", "Regular", "Ruim", "Crítica"].map(function (c) { return '<option' + (f.condicao === c ? " selected" : "") + ">" + c + "</option>"; }).join("") + "</select>" +
+            '<label style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:0.88rem"><input type="checkbox" data-foto="irregularidade" data-i="' + i + '"' + (f.irregularidade ? " checked" : "") + " /> Irregularidade</label></div>" +
+            '<textarea data-foto="descricao" data-i="' + i + '" placeholder="Condição encontrada / descrição da irregularidade" aria-label="Descrição da condição" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface);margin-top:6px;min-height:56px">' + esc(f.descricao || "") + "</textarea></div>" +
+            '<div class="row-actions"><button class="btn small danger" type="button" data-foto-del="' + i + '">Excluir foto</button></div></div>';
+        }).join("");
+      }
+      function handleFotoRelFiles(files) {
+        var arr = Array.prototype.slice.call(files || []); if (!arr.length) return;
+        arr.forEach(function (f) {
+          compressImageFile(f, function (dataUrl, name) {
+            fotoDraft.push({ img: dataUrl, legenda: name || "", condicao: "Regular", irregularidade: false, descricao: "" });
+            renderFotoDraft();
+          });
+        });
+      }
+      function openFotoRelModal(id) {
+        var r = id ? fotoRelById(id) : null;
+        $("fotoRelModalTitle").textContent = r ? "Editar relatório fotográfico" : "Novo relatório fotográfico";
+        $("fotoRelId").value = r ? r.id : "";
+        $("fotoObra").value = r ? (r.obra || "") : "";
+        $("fotoData").value = r ? r.data : toISO(today());
+        $("fotoResp").value = r ? (r.responsavel || "") : "";
+        $("fotoObs").value = r ? (r.obs || "") : "";
+        fotoDraft = r ? (r.fotos || []).map(function (f) { return { img: f.img || "", legenda: f.legenda || "", condicao: f.condicao || "Regular", irregularidade: !!f.irregularidade, descricao: f.descricao || "" }; }) : [];
+        renderFotoDraft();
+        ["fldFotoObra", "fldFotoData"].forEach(function (i) { $(i).classList.remove("invalid"); });
+        openOverlay("fotoRelOverlay");
+      }
+      function renderFotoRels() {
+        var s = ensureSeguranca();
+        var list = (s.relatoriosFoto || []).slice().sort(function (a, b) { return a.data < b.data ? 1 : -1; });
+        if (!list.length) {
+          $("fotoRelList").innerHTML = "";
+          $("fotoRelEmpty").innerHTML = '<div class="empty"><strong>Nenhum relatório fotográfico ainda</strong>Toque em “Novo relatório fotográfico” e registre as condições da obra com fotos.</div>';
+          return;
+        }
+        $("fotoRelEmpty").innerHTML = "";
+        $("fotoRelList").innerHTML = list.map(function (r) {
+          var irr = (r.fotos || []).filter(function (f) { return f.irregularidade; }).length;
+          var thumb = (r.fotos && r.fotos[0] && r.fotos[0].img) ? '<img class="thumb" src="' + r.fotos[0].img + '" alt="Foto do relatório ' + esc(r.obra) + '" style="width:64px;height:64px;object-fit:cover;border-radius:8px" />' : '<div class="thumb-empty">Sem foto</div>';
+          return '<div class="rec">' + thumb + '<div class="rec-body"><div class="rec-title">' + esc(r.obra) + '</div><div class="rec-sub">' + fmt(parseDate(r.data)) + (r.responsavel ? " · " + esc(r.responsavel) : "") + '</div><div class="rec-desc">' + (r.fotos || []).length + ' foto(s)' + (irr ? ' · <span class="badge bad">' + irr + ' irregularidade(s)</span>' : ' · <span class="badge good">Sem irregularidades</span>') + (r.obs ? " · " + esc(r.obs) : "") + '</div></div><div class="row-actions"><button class="btn small" type="button" data-act="segpdffoto" data-id="' + r.id + '">PDF</button><button class="btn small" type="button" data-act="segeditfoto" data-id="' + r.id + '">Editar</button><button class="btn small danger" type="button" data-act="segdelfoto" data-id="' + r.id + '">Excluir</button></div></div>';
+        }).join("");
+      }
+      function pdfFotoRel(id) {
+        var r = fotoRelById(id); if (!r) return;
+        if (!window.jspdf || !window.jspdf.jsPDF) { toast("Não foi possível carregar o gerador de PDF. Verifique a internet e tente de novo."); return; }
+        if (!(r.fotos || []).length) { toast("Este relatório não tem fotos para o PDF."); return; }
+        var doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+        doc.setFontSize(16); doc.setTextColor(13, 79, 99);
+        doc.text("Relatório Fotográfico", 14, 15);
+        doc.setFontSize(11); doc.setTextColor(18, 37, 48);
+        doc.text("Obra / local: " + (r.obra || "—"), 14, 23);
+        doc.setFontSize(10); doc.setTextColor(90, 90, 90);
+        doc.text("Data: " + fmt(parseDate(r.data)) + (r.responsavel ? " · Responsável: " + r.responsavel : "") + " · " + (r.fotos || []).length + " foto(s)", 14, 29);
+        var y = 35;
+        if (r.obs) {
+          doc.setFontSize(10); doc.setTextColor(18, 37, 48);
+          var obsLines = doc.splitTextToSize("Observações: " + r.obs, 182);
+          doc.text(obsLines, 14, y); y += obsLines.length * 5 + 4;
+        }
+        (r.fotos || []).forEach(function (f, idx) {
+          if (y + 118 > 282) { doc.addPage("a4", "portrait"); y = 15; }
+          doc.setFontSize(12); doc.setTextColor(13, 79, 99);
+          doc.text("Foto " + (idx + 1) + " — " + (f.legenda || "Sem legenda"), 14, y); y += 6;
+          try { doc.addImage(f.img, "JPEG", 14, y, 170, 100, undefined, "FAST"); } catch (e) { doc.setFontSize(10); doc.setTextColor(180, 0, 0); doc.text("Não foi possível incluir esta imagem no PDF.", 14, y + 10); }
+          y += 104;
+          doc.setFontSize(10); doc.setTextColor(18, 37, 48);
+          var linhas = doc.splitTextToSize("Condição: " + (f.condicao || "—") + (f.irregularidade ? " · IRREGULARIDADE" : " · Sem irregularidade") + (f.descricao ? " — " + f.descricao : ""), 182);
+          doc.text(linhas, 14, y); y += linhas.length * 5 + 8;
+        });
+        doc.save("relatorio-fotografico-" + normTxt(r.obra || "obra").replace(/\s+/g, "-") + "-" + (r.data || "") + ".pdf");
+        toast("PDF do relatório fotográfico gerado.");
+      }
+
+      /* ----- Inspeções de segurança ----- */
+      function inspById(id) { return (ensureSeguranca().inspecoes || []).find(function (x) { return x.id === id; }) || null; }
+      var inspRiscosDraft = [];
+      function renderInspRiscosDraft() {
+        var box = $("inspRiscos");
+        $("inspRiscosEmpty").style.display = inspRiscosDraft.length ? "none" : "";
+        box.innerHTML = inspRiscosDraft.map(function (r, i) {
+          return '<div class="rec"><div class="rec-body"><div class="rec-title">' + esc(r.risco) + ' <span class="badge ' + (r.gravidade === "alta" ? "bad" : r.gravidade === "media" ? "warn" : "muted") + '">' + esc(GRAV_TXT[r.gravidade] || r.gravidade) + '</span> <span class="badge ' + (r.situacao === "concluida" ? "good" : r.situacao === "andamento" ? "warn" : "bad") + '">' + esc(SIT_TXT[r.situacao] || r.situacao) + '</span></div>' +
+            '<div class="rec-sub">' + (r.local ? esc(r.local) + " · " : "") + (r.prazo ? "Prazo: " + fmt(parseDate(r.prazo)) : "Sem prazo") + (r.responsavel ? " · Resp.: " + esc(r.responsavel) : "") + '</div>' +
+            '<div class="rec-desc">Medida corretiva: ' + esc(r.medida || "—") + '</div></div>' +
+            '<div class="row-actions"><select data-risco-sit="' + i + '" aria-label="Situação do risco" style="padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface)">' +
+            Object.keys(SIT_TXT).map(function (k) { return '<option value="' + k + '"' + (r.situacao === k ? " selected" : "") + ">" + SIT_TXT[k] + "</option>"; }).join("") + "</select>" +
+            '<button class="btn small danger" type="button" data-risco-del="' + i + '">Excluir</button></div></div>';
+        }).join("");
+      }
+      function openInspModal(id) {
+        var ins = id ? inspById(id) : null;
+        $("inspModalTitle").textContent = ins ? "Editar inspeção de segurança" : "Nova inspeção de segurança";
+        $("inspId").value = ins ? ins.id : "";
+        $("inspData").value = ins ? ins.data : toISO(today());
+        $("inspObra").value = ins ? (ins.obra || "") : "";
+        $("inspInspetor").value = ins ? (ins.inspetor || "") : "";
+        $("inspObs").value = ins ? (ins.obs || "") : "";
+        inspRiscosDraft = ins ? (ins.riscos || []).map(function (r) { return { id: r.id || uid(), risco: r.risco || "", local: r.local || "", gravidade: r.gravidade || "media", medida: r.medida || "", responsavel: r.responsavel || "", prazo: r.prazo || "", situacao: r.situacao || "pendente" }; }) : [];
+        renderInspRiscosDraft();
+        ["riscoNome", "riscoLocal", "riscoMedida", "riscoResp", "riscoPrazo"].forEach(function (i) { $(i).value = ""; });
+        $("riscoGrav").value = "media"; $("riscoSituacao").value = "pendente";
+        ["fldInspData", "fldInspObra", "fldRiscoNome", "fldRiscoMedida"].forEach(function (i) { $(i).classList.remove("invalid"); });
+        openOverlay("inspOverlay");
+      }
+      function renderInspecoes() {
+        var s = ensureSeguranca();
+        var list = (s.inspecoes || []).slice().sort(function (a, b) { return a.data < b.data ? 1 : -1; });
+        if (!list.length) {
+          $("inspList").innerHTML = "";
+          $("inspEmpty").innerHTML = '<div class="empty"><strong>Nenhuma inspeção registrada ainda</strong>Toque em “Nova inspeção” e registre os riscos e as medidas corretivas da obra.</div>';
+          return;
+        }
+        $("inspEmpty").innerHTML = "";
+        $("inspList").innerHTML = list.map(function (ins) {
+          var riscos = ins.riscos || [];
+          var abertos = riscos.filter(function (r) { return r.situacao !== "concluida"; }).length;
+          var altas = riscos.filter(function (r) { return r.gravidade === "alta" && r.situacao !== "concluida"; }).length;
+          return '<div class="rec"><div class="rec-body"><div class="rec-title">' + esc(ins.obra) + '</div><div class="rec-sub">' + fmt(parseDate(ins.data)) + (ins.inspetor ? " · Inspetor: " + esc(ins.inspetor) : "") + '</div><div class="rec-desc">' + riscos.length + ' risco(s) identificado(s)' + (abertos ? ' · <span class="badge ' + (altas ? "bad" : "warn") + '">' + abertos + ' em aberto' + (altas ? ' (' + altas + ' de gravidade alta)' : '') + '</span>' : ' · <span class="badge good">Todos corrigidos</span>') + (ins.obs ? " · " + esc(ins.obs) : "") + '</div></div><div class="row-actions"><button class="btn small" type="button" data-act="segpdfinsp" data-id="' + ins.id + '">PDF</button><button class="btn small" type="button" data-act="segeditinsp" data-id="' + ins.id + '">Editar</button><button class="btn small danger" type="button" data-act="segdelinsp" data-id="' + ins.id + '">Excluir</button></div></div>';
+        }).join("");
+      }
+      function pdfInsp(id) {
+        var ins = inspById(id); if (!ins) return;
+        if (!window.jspdf || !window.jspdf.jsPDF) { toast("Não foi possível carregar o gerador de PDF. Verifique a internet e tente de novo."); return; }
+        var doc = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+        doc.setFontSize(16); doc.setTextColor(13, 79, 99);
+        doc.text("Inspeção de Segurança", 14, 15);
+        doc.setFontSize(11); doc.setTextColor(18, 37, 48);
+        doc.text("Obra / local: " + (ins.obra || "—"), 14, 23);
+        doc.setFontSize(10); doc.setTextColor(90, 90, 90);
+        doc.text("Data: " + fmt(parseDate(ins.data)) + (ins.inspetor ? " · Inspetor: " + ins.inspetor : "") + " · " + (ins.riscos || []).length + " risco(s) identificado(s)", 14, 29);
+        var y0 = 34;
+        if (ins.obs) { doc.setFontSize(10); doc.setTextColor(18, 37, 48); doc.text(doc.splitTextToSize("Observações: " + ins.obs, 269), 14, 34); y0 = 42; }
+        if (doc.autoTable) {
+          doc.autoTable({ startY: y0, head: [["#", "Risco", "Local / setor", "Gravidade", "Medida corretiva", "Responsável", "Prazo", "Situação"]], body: (ins.riscos || []).map(function (r, i) {
+            return [i + 1, r.risco || "—", r.local || "—", GRAV_TXT[r.gravidade] || r.gravidade || "—", r.medida || "—", r.responsavel || "—", fmt(parseDate(r.prazo)), SIT_TXT[r.situacao] || r.situacao || "—"];
+          }),
+          styles: { fontSize: 8, cellPadding: 2.2 }, headStyles: { fillColor: [13, 79, 99] }, alternateRowStyles: { fillColor: [246, 249, 250] } });
+        }
+        doc.save("inspecao-seguranca-" + normTxt(ins.obra || "obra").replace(/\s+/g, "-") + "-" + (ins.data || "") + ".pdf");
+        toast("PDF da inspeção gerado.");
+      }
+
+      /* ----- Checklist de inspeção ----- */
+      function checkById(id) { return (ensureSeguranca().checklists || []).find(function (x) { return x.id === id; }) || null; }
+      var checkRespostasDraft = {};
+      function checkResumo(c) {
+        var tot = 0, ok = 0, nc = 0, na = 0;
+        Object.keys(c.respostas || {}).forEach(function (k) {
+          var r = c.respostas[k].r; tot++;
+          if (r === "C") ok++; else if (r === "NC") nc++; else if (r === "NA") na++;
+        });
+        return { tot: tot, ok: ok, nc: nc, na: na };
+      }
+      function checkTotalItens() {
+        var s = ensureSeguranca(), n = 0;
+        SEG_CATS.forEach(function (cat) { n += (s.checklistItens[cat.key] || []).length; });
+        return n;
+      }
+      function renderCheckCategorias() {
+        var s = ensureSeguranca();
+        $("checkCategorias").innerHTML = SEG_CATS.map(function (cat) {
+          var itens = (s.checklistItens[cat.key] || []);
+          if (!itens.length) return "";
+          var rows = itens.map(function (it) {
+            var resp = checkRespostasDraft[it.id] || { r: "", obs: "" };
+            return '<div class="rec" style="padding:10px 12px"><div class="rec-body"><div class="rec-title" style="font-size:0.95rem">' + esc(it.texto) + '</div>' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' +
+              [["C", "Conforme"], ["NC", "Não conforme"], ["NA", "N/A"]].map(function (op) {
+                return '<button class="chip' + (resp.r === op[0] ? " active" : "") + '" type="button" data-check-resp="' + it.id + '" data-check-val="' + op[0] + '">' + op[1] + "</button>";
+              }).join("") + "</div>" +
+              '<input type="text" data-check-obs="' + it.id + '" value="' + esc(resp.obs || "") + '" placeholder="Observação (opcional)" aria-label="Observação do item" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface);margin-top:6px" /></div></div>';
+          }).join("");
+          return '<h4 style="margin:18px 0 8px;font-family:Sora,sans-serif">' + esc(cat.nome) + "</h4>" + rows;
+        }).join("");
+      }
+      function openCheckModal(id) {
+        var c = id ? checkById(id) : null;
+        $("checkModalTitle").textContent = c ? "Editar checklist de inspeção" : "Novo checklist de inspeção";
+        $("checkId").value = c ? c.id : "";
+        $("checkData").value = c ? c.data : toISO(today());
+        $("checkObra").value = c ? (c.obra || "") : "";
+        $("checkInspetor").value = c ? (c.inspetor || "") : "";
+        $("checkObs").value = c ? (c.obs || "") : "";
+        checkRespostasDraft = {};
+        if (c) Object.keys(c.respostas || {}).forEach(function (k) { checkRespostasDraft[k] = { r: c.respostas[k].r || "", obs: c.respostas[k].obs || "" }; });
+        renderCheckCategorias();
+        ["fldCheckData", "fldCheckObra"].forEach(function (i) { $(i).classList.remove("invalid"); });
+        openOverlay("checkOverlay");
+      }
+      function renderChecklists() {
+        var s = ensureSeguranca();
+        var total = checkTotalItens();
+        var list = (s.checklists || []).slice().sort(function (a, b) { return a.data < b.data ? 1 : -1; });
+        if (!list.length) {
+          $("checkList").innerHTML = "";
+          $("checkEmpty").innerHTML = '<div class="empty"><strong>Nenhum checklist preenchido ainda</strong>Toque em “Novo checklist” e confira máquinas, equipamentos, escavações, ferramentas e sinalização. Os itens de cada categoria podem ser editados em “Editar itens do checklist”.</div>';
+          return;
+        }
+        $("checkEmpty").innerHTML = "";
+        $("checkList").innerHTML = list.map(function (c) {
+          var res = checkResumo(c);
+          var semResp = Math.max(0, total - res.tot);
+          return '<div class="rec"><div class="rec-body"><div class="rec-title">' + esc(c.obra) + '</div><div class="rec-sub">' + fmt(parseDate(c.data)) + (c.inspetor ? " · Inspetor: " + esc(c.inspetor) : "") + '</div><div class="rec-desc"><span class="badge good">' + res.ok + ' conforme(s)</span> <span class="badge ' + (res.nc ? "bad" : "muted") + '">' + res.nc + ' não conforme(s)</span> <span class="badge muted">' + res.na + ' N/A</span>' + (semResp ? ' <span class="badge warn">' + semResp + ' sem resposta</span>' : '') + (c.obs ? " · " + esc(c.obs) : "") + '</div></div><div class="row-actions"><button class="btn small" type="button" data-act="segpdfcheck" data-id="' + c.id + '">PDF</button><button class="btn small" type="button" data-act="segeditcheck" data-id="' + c.id + '">Editar</button><button class="btn small danger" type="button" data-act="segdelcheck" data-id="' + c.id + '">Excluir</button></div></div>';
+        }).join("");
+      }
+      function pdfCheck(id) {
+        var c = checkById(id); if (!c) return;
+        if (!window.jspdf || !window.jspdf.jsPDF) { toast("Não foi possível carregar o gerador de PDF. Verifique a internet e tente de novo."); return; }
+        var s = ensureSeguranca();
+        var res = checkResumo(c);
+        var doc = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+        doc.setFontSize(16); doc.setTextColor(13, 79, 99);
+        doc.text("Checklist de Inspeção", 14, 15);
+        doc.setFontSize(11); doc.setTextColor(18, 37, 48);
+        doc.text("Obra / local: " + (c.obra || "—"), 14, 23);
+        doc.setFontSize(10); doc.setTextColor(90, 90, 90);
+        doc.text("Data: " + fmt(parseDate(c.data)) + (c.inspetor ? " · Inspetor: " + c.inspetor : "") + " · Resumo: " + res.ok + " conforme(s), " + res.nc + " não conforme(s), " + res.na + " não se aplica", 14, 29);
+        var conhecidos = {};
+        var body = [];
+        SEG_CATS.forEach(function (cat) {
+          (s.checklistItens[cat.key] || []).forEach(function (it) {
+            conhecidos[it.id] = true;
+            var r = (c.respostas || {})[it.id];
+            body.push([cat.nome, it.texto, r ? (r.r === "C" ? "Conforme" : r.r === "NC" ? "Não conforme" : r.r === "NA" ? "Não se aplica" : "—") : "Sem resposta", r ? (r.obs || "—") : "—"]);
+          });
+        });
+        Object.keys(c.respostas || {}).forEach(function (k) {
+          if (!conhecidos[k]) {
+            var r = c.respostas[k];
+            body.push(["—", "Item removido da lista padrão", r.r === "C" ? "Conforme" : r.r === "NC" ? "Não conforme" : r.r === "NA" ? "Não se aplica" : "—", r.obs || "—"]);
+          }
+        });
+        if (doc.autoTable) {
+          doc.autoTable({ startY: 34, head: [["Categoria", "Item", "Resposta", "Observação"]], body: body,
+            styles: { fontSize: 8, cellPadding: 2.2 }, headStyles: { fillColor: [13, 79, 99] }, alternateRowStyles: { fillColor: [246, 249, 250] } });
+        }
+        doc.save("checklist-inspecao-" + normTxt(c.obra || "obra").replace(/\s+/g, "-") + "-" + (c.data || "") + ".pdf");
+        toast("PDF do checklist gerado.");
+      }
+      function renderCheckItensManager() {
+        var s = ensureSeguranca();
+        $("checkItensArea").innerHTML = SEG_CATS.map(function (cat) {
+          var itens = s.checklistItens[cat.key] || [];
+          var rows = itens.map(function (it) {
+            return '<div class="rec" style="padding:10px 12px"><div class="rec-body"><div class="rec-title" style="font-size:0.95rem">' + esc(it.texto) + '</div></div><div class="row-actions"><button class="btn small danger" type="button" data-checkitem-del="' + cat.key + '" data-id="' + it.id + '">Excluir</button></div></div>';
+          }).join("");
+          return '<h4 style="margin:18px 0 8px;font-family:Sora,sans-serif">' + esc(cat.nome) + "</h4>" + (rows || '<p style="color:var(--ink-2)">Nenhum item nesta categoria.</p>') +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input type="text" data-checkitem-new="' + cat.key + '" placeholder="Novo item de ' + esc(cat.nome.toLowerCase()) + '" aria-label="Novo item" style="flex:1;min-width:180px" /><button class="btn primary" type="button" data-checkitem-add="' + cat.key + '">Adicionar item</button></div>';
+        }).join("");
+      }
+
+      /* ----- Render geral da aba ----- */
+      var segModulo = "treinamentos";
+      function goSegModulo(m) {
+        segModulo = m;
+        document.querySelectorAll("#segSubNav .chip").forEach(function (c) { c.classList.toggle("active", c.getAttribute("data-seg") === m); });
+        ["treinamentos", "fotos", "inspecoes", "checklist"].forEach(function (k) { var el = $("seg-" + k); if (el) el.hidden = k !== m; });
+      }
+      function renderSeguranca() {
+        if (!$("segStats")) return;
+        var s = ensureSeguranca();
+        var vencidos = s.treinamentos.filter(function (t) { return treiStatus(t).tipo === "vencido"; }).length;
+        var vencendo = s.treinamentos.filter(function (t) { return treiStatus(t).tipo === "vence"; }).length;
+        var riscosAbertos = 0;
+        s.inspecoes.forEach(function (i) { (i.riscos || []).forEach(function (r) { if (r.situacao !== "concluida") riscosAbertos++; }); });
+        var nc = 0;
+        s.checklists.forEach(function (c) { Object.keys(c.respostas || {}).forEach(function (k) { if (c.respostas[k].r === "NC") nc++; }); });
+        $("segStats").innerHTML =
+          '<div class="stat"><div class="num">' + s.treinamentos.length + '</div><div class="lbl">Treinamentos</div><div class="sub">certificados cadastrados</div></div>' +
+          '<div class="stat' + (vencidos ? " bad" : "") + '"><div class="num">' + vencidos + '</div><div class="lbl">Certificados vencidos</div><div class="sub">' + (vencendo ? vencendo + " vencendo em até 30 dias" : "nenhum vencendo em 30 dias") + '</div></div>' +
+          '<div class="stat' + (riscosAbertos ? " warn" : "") + '"><div class="num">' + riscosAbertos + '</div><div class="lbl">Riscos em aberto</div><div class="sub">medidas corretivas pendentes</div></div>' +
+          '<div class="stat' + (nc ? " bad" : "") + '"><div class="num">' + nc + '</div><div class="lbl">Não conformes</div><div class="sub">itens de checklist não conformes</div></div>';
+        var badge = $("tabSegCount");
+        var n = vencidos + vencendo;
+        if (badge) { badge.hidden = n === 0; badge.textContent = n; }
+        renderTreinamentos(); renderFotoRels(); renderInspecoes(); renderChecklists();
+      }
+
+      /* ----- Eventos da aba ----- */
+      $("segSubNav").addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-seg]"); if (!b) return;
+        goSegModulo(b.getAttribute("data-seg"));
+      });
+      $("treiSearch").addEventListener("input", function () { treiQuery = this.value; renderTreinamentos(); });
+      $("treiEmpFiltro").addEventListener("change", function () { treiEmpFiltro = this.value; renderTreinamentos(); });
+      $("treiEmpSearch").addEventListener("input", function () { fillTreiEmpSelect($("treiEmp").value); });
+      $("btnNewTrei").addEventListener("click", function () { openTreiModal(null); });
+      $("btnPdfTrei").addEventListener("click", pdfTreinamentos);
+      $("treiForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var empId = $("treiEmp").value, curso = $("treiCurso").value.trim(), venc = $("treiVencimento").value;
+        var ok = true;
+        $("fldTreiEmp").classList.toggle("invalid", !empId); if (!empId) ok = false;
+        $("fldTreiCurso").classList.toggle("invalid", !curso); if (!curso) ok = false;
+        $("fldTreiVenc").classList.toggle("invalid", !venc); if (!venc) ok = false;
+        if (!ok) return;
+        var s = ensureSeguranca();
+        var dados = { empId: empId, curso: curso, norma: $("treiNorma").value.trim(), certificado: $("treiCertificado").value.trim(), instituicao: $("treiInstituicao").value.trim(), emissao: $("treiEmissao").value || "", vencimento: venc };
+        var id = $("treiId").value;
+        if (id) { var t = treiById(id); if (t) Object.assign(t, dados); toast("Treinamento atualizado."); }
+        else { s.treinamentos.push(Object.assign({ id: uid() }, dados)); toast("Treinamento cadastrado."); }
+        saveState(); render(); closeOverlay($("treiOverlay"));
+      });
+      $("btnNewFotoRel").addEventListener("click", function () { openFotoRelModal(null); });
+      $("fotoFiles").addEventListener("change", function () { handleFotoRelFiles(this.files); this.value = ""; });
+      $("fotoCamera").addEventListener("change", function () { handleFotoRelFiles(this.files); this.value = ""; });
+      $("fotoCameraBtn").addEventListener("click", function () { $("fotoCamera").click(); });
+      function fotoDraftField(ev) {
+        var el = ev.target.closest("[data-foto]"); if (!el) return;
+        var i = parseInt(el.getAttribute("data-i"), 10); if (!fotoDraft[i]) return;
+        var campo = el.getAttribute("data-foto");
+        if (campo === "irregularidade") fotoDraft[i].irregularidade = el.checked;
+        else fotoDraft[i][campo] = el.value;
+      }
+      $("fotoRelFotos").addEventListener("input", fotoDraftField);
+      $("fotoRelFotos").addEventListener("change", fotoDraftField);
+      $("fotoRelFotos").addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-foto-del]"); if (!b) return;
+        fotoDraft.splice(parseInt(b.getAttribute("data-foto-del"), 10), 1);
+        renderFotoDraft();
+      });
+      $("fotoRelForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var obra = $("fotoObra").value.trim(), data = $("fotoData").value;
+        var ok = true;
+        $("fldFotoObra").classList.toggle("invalid", !obra); if (!obra) ok = false;
+        $("fldFotoData").classList.toggle("invalid", !data); if (!data) ok = false;
+        if (!ok) return;
+        var s = ensureSeguranca();
+        var dados = { obra: obra, data: data, responsavel: $("fotoResp").value.trim(), obs: $("fotoObs").value.trim(), fotos: fotoDraft.slice() };
+        var id = $("fotoRelId").value;
+        if (id) { var r = fotoRelById(id); if (r) Object.assign(r, dados); toast("Relatório fotográfico atualizado."); }
+        else { s.relatoriosFoto.push(Object.assign({ id: uid() }, dados)); toast("Relatório fotográfico salvo."); }
+        saveState(); render(); closeOverlay($("fotoRelOverlay"));
+      });
+      $("btnNewInsp").addEventListener("click", function () { openInspModal(null); });
+      $("btnAddRisco").addEventListener("click", function () {
+        var risco = $("riscoNome").value.trim(), medida = $("riscoMedida").value.trim();
+        var ok = true;
+        $("fldRiscoNome").classList.toggle("invalid", !risco); if (!risco) ok = false;
+        $("fldRiscoMedida").classList.toggle("invalid", !medida); if (!medida) ok = false;
+        if (!ok) return;
+        inspRiscosDraft.push({ id: uid(), risco: risco, local: $("riscoLocal").value.trim(), gravidade: $("riscoGrav").value, medida: medida, responsavel: $("riscoResp").value.trim(), prazo: $("riscoPrazo").value || "", situacao: $("riscoSituacao").value });
+        ["riscoNome", "riscoLocal", "riscoMedida", "riscoResp", "riscoPrazo"].forEach(function (i) { $(i).value = ""; });
+        $("riscoGrav").value = "media"; $("riscoSituacao").value = "pendente";
+        ["fldRiscoNome", "fldRiscoMedida"].forEach(function (i) { $(i).classList.remove("invalid"); });
+        renderInspRiscosDraft();
+      });
+      $("inspRiscos").addEventListener("change", function (ev) {
+        var sel = ev.target.closest("[data-risco-sit]"); if (!sel) return;
+        var i = parseInt(sel.getAttribute("data-risco-sit"), 10);
+        if (inspRiscosDraft[i]) { inspRiscosDraft[i].situacao = sel.value; renderInspRiscosDraft(); }
+      });
+      $("inspRiscos").addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-risco-del]"); if (!b) return;
+        inspRiscosDraft.splice(parseInt(b.getAttribute("data-risco-del"), 10), 1);
+        renderInspRiscosDraft();
+      });
+      $("inspForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var data = $("inspData").value, obra = $("inspObra").value.trim();
+        var ok = true;
+        $("fldInspData").classList.toggle("invalid", !data); if (!data) ok = false;
+        $("fldInspObra").classList.toggle("invalid", !obra); if (!obra) ok = false;
+        if (!ok) return;
+        var s = ensureSeguranca();
+        var dados = { data: data, obra: obra, inspetor: $("inspInspetor").value.trim(), obs: $("inspObs").value.trim(), riscos: inspRiscosDraft.slice() };
+        var id = $("inspId").value;
+        if (id) { var ins = inspById(id); if (ins) Object.assign(ins, dados); toast("Inspeção atualizada."); }
+        else { s.inspecoes.push(Object.assign({ id: uid() }, dados)); toast("Inspeção salva."); }
+        saveState(); render(); closeOverlay($("inspOverlay"));
+      });
+      $("btnNewCheck").addEventListener("click", function () { openCheckModal(null); });
+      $("btnCheckItens").addEventListener("click", function () { renderCheckItensManager(); openOverlay("checkItensOverlay"); });
+      $("checkCategorias").addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-check-resp]"); if (!b) return;
+        var id = b.getAttribute("data-check-resp");
+        if (!checkRespostasDraft[id]) checkRespostasDraft[id] = { r: "", obs: "" };
+        checkRespostasDraft[id].r = b.getAttribute("data-check-val");
+        renderCheckCategorias();
+      });
+      $("checkCategorias").addEventListener("input", function (ev) {
+        var inp = ev.target.closest("[data-check-obs]"); if (!inp) return;
+        var id = inp.getAttribute("data-check-obs");
+        if (!checkRespostasDraft[id]) checkRespostasDraft[id] = { r: "", obs: "" };
+        checkRespostasDraft[id].obs = inp.value;
+      });
+      $("checkForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var data = $("checkData").value, obra = $("checkObra").value.trim();
+        var ok = true;
+        $("fldCheckData").classList.toggle("invalid", !data); if (!data) ok = false;
+        $("fldCheckObra").classList.toggle("invalid", !obra); if (!obra) ok = false;
+        if (!ok) return;
+        var s = ensureSeguranca();
+        var respostas = {};
+        Object.keys(checkRespostasDraft).forEach(function (k) {
+          var r = checkRespostasDraft[k];
+          if ((r.r || "") || (r.obs || "").trim()) respostas[k] = { r: r.r || "", obs: (r.obs || "").trim() };
+        });
+        var dados = { data: data, obra: obra, inspetor: $("checkInspetor").value.trim(), obs: $("checkObs").value.trim(), respostas: respostas };
+        var id = $("checkId").value;
+        if (id) { var c = checkById(id); if (c) Object.assign(c, dados); toast("Checklist atualizado."); }
+        else { s.checklists.push(Object.assign({ id: uid() }, dados)); toast("Checklist salvo."); }
+        saveState(); render(); closeOverlay($("checkOverlay"));
+      });
+      $("checkItensArea").addEventListener("click", function (ev) {
+        var add = ev.target.closest("[data-checkitem-add]");
+        if (add) {
+          var cat = add.getAttribute("data-checkitem-add");
+          var inp = $("checkItensArea").querySelector('[data-checkitem-new="' + cat + '"]');
+          var texto = inp ? inp.value.trim() : "";
+          if (!texto) { toast("Digite o texto do item."); return; }
+          var s = ensureSeguranca();
+          s.checklistItens[cat].push({ id: uid(), texto: texto });
+          saveState(); renderCheckItensManager(); toast("Item adicionado ao checklist.");
+          return;
+        }
+        var del = ev.target.closest("[data-checkitem-del]");
+        if (del) {
+          var cat2 = del.getAttribute("data-checkitem-del"), cid = del.getAttribute("data-id");
+          askConfirm("Excluir este item?", "O item deixará de aparecer nos próximos checklists. Os checklists já salvos não mudam.", function () {
+            var s2 = ensureSeguranca();
+            s2.checklistItens[cat2] = (s2.checklistItens[cat2] || []).filter(function (x) { return x.id !== cid; });
+            saveState(); renderCheckItensManager(); toast("Item excluído.");
+          });
+        }
+      });
+
       /* ---------------- Nomes de quem recebe a nota ---------------- */
       function seedNomesFromNotes(notesArr) {
         var nomes = [];
@@ -2225,9 +3219,9 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         if (!hist.length) { $("epiHistArea").innerHTML = ""; return; }
         var hrows = hist.map(function (m) {
           var it = epiItemById(m.itemId);
-          return "<tr><td style='white-space:nowrap'>" + fmt(parseDate(m.data)) + "</td><td><strong>" + esc(it ? it.nome : "Item removido") + "</strong></td><td>" + (m.tipo === "entrada" ? '<span class="badge good">Entrada</span>' : '<span class="badge warn">Saída</span>') + "</td><td class='num'><strong>" + (Number(m.qtd) || 0) + "</strong></td><td>" + esc(m.quem || "—") + "</td><td>" + esc(m.obs || "—") + "</td><td><div class='row-actions'><button class='btn small danger' type='button' data-act='delmov' data-id='" + m.id + "'>Excluir</button></div></td></tr>";
+          return "<tr><td style='white-space:nowrap'>" + fmt(parseDate(m.data)) + "</td><td><strong>" + esc(it ? it.nome : "Item removido") + "</strong></td><td>" + esc(it ? (it.ca || "—") : "—") + "</td><td>" + (m.tipo === "entrada" ? '<span class="badge good">Entrada</span>' : '<span class="badge warn">Saída</span>') + "</td><td class='num'><strong>" + (Number(m.qtd) || 0) + "</strong></td><td>" + esc(m.quem || "—") + "</td><td>" + esc(m.obs || "—") + "</td><td><div class='row-actions'><button class='btn small danger' type='button' data-act='delmov' data-id='" + m.id + "'>Excluir</button></div></td></tr>";
         }).join("");
-        $("epiHistArea").innerHTML = '<table class="report" aria-label="Histórico de EPI"><thead><tr><th>Data</th><th>Item</th><th>Tipo</th><th class="num">Qtd</th><th>Quem retirou</th><th>Observação</th><th>Ações</th></tr></thead><tbody>' + hrows + '</tbody></table>';
+        $("epiHistArea").innerHTML = '<table class="report" aria-label="Histórico de EPI"><thead><tr><th>Data</th><th>Item</th><th>CA</th><th>Tipo</th><th class="num">Qtd</th><th>Quem retirou</th><th>Observação</th><th>Ações</th></tr></thead><tbody>' + hrows + '</tbody></table>';
       }
       function openEpiItemModal(id) {
         var it = id ? epiItemById(id) : null;
@@ -2264,13 +3258,13 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         if (!itens.length && !movs.length) { toast("Nenhum EPI cadastrado ainda para exportar."); return; }
         var headerEst = ["Item", "CA", "Unidade", "Estoque mínimo", "Entradas", "Saídas", "Saldo"];
         var rowsEst = itens.map(function (it) { var st = epiEstoque(it.id); return [it.nome || "", it.ca || "", it.unidade || "un", it.minimo || 0, st.entradas, st.saidas, st.atual]; });
-        var headerMov = ["Data", "Item", "Tipo", "Quantidade", "Quem retirou", "Observação"];
-        var rowsMov = epiMovsOrdenados().map(function (m) { var it = epiItemById(m.itemId); return [fmt(parseDate(m.data)), it ? it.nome : "Item removido", m.tipo === "entrada" ? "Entrada" : "Saída", Number(m.qtd) || 0, m.quem || "", m.obs || ""]; });
+        var headerMov = ["Data", "Item", "CA", "Tipo", "Quantidade", "Quem retirou", "Observação"];
+        var rowsMov = epiMovsOrdenados().map(function (m) { var it = epiItemById(m.itemId); return [fmt(parseDate(m.data)), it ? it.nome : "Item removido", it ? (it.ca || "") : "", m.tipo === "entrada" ? "Entrada" : "Saída", Number(m.qtd) || 0, m.quem || "", m.obs || ""]; });
         if (window.XLSX) {
           var ws1 = XLSX.utils.aoa_to_sheet([["Relatório de EPI — Controle de Período de Experiência"], ["Gerado em: " + new Date().toLocaleString("pt-BR")], [], headerEst].concat(rowsEst));
           ws1["!cols"] = [{ wch: 28 }, { wch: 14 }, { wch: 10 }, { wch: 16 }, { wch: 10 }, { wch: 10 }, { wch: 10 }];
-          var ws2 = XLSX.utils.aoa_to_sheet([["Movimentações de EPI"], ["Gerado em: " + new Date().toLocaleString("pt-BR")], [], headerMov].concat(rowsMov.length ? rowsMov : [["—", "Nenhuma movimentação registrada", "", "", "", ""]]));
-          ws2["!cols"] = [{ wch: 12 }, { wch: 28 }, { wch: 10 }, { wch: 12 }, { wch: 26 }, { wch: 34 }];
+          var ws2 = XLSX.utils.aoa_to_sheet([["Movimentações de EPI"], ["Gerado em: " + new Date().toLocaleString("pt-BR")], [], headerMov].concat(rowsMov.length ? rowsMov : [["—", "Nenhuma movimentação registrada", "", "", "", "", ""]]));
+          ws2["!cols"] = [{ wch: 12 }, { wch: 28 }, { wch: 14 }, { wch: 10 }, { wch: 12 }, { wch: 26 }, { wch: 34 }];
           var wb = XLSX.utils.book_new();
           XLSX.utils.book_append_sheet(wb, ws1, "Estoque");
           XLSX.utils.book_append_sheet(wb, ws2, "Movimentações");
@@ -2367,7 +3361,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         setTimeout(function () { URL.revokeObjectURL(url); }, 800);
       }
       $("btnExport").addEventListener("click", function () {
-        var payload = { app: "controle-periodo-de-experiencia", versao: 3, exportadoEm: new Date().toISOString(), employees: state.employees, records: state.records, notes: state.notes || [], epi: state.epi || { itens: [], movs: [] }, nomesNotas: state.nomesNotas || [] };
+        var payload = { app: "controle-periodo-de-experiencia", versao: 4, exportadoEm: new Date().toISOString(), employees: state.employees, records: state.records, notes: state.notes || [], epi: state.epi || { itens: [], movs: [] }, nomesNotas: state.nomesNotas || [], seguranca: state.seguranca || defaultSeguranca() };
         download("controle-experiencia-backup.json", JSON.stringify(payload, null, 2), "application/json");
         toast("Backup baixado. Guarde o arquivo em local seguro.");
       });
@@ -2381,7 +3375,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
             if (!p || !Array.isArray(p.employees) || !Array.isArray(p.records)) throw new Error("formato");
             askConfirm("Restaurar backup?", "Os dados atuais deste aparelho serão substituídos pelos " + p.employees.length + " funcionário(s) do arquivo de backup.", function () {
               var epiBk = (p.epi && Array.isArray(p.epi.itens) && Array.isArray(p.epi.movs)) ? p.epi : { itens: [], movs: [] };
-              state = { employees: p.employees, records: p.records, notes: Array.isArray(p.notes) ? p.notes : [], epi: epiBk, nomesNotas: Array.isArray(p.nomesNotas) ? p.nomesNotas : seedNomesFromNotes(p.notes) };
+              state = { employees: p.employees, records: p.records, notes: Array.isArray(p.notes) ? p.notes : [], epi: epiBk, nomesNotas: Array.isArray(p.nomesNotas) ? p.nomesNotas : seedNomesFromNotes(p.notes), seguranca: validSeguranca(p.seguranca) };
               saveState(); render(); toast("Backup restaurado com sucesso.");
             });
           } catch (err) { toast("Arquivo inválido. Escolha um backup gerado por este sistema."); }
@@ -2401,8 +3395,8 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         toast("Relatório em planilha baixado.");
       });
       $("btnWipe").addEventListener("click", function () {
-        askConfirm("Apagar todos os dados?", "Todos os funcionários, advertências, atestados, notas anexadas e o controle de EPI serão apagados deste aparelho. Essa ação não tem volta.", function () {
-          state = { employees: [], records: [], notes: [], epi: { itens: [], movs: [] }, nomesNotas: [] }; saveState(); render(); toast("Todos os dados foram apagados.");
+        askConfirm("Apagar todos os dados?", "Todos os funcionários, advertências, atestados, notas anexadas, o controle de EPI e os registros de segurança do trabalho serão apagados deste aparelho. Essa ação não tem volta.", function () {
+          state = { employees: [], records: [], notes: [], epi: { itens: [], movs: [] }, nomesNotas: [], seguranca: defaultSeguranca() }; saveState(); render(); toast("Todos os dados foram apagados.");
         });
       });
 
@@ -2478,7 +3472,9 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
    aplicativo continua funcionando normal — a falha só adia a próxima
    tentativa. Nenhuma função do aplicativo depende da rede.
    Tabelas: exp_employees, exp_records, exp_notes, exp_epi_items,
-   exp_epi_movs, exp_nomes_notas (ver schema.sql).
+   exp_epi_movs, exp_nomes_notas (ver schema.sql) e exp_seg_treinamentos,
+   exp_seg_fotos, exp_seg_inspecoes, exp_seg_checklists,
+   exp_seg_checklist_itens (ver schema-seguranca.sql).
    ========================================================================== */
 (function () {
   "use strict";
@@ -2515,6 +3511,26 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         list: function () { return (state.epi && state.epi.movs) || []; },
         toRow: function (e, u) { return { id: e.id, item_id: e.itemId || "", tipo: e.tipo || "", data: e.data || null, qtd: (typeof e.qtd === "number" ? e.qtd : 0), quem: e.quem || "", obs: e.obs || "", updated_at: u }; },
         fromRow: function (r) { return { id: r.id, itemId: r.item_id || "", tipo: r.tipo || "", data: r.data || "", qtd: (typeof r.qtd === "number" ? r.qtd : 0), quem: r.quem || "", obs: r.obs || "" }; } },
+      { key: "segTreinamentos", table: "exp_seg_treinamentos", keyCol: "id",
+        list: function () { return (state.seguranca && state.seguranca.treinamentos) || []; },
+        toRow: function (e, u) { return { id: e.id, emp_id: e.empId || "", curso: e.curso || "", norma: e.norma || "", certificado: e.certificado || "", instituicao: e.instituicao || "", emissao: e.emissao || null, vencimento: e.vencimento || null, updated_at: u }; },
+        fromRow: function (r) { return { id: r.id, empId: r.emp_id || "", curso: r.curso || "", norma: r.norma || "", certificado: r.certificado || "", instituicao: r.instituicao || "", emissao: r.emissao || "", vencimento: r.vencimento || "" }; } },
+      { key: "segFotos", table: "exp_seg_fotos", keyCol: "id",
+        list: function () { return (state.seguranca && state.seguranca.relatoriosFoto) || []; },
+        toRow: function (e, u) { return { id: e.id, obra: e.obra || "", data: e.data || null, responsavel: e.responsavel || "", obs: e.obs || "", fotos: e.fotos || [], updated_at: u }; },
+        fromRow: function (r) { var f = r.fotos; if (typeof f === "string") { try { f = JSON.parse(f); } catch (e) { f = []; } } return { id: r.id, obra: r.obra || "", data: r.data || "", responsavel: r.responsavel || "", obs: r.obs || "", fotos: Array.isArray(f) ? f : [] }; } },
+      { key: "segInspecoes", table: "exp_seg_inspecoes", keyCol: "id",
+        list: function () { return (state.seguranca && state.seguranca.inspecoes) || []; },
+        toRow: function (e, u) { return { id: e.id, data: e.data || null, obra: e.obra || "", inspetor: e.inspetor || "", obs: e.obs || "", riscos: e.riscos || [], updated_at: u }; },
+        fromRow: function (r) { var rk = r.riscos; if (typeof rk === "string") { try { rk = JSON.parse(rk); } catch (e) { rk = []; } } return { id: r.id, data: r.data || "", obra: r.obra || "", inspetor: r.inspetor || "", obs: r.obs || "", riscos: Array.isArray(rk) ? rk : [] }; } },
+      { key: "segChecklists", table: "exp_seg_checklists", keyCol: "id",
+        list: function () { return (state.seguranca && state.seguranca.checklists) || []; },
+        toRow: function (e, u) { return { id: e.id, data: e.data || null, obra: e.obra || "", inspetor: e.inspetor || "", obs: e.obs || "", respostas: e.respostas || {}, updated_at: u }; },
+        fromRow: function (r) { var rp = r.respostas; if (typeof rp === "string") { try { rp = JSON.parse(rp); } catch (e) { rp = {}; } } return { id: r.id, data: r.data || "", obra: r.obra || "", inspetor: r.inspetor || "", obs: r.obs || "", respostas: (rp && typeof rp === "object") ? rp : {} }; } },
+      { key: "segCheckItens", table: "exp_seg_checklist_itens", keyCol: "id",
+        list: function () { var out = []; var ci = (state.seguranca && state.seguranca.checklistItens) || {}; SEG_CATS.forEach(function (cat) { (ci[cat.key] || []).forEach(function (it, idx) { out.push({ id: it.id, categoria: cat.key, texto: it.texto, ordem: idx }); }); }); return out; },
+        toRow: function (e, u) { return { id: e.id, categoria: e.categoria || "", texto: e.texto || "", ordem: (typeof e.ordem === "number" ? e.ordem : 0), updated_at: u }; },
+        fromRow: function (r) { return { id: r.id, categoria: r.categoria || "", texto: r.texto || "", ordem: (typeof r.ordem === "number" ? r.ordem : 0) }; } },
       { key: "nomes", table: "exp_nomes_notas", keyCol: "nome",
         list: function () { return (state.nomesNotas || []).map(function (n) { return { nome: n }; }); },
         toRow: function (e, u) { return { nome: e.nome, updated_at: u }; },
@@ -2699,6 +3715,11 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       if (def.key === "notes") { if (!Array.isArray(state.notes)) state.notes = []; var n = state.notes.findIndex(function (x) { return x.id === local.id; }); if (n >= 0) state.notes[n] = local; else state.notes.push(local); return; }
       if (def.key === "epiItens") { if (!state.epi) state.epi = { itens: [], movs: [] }; var a = state.epi.itens.findIndex(function (x) { return x.id === local.id; }); if (a >= 0) state.epi.itens[a] = local; else state.epi.itens.push(local); return; }
       if (def.key === "epiMovs") { if (!state.epi) state.epi = { itens: [], movs: [] }; var b = state.epi.movs.findIndex(function (x) { return x.id === local.id; }); if (b >= 0) state.epi.movs[b] = local; else state.epi.movs.push(local); return; }
+      if (def.key === "segTreinamentos") { if (!state.seguranca) state.seguranca = defaultSeguranca(); var t0 = state.seguranca.treinamentos.findIndex(function (x) { return x.id === local.id; }); if (t0 >= 0) state.seguranca.treinamentos[t0] = local; else state.seguranca.treinamentos.push(local); return; }
+      if (def.key === "segFotos") { if (!state.seguranca) state.seguranca = defaultSeguranca(); var f0 = state.seguranca.relatoriosFoto.findIndex(function (x) { return x.id === local.id; }); if (f0 >= 0) state.seguranca.relatoriosFoto[f0] = local; else state.seguranca.relatoriosFoto.push(local); return; }
+      if (def.key === "segInspecoes") { if (!state.seguranca) state.seguranca = defaultSeguranca(); var i0 = state.seguranca.inspecoes.findIndex(function (x) { return x.id === local.id; }); if (i0 >= 0) state.seguranca.inspecoes[i0] = local; else state.seguranca.inspecoes.push(local); return; }
+      if (def.key === "segChecklists") { if (!state.seguranca) state.seguranca = defaultSeguranca(); var c0 = state.seguranca.checklists.findIndex(function (x) { return x.id === local.id; }); if (c0 >= 0) state.seguranca.checklists[c0] = local; else state.seguranca.checklists.push(local); return; }
+      if (def.key === "segCheckItens") { if (!state.seguranca) state.seguranca = defaultSeguranca(); if (!state.seguranca.checklistItens) state.seguranca.checklistItens = {}; var cat = local.categoria; if (!Array.isArray(state.seguranca.checklistItens[cat])) state.seguranca.checklistItens[cat] = []; var ci0 = state.seguranca.checklistItens[cat].findIndex(function (x) { return x.id === local.id; }); var item = { id: local.id, texto: local.texto }; if (ci0 >= 0) state.seguranca.checklistItens[cat][ci0] = item; else state.seguranca.checklistItens[cat].splice(Math.min(local.ordem || 0, state.seguranca.checklistItens[cat].length), 0, item); return; }
       if (def.key === "nomes") { if (!Array.isArray(state.nomesNotas)) state.nomesNotas = []; if (state.nomesNotas.indexOf(local.nome) === -1) state.nomesNotas.push(local.nome); return; }
     }
 
