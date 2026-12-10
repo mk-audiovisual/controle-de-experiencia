@@ -128,6 +128,64 @@
       .btn.small { min-height: 2.25rem; padding: 5px 11px; font-size: 0.85rem; border-radius: 8px; }
       .btn[hidden] { display: none; }
 
+      /* ---------- Perfil (foto, nome, sair) ---------- */
+      .perfil-side, .perfil-mobile { display: none; }
+      body.logado .perfil-mobile { display: flex; }
+      .perfil-foto { border: none; background: transparent; padding: 0; cursor: pointer; min-height: 0; flex: none; }
+      .perfil-avatar {
+        width: 44px; height: 44px; border-radius: 50%; flex: none; overflow: hidden;
+        display: flex; align-items: center; justify-content: center;
+        font-family: "Sora", sans-serif; font-weight: 800; font-size: 1rem; color: #fff;
+        background: var(--brand);
+      }
+      .perfil-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .perfil-nome { font-weight: 800; font-size: 0.95rem; }
+      .perfil-link { background: none; border: none; color: var(--brand); font-size: 0.8rem; font-weight: 700; cursor: pointer; padding: 2px 4px; min-height: 0; }
+      .perfil-link.sair { color: var(--red); }
+      .perfil-mobile {
+        align-items: center; gap: 10px; flex-wrap: wrap;
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 10px 12px; margin-top: 14px; box-shadow: var(--shadow);
+      }
+      .perfil-mobile .perfil-avatar { width: 40px; height: 40px; }
+      .perfil-mobile .spacer { flex: 1; }
+      .perfil-mobile .perfil-info-m { min-width: 0; }
+      .perfil-mobile .perfil-nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 38vw; }
+
+      /* ---------- Menu lateral no computador ---------- */
+      @media (min-width: 900px) {
+        body.logado .perfil-mobile { display: none; }
+        body.logado .perfil-side { display: flex; }
+        .perfil-side {
+          flex-direction: column; align-items: center; gap: 8px;
+          padding: 4px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 6px;
+        }
+        .perfil-side .perfil-info { display: none; text-align: center; min-width: 0; width: 100%; }
+        .perfil-side .perfil-nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .perfil-side .perfil-acoes { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
+        .toolbar {
+          position: fixed; left: 0; top: 0; bottom: 0; z-index: 60;
+          width: 64px; background: var(--surface);
+          border-bottom: none; border-right: 1px solid var(--line);
+          overflow: hidden; transition: width .2s ease;
+        }
+        .toolbar:hover { width: 236px; box-shadow: var(--shadow); }
+        .toolbar:hover .perfil-side .perfil-info { display: block; }
+        .toolbar-in { flex-direction: column; align-items: stretch; height: 100%; padding: 12px 8px; gap: 6px; flex-wrap: nowrap; max-width: none; }
+        .tabs { flex-direction: column; flex-wrap: nowrap; gap: 4px; }
+        .tab { position: relative; width: 100%; justify-content: center; padding: 9px 10px; border-radius: 10px; white-space: nowrap; }
+        .tab .tab-lbl { display: none; }
+        .tab .count { position: absolute; top: 2px; right: 2px; padding: 0 5px; font-size: 0.65rem; }
+        .toolbar:hover .tab { justify-content: flex-start; }
+        .toolbar:hover .tab .tab-lbl { display: inline; }
+        .toolbar:hover .tab .count { position: static; padding: 1px 7px; font-size: 0.72rem; }
+        .toolbar .btn { width: 100%; justify-content: center; }
+        .toolbar:hover .btn { justify-content: flex-start; }
+        .toolbar #btnNewEmp { margin-top: auto; }
+        .wrap { padding-left: 80px; transition: padding-left .2s ease; }
+        .toolbar:hover + .wrap { padding-left: 252px; }
+      }
+
       /* ---------- Alert banner ---------- */
       .alert-banner {
         margin-top: 18px; border-radius: var(--radius);
@@ -580,34 +638,48 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
 
     <div class="toolbar">
       <div class="toolbar-in">
+        <div class="perfil-side" id="perfilSide">
+          <button class="perfil-foto" id="perfilFotoBtn" type="button" title="Trocar foto">
+            <span class="perfil-avatar" id="perfilAvatarSide">?</span>
+          </button>
+          <div class="perfil-info">
+            <div class="perfil-nome" id="perfilNomeSide">—</div>
+            <div class="perfil-acoes">
+              <button class="perfil-link" id="perfilTrocarBtn" type="button">Trocar foto</button>
+              <button class="perfil-link sair" id="perfilRemoverBtn" type="button" hidden>Remover</button>
+              <button class="perfil-link sair" id="perfilSairBtn" type="button">Sair</button>
+            </div>
+          </div>
+        </div>
+        <input type="file" id="perfilFotoInput" accept="image/*" hidden>
         <nav class="tabs" aria-label="Seções do sistema">
           <button class="tab active" data-tab="painel" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-            Painel <span class="count" id="tabAlertCount" hidden>0</span>
+            <span class="tab-lbl">Painel</span> <span class="count" id="tabAlertCount" hidden>0</span>
           </button>
           <button class="tab" data-tab="funcionarios" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            Funcionários
+            <span class="tab-lbl">Funcionários</span>
           </button>
           <button class="tab" data-tab="advertencias" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            Advertências
+            <span class="tab-lbl">Advertências</span>
           </button>
           <button class="tab" data-tab="atestados" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15h6"/></svg>
-            Atestados
+            <span class="tab-lbl">Atestados</span>
           </button>
           <button class="tab" data-tab="notas" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><rect x="8" y="13" width="8" height="6" rx="1"/><circle cx="12" cy="16" r="1"/></svg>
-            Notas <span class="count" id="tabNotesCount" hidden>0</span>
+            <span class="tab-lbl">Notas</span> <span class="count" id="tabNotesCount" hidden>0</span>
           </button>
           <button class="tab" data-tab="epi" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-1.5A8 8 0 0 1 10 6.6V5a2 2 0 0 1 4 0v1.6a8 8 0 0 1 6 7.9V16"/><path d="M2 16h20v2a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/></svg>
-            EPI <span class="count" id="tabEpiCount" hidden>0</span>
+            <span class="tab-lbl">EPI</span> <span class="count" id="tabEpiCount" hidden>0</span>
           </button>
           <button class="tab" data-tab="backup" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
-            Backup e instalação
+            <span class="tab-lbl">Backup e instalação</span>
           </button>
         </nav>
         <button class="btn ghost" id="btnInstallTop" type="button" hidden>
@@ -616,12 +688,24 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         </button>
         <button class="btn primary" id="btnNewEmp" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Novo funcionário
+          <span class="tab-lbl">Novo funcionário</span>
         </button>
       </div>
     </div>
 
     <div class="wrap">
+      <div class="perfil-mobile" id="perfilMobile">
+        <button class="perfil-foto" id="perfilFotoBtnM" type="button" title="Trocar foto">
+          <span class="perfil-avatar" id="perfilAvatarMobile">?</span>
+        </button>
+        <div class="perfil-info-m">
+          <div class="perfil-nome" id="perfilNomeMobile">—</div>
+          <button class="perfil-link sair" id="perfilRemoverBtnM" type="button" hidden>Remover foto</button>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn small ghost" id="perfilTrocarBtnM" type="button">Trocar foto</button>
+        <button class="btn small danger" id="perfilSairBtnM" type="button">Sair</button>
+      </div>
       <datalist id="listaRecebedores"></datalist>
 
       <!-- ================= PAINEL ================= -->
@@ -1302,6 +1386,92 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         document.querySelectorAll("section.view").forEach(function (s) { s.classList.toggle("active", s.id === "view-" + name); });
         window.scrollTo({ top: 0 });
       }
+
+      /* ---------------- Perfil e Sair ---------------- */
+      var SES_KEY_APP = "mk-sessao-controle-de-experiencia";
+      var FOTO_PREFIX = "mk-foto-controle-de-experiencia-";
+      function sessaoAtual() {
+        try {
+          var s = JSON.parse(localStorage.getItem(SES_KEY_APP) || "null");
+          if (s && s.nome && s.exp && Date.now() < s.exp) return s;
+        } catch (e) {}
+        return null;
+      }
+      function fotoKey(nome) { return FOTO_PREFIX + normTxt(nome || ""); }
+      function fotoAtual() {
+        var s = sessaoAtual(); if (!s) return null;
+        try { return localStorage.getItem(fotoKey(s.nome)); } catch (e) { return null; }
+      }
+      function renderPerfil() {
+        var s = sessaoAtual();
+        document.body.classList.toggle("logado", !!s);
+        if (!s) return;
+        var foto = fotoAtual();
+        var cor = avatarColor(s.nome);
+        var html = foto ? '<img src="' + foto + '" alt="Foto de ' + esc(s.nome) + '">' : esc(initials(s.nome));
+        ["perfilAvatarSide", "perfilAvatarMobile"].forEach(function (id) {
+          var el = $(id);
+          if (el) { el.innerHTML = html; el.style.background = foto ? "transparent" : cor; }
+        });
+        if ($("perfilNomeSide")) $("perfilNomeSide").textContent = s.nome;
+        if ($("perfilNomeMobile")) $("perfilNomeMobile").textContent = s.nome;
+        var rmS = $("perfilRemoverBtn"), rmM = $("perfilRemoverBtnM");
+        if (rmS) rmS.hidden = !foto;
+        if (rmM) rmM.hidden = !foto;
+      }
+      function processarFoto(file) {
+        if (!file || !file.type || file.type.indexOf("image/") !== 0) { toast("Escolha uma imagem."); return; }
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            var max = 256, scale = Math.min(1, max / Math.max(img.width, img.height));
+            var cw = Math.max(1, Math.round(img.width * scale)), ch = Math.max(1, Math.round(img.height * scale));
+            var cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
+            cv.getContext("2d").drawImage(img, 0, 0, cw, ch);
+            var dataUrl;
+            try { dataUrl = cv.toDataURL("image/jpeg", 0.85); } catch (e) { toast("Não consegui usar essa foto."); return; }
+            var s = sessaoAtual(); if (!s) return;
+            try { localStorage.setItem(fotoKey(s.nome), dataUrl); } catch (e) { toast("Não consegui guardar a foto neste aparelho."); return; }
+            renderPerfil(); toast("Foto atualizada.");
+          };
+          img.onerror = function () { toast("Não consegui ler essa imagem."); };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+      function removerFoto() {
+        var s = sessaoAtual(); if (!s) return;
+        try { localStorage.removeItem(fotoKey(s.nome)); } catch (e) {}
+        renderPerfil(); toast("Foto removida.");
+      }
+      function sairDoSistema() {
+        askConfirm("Sair do sistema?", "Você vai precisar entrar com login e senha de novo.", function () {
+          try { localStorage.removeItem(SES_KEY_APP); } catch (e) {}
+          location.reload();
+        });
+      }
+      function ligarPerfil() {
+        var input = $("perfilFotoInput");
+        if (input) input.addEventListener("change", function () {
+          if (input.files && input.files[0]) processarFoto(input.files[0]);
+          input.value = "";
+        });
+        ["perfilFotoBtn", "perfilFotoBtnM", "perfilTrocarBtn", "perfilTrocarBtnM"].forEach(function (id) {
+          var b = $(id); if (b) b.addEventListener("click", function () { if (input) input.click(); });
+        });
+        ["perfilSairBtn", "perfilSairBtnM"].forEach(function (id) {
+          var b = $(id); if (b) b.addEventListener("click", sairDoSistema);
+        });
+        ["perfilRemoverBtn", "perfilRemoverBtnM"].forEach(function (id) {
+          var b = $(id); if (b) b.addEventListener("click", removerFoto);
+        });
+        var gateEl = document.getElementById("mk-gate");
+        if (gateEl && window.MutationObserver) {
+          new MutationObserver(function () { renderPerfil(); }).observe(gateEl, { attributes: true, attributeFilter: ["style"] });
+        }
+      }
+      ligarPerfil();
 
       /* ---------------- Renderização ---------------- */
       function statusBadge(e, info) {
@@ -2217,6 +2387,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
 
       /* ---------------- Início ---------------- */
       render();
+      renderPerfil();
       notifyStatusText();
       updateInstallUI();
       maybeNotify(false);
