@@ -843,6 +843,10 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         <div class="section-head">
           <h2>Controle de EPI</h2>
           <div class="spacer"></div>
+          <button class="btn" type="button" id="btnExcelEpi">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Exportar relatório em Excel
+          </button>
           <button class="btn primary" type="button" id="btnNewEpiItem">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             Novo item de EPI
@@ -1173,6 +1177,10 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
             <label for="epiItemNome">Nome do EPI *</label>
             <input type="text" id="epiItemNome" placeholder="Ex.: Capacete, luva, óculos, bota" />
             <div class="err">Informe o nome do EPI.</div>
+          </div>
+          <div class="field">
+            <label for="epiItemCa">CA (Certificado de Aprovação)</label>
+            <input type="text" id="epiItemCa" placeholder="Ex.: 12345" autocomplete="off" />
           </div>
           <div class="grid2">
             <div class="field">
@@ -2182,9 +2190,9 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
           var rows = itens.map(function (it) {
             var st = epiEstoque(it.id);
             var baixo = (it.minimo || 0) > 0 && st.atual < it.minimo;
-            return "<tr><td><strong>" + esc(it.nome) + "</strong></td><td>" + esc(it.unidade || "un") + "</td><td class='num'>" + st.entradas + "</td><td class='num'>" + st.saidas + "</td><td class='num'><strong>" + st.atual + "</strong></td><td>" + (baixo ? '<span class="badge bad">Abaixo do mínimo (' + (it.minimo || 0) + ')</span>' : '<span class="badge good">OK</span>') + "</td><td><div class='row-actions'><button class='btn small' type='button' data-act='epientrada' data-id='" + it.id + "' style='color:var(--green);border-color:var(--green-line)'>Entrada</button><button class='btn small' type='button' data-act='episaida' data-id='" + it.id + "'>Saída</button><button class='btn small ghost' type='button' data-act='epiedititem' data-id='" + it.id + "'>Editar</button><button class='btn small danger' type='button' data-act='epidelitem' data-id='" + it.id + "'>Excluir</button></div></td></tr>";
+            return "<tr><td><strong>" + esc(it.nome) + "</strong></td><td>" + esc(it.ca || "—") + "</td><td>" + esc(it.unidade || "un") + "</td><td class='num'>" + st.entradas + "</td><td class='num'>" + st.saidas + "</td><td class='num'><strong>" + st.atual + "</strong></td><td>" + (baixo ? '<span class="badge bad">Abaixo do mínimo (' + (it.minimo || 0) + ')</span>' : '<span class="badge good">OK</span>') + "</td><td><div class='row-actions'><button class='btn small' type='button' data-act='epientrada' data-id='" + it.id + "' style='color:var(--green);border-color:var(--green-line)'>Entrada</button><button class='btn small' type='button' data-act='episaida' data-id='" + it.id + "'>Saída</button><button class='btn small ghost' type='button' data-act='epiedititem' data-id='" + it.id + "'>Editar</button><button class='btn small danger' type='button' data-act='epidelitem' data-id='" + it.id + "'>Excluir</button></div></td></tr>";
           }).join("");
-          $("epiStockArea").innerHTML = '<table class="report" aria-label="Estoque de EPI"><thead><tr><th>Item</th><th>Unidade</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Estoque</th><th>Status</th><th>Ações</th></tr></thead><tbody>' + rows + '</tbody></table>';
+          $("epiStockArea").innerHTML = '<table class="report" aria-label="Estoque de EPI"><thead><tr><th>Item</th><th>CA</th><th>Unidade</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Estoque</th><th>Status</th><th>Ações</th></tr></thead><tbody>' + rows + '</tbody></table>';
         }
         $("epiStockSub").textContent = itens.length ? itens.length + " item(ns)" : "";
         var hist = epiMovsOrdenados();
@@ -2201,6 +2209,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         $("epiItemTitle").textContent = it ? "Editar item de EPI" : "Novo item de EPI";
         $("epiItemId").value = it ? it.id : "";
         $("epiItemNome").value = it ? it.nome : "";
+        $("epiItemCa").value = it ? (it.ca || "") : "";
         $("epiItemUnidade").value = it ? (it.unidade || "un") : "un";
         $("epiItemMinimo").value = it ? String(it.minimo || 0) : "0";
         $("fldEpiNome").classList.remove("invalid");
@@ -2225,6 +2234,33 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         setTimeout(function () { $("epiMovQtd").focus(); }, 60);
       }
       $("btnNewEpiItem").addEventListener("click", function () { openEpiItemModal(null); });
+      $("btnExcelEpi").addEventListener("click", function () {
+        var itens = (state.epi && state.epi.itens) || [], movs = (state.epi && state.epi.movs) || [];
+        if (!itens.length && !movs.length) { toast("Nenhum EPI cadastrado ainda para exportar."); return; }
+        var headerEst = ["Item", "CA", "Unidade", "Estoque mínimo", "Entradas", "Saídas", "Saldo"];
+        var rowsEst = itens.map(function (it) { var st = epiEstoque(it.id); return [it.nome || "", it.ca || "", it.unidade || "un", it.minimo || 0, st.entradas, st.saidas, st.atual]; });
+        var headerMov = ["Data", "Item", "Tipo", "Quantidade", "Quem retirou", "Observação"];
+        var rowsMov = epiMovsOrdenados().map(function (m) { var it = epiItemById(m.itemId); return [fmt(parseDate(m.data)), it ? it.nome : "Item removido", m.tipo === "entrada" ? "Entrada" : "Saída", Number(m.qtd) || 0, m.quem || "", m.obs || ""]; });
+        if (window.XLSX) {
+          var ws1 = XLSX.utils.aoa_to_sheet([["Relatório de EPI — Controle de Período de Experiência"], ["Gerado em: " + new Date().toLocaleString("pt-BR")], [], headerEst].concat(rowsEst));
+          ws1["!cols"] = [{ wch: 28 }, { wch: 14 }, { wch: 10 }, { wch: 16 }, { wch: 10 }, { wch: 10 }, { wch: 10 }];
+          var ws2 = XLSX.utils.aoa_to_sheet([["Movimentações de EPI"], ["Gerado em: " + new Date().toLocaleString("pt-BR")], [], headerMov].concat(rowsMov.length ? rowsMov : [["—", "Nenhuma movimentação registrada", "", "", "", ""]]));
+          ws2["!cols"] = [{ wch: 12 }, { wch: 28 }, { wch: 10 }, { wch: 12 }, { wch: 26 }, { wch: 34 }];
+          var wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, ws1, "Estoque");
+          XLSX.utils.book_append_sheet(wb, ws2, "Movimentações");
+          XLSX.writeFile(wb, "relatorio-de-epi.xlsx");
+          toast("Planilha Excel de EPI baixada.");
+        } else {
+          var sep = ";";
+          var q = function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; };
+          var lines = ["Estoque", headerEst.map(q).join(sep)].concat(rowsEst.map(function (r) { return r.map(q).join(sep); }));
+          lines.push(""); lines.push("Movimentações"); lines.push(headerMov.map(q).join(sep));
+          lines = lines.concat(rowsMov.map(function (r) { return r.map(q).join(sep); }));
+          download("relatorio-de-epi.csv", "﻿" + lines.join("\r\n"), "text/csv;charset=utf-8");
+          toast("Sem conexão para gerar o .xlsx — baixei a planilha em CSV, que abre no Excel.");
+        }
+      });
       $("epiItemForm").addEventListener("submit", function (ev) {
         ev.preventDefault();
         var nome = $("epiItemNome").value.trim();
@@ -2232,9 +2268,10 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         if (!nome) return;
         var id = $("epiItemId").value;
         var unidade = $("epiItemUnidade").value, minimo = Math.max(0, parseInt($("epiItemMinimo").value, 10) || 0);
+        var ca = $("epiItemCa").value.trim();
         if (!state.epi) state.epi = { itens: [], movs: [] };
-        if (id) { var it = epiItemById(id); if (it) { it.nome = nome; it.unidade = unidade; it.minimo = minimo; } toast("Item de EPI atualizado."); }
-        else { state.epi.itens.push({ id: uid(), nome: nome, unidade: unidade, minimo: minimo }); toast("Item de EPI cadastrado."); }
+        if (id) { var it = epiItemById(id); if (it) { it.nome = nome; it.ca = ca; it.unidade = unidade; it.minimo = minimo; } toast("Item de EPI atualizado."); }
+        else { state.epi.itens.push({ id: uid(), nome: nome, ca: ca, unidade: unidade, minimo: minimo }); toast("Item de EPI cadastrado."); }
         saveState(); render(); closeOverlay($("epiItemOverlay"));
       });
       $("epiMovForm").addEventListener("submit", function (ev) {
