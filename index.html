@@ -44,8 +44,7 @@
         --shadow: 0 10px 30px rgba(13, 59, 76, 0.10);
         --radius: 14px;
       }
-      @media (prefers-color-scheme: dark) {
-        :root {
+      html[data-theme="dark"] {
           color-scheme: dark;
           --bg: #0a141b;
           --bg-soft: #0e1c25;
@@ -70,7 +69,6 @@
           --blue: #6cb2e8;
           --blue-bg: #122c42;
           --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-        }
       }
       * { box-sizing: border-box; }
       html { -webkit-text-size-adjust: 100%; }
@@ -313,6 +311,8 @@
         display: none; align-items: flex-end; justify-content: center; z-index: 80; padding: 0;
       }
       .overlay.open { display: flex; }
+      /* a confirmação fica acima de qualquer outro modal (ex.: excluir nome dentro do Gerenciar nomes) */
+      #confirmOverlay { z-index: 130; }
       .modal {
         background: var(--surface); width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
         border-radius: 18px 18px 0 0; padding: 22px 20px 26px;
@@ -407,6 +407,10 @@
       }
       @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
     </style>
+    <script>
+      /* tema salvo neste aparelho (claro por padrao) — aplicado antes da primeira pintura */
+      try { document.documentElement.setAttribute("data-theme", localStorage.getItem("controle-experiencia-tema") || "light"); } catch (e) { document.documentElement.setAttribute("data-theme", "light"); }
+    </script>
   </head>
   <body>
 <!-- TRAVA DE LOGIN — Central de Uso MK (Supabase) -->
@@ -648,6 +652,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
               <button class="perfil-link" id="perfilTrocarBtn" type="button">Trocar foto</button>
               <button class="perfil-link sair" id="perfilRemoverBtn" type="button" hidden>Remover</button>
               <button class="perfil-link sair" id="perfilSairBtn" type="button">Sair</button>
+              <button class="perfil-link tema-toggle" type="button">🌙 Modo escuro</button>
             </div>
           </div>
         </div>
@@ -701,6 +706,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         <div class="perfil-info-m">
           <div class="perfil-nome" id="perfilNomeMobile">—</div>
           <button class="perfil-link sair" id="perfilRemoverBtnM" type="button" hidden>Remover foto</button>
+          <button class="perfil-link tema-toggle" type="button">🌙 Modo escuro</button>
         </div>
         <div class="spacer"></div>
         <button class="btn small ghost" id="perfilTrocarBtnM" type="button">Trocar foto</button>
@@ -907,6 +913,23 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
             </button>
           </div>
           <p id="backupInfo" style="margin-top:12px"></p>
+        </div>
+
+        <div class="panel">
+          <h3>Sincronização com o banco de dados</h3>
+          <p>Os dados deste aparelho são enviados para o banco de dados da Central (Supabase) e baixados de lá, para que outro aparelho com o mesmo sistema veja os mesmos dados. Sem internet, tudo continua salvo neste aparelho e é enviado quando a conexão voltar.</p>
+          <div class="row">
+            <button class="btn" type="button" id="btnSyncNow">Sincronizar agora</button>
+            <span id="syncStatus" style="font-weight:700;color:var(--ink-2)">Verificando…</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Aparência</h3>
+          <p>Escolha o tema claro ou escuro. A escolha fica salva neste aparelho.</p>
+          <div class="row">
+            <button class="btn tema-toggle" type="button">🌙 Mudar para o modo escuro</button>
+          </div>
         </div>
 
         <div class="panel">
@@ -1830,7 +1853,9 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
           });
         }
         if (act === "delnome") {
-          var nmDel = b.getAttribute("data-nome");
+          var rowDel = b.closest ? b.closest(".rec") : null;
+          var inpDel = rowDel ? rowDel.querySelector(".nome-row-input") : null;
+          var nmDel = (inpDel && inpDel.value.trim()) || b.getAttribute("data-nome");
           askConfirm("Excluir este nome?", "O nome " + nmDel + " deixará de aparecer como sugestão. As notas já salvas com esse nome não mudam.", function () {
             state.nomesNotas = (state.nomesNotas || []).filter(function (x) { return x !== nmDel; });
             saveState(); fillRecebedorList(); renderNomesList(); toast("Nome excluído da lista.");
@@ -2311,6 +2336,17 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         saveState(); fillRecebedorList(); renderNomesList(); toast("Nome atualizado.");
       });
 
+      /* ---------------- Tema claro / escuro ---------------- */
+      var TEMA_KEY = "controle-experiencia-tema";
+      function temaAtual() { return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light"; }
+      function aplicarTema(t) {
+        document.documentElement.setAttribute("data-theme", t);
+        try { localStorage.setItem(TEMA_KEY, t); } catch (e) {}
+        document.querySelectorAll(".tema-toggle").forEach(function (b) { b.textContent = t === "dark" ? "☀️ Modo claro" : "🌙 Modo escuro"; });
+      }
+      document.querySelectorAll(".tema-toggle").forEach(function (b) { b.addEventListener("click", function () { aplicarTema(temaAtual() === "dark" ? "light" : "dark"); }); });
+      aplicarTema(temaAtual());
+
       /* ---------------- Busca e filtros ---------------- */
       $("empSearch").addEventListener("input", function () { empQuery = this.value; renderFuncionarios(); });
       $("nEmpSearch").addEventListener("input", function () { fillNotaEmpSelect($("nEmp").value); });
@@ -2429,6 +2465,283 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       updateInstallUI();
       maybeNotify(false);
     </script>
+<script>
+/* ==========================================================================
+   Sincronização com o Supabase — Controle de Período de Experiência
+   (Desenvolvido por Claudinho Macello)
+   --------------------------------------------------------------------------
+   Os dados continuam salvos no aparelho (localStorage), como sempre. Este
+   módulo só COPIA os dados para o banco de dados da Central (Supabase) e
+   baixa de lá o que outro aparelho enviou, para os dados ficarem iguais
+   em todo lugar. Sem internet, nada muda: tudo continua salvo no aparelho
+   e é enviado quando a conexão voltar. Se a sincronização falhar, o
+   aplicativo continua funcionando normal — a falha só adia a próxima
+   tentativa. Nenhuma função do aplicativo depende da rede.
+   Tabelas: exp_employees, exp_records, exp_notes, exp_epi_items,
+   exp_epi_movs, exp_nomes_notas (ver schema.sql).
+   ========================================================================== */
+(function () {
+  "use strict";
+  try {
+    if (typeof state === "undefined" || typeof saveState !== "function" || typeof render !== "function") return;
+
+    var SB_URL = "https://pxgseazqbdsiqinrosio.supabase.co";
+    var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4Z3NlYXpxYmRzaXFpbnJvc2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTMwNzksImV4cCI6MjExMjQ4OTA3OX0.D00byY4-gl_cq_DErYjOj2E335kQTkjDSz4e8VXgTPo";
+    var OUTBOX_KEY = "controle-experiencia-sync-outbox-v1";
+    var META_KEY = "controle-experiencia-sync-meta-v1";
+    var NET_TIMEOUT = 8000; /* ms por requisição */
+    var PULL_LIMIT = 1000;  /* linhas por tabela por busca */
+
+    /* Uma entrada por entidade: como ler as linhas locais, a chave de cada
+       linha e como converter entre o formato do aparelho e o do banco. */
+    var TABLES = [
+      { key: "employees", table: "exp_employees", keyCol: "id",
+        list: function () { return state.employees || []; },
+        toRow: function (e, u) { return { id: e.id, nome: e.nome || "", cargo: e.cargo || "", setor: e.setor || "", admissao: e.admissao || null, prazo: (typeof e.prazo === "number" ? e.prazo : 45), telefone: e.telefone || "", obs: e.obs || "", status: e.status || "experiencia", decisao_data: e.decisaoData || null, updated_at: u }; },
+        fromRow: function (r) { return { id: r.id, nome: r.nome || "", cargo: r.cargo || "", setor: r.setor || "", admissao: r.admissao || "", prazo: (typeof r.prazo === "number" ? r.prazo : 45), telefone: r.telefone || "", obs: r.obs || "", status: r.status || "experiencia", decisaoData: r.decisao_data || null }; } },
+      { key: "records", table: "exp_records", keyCol: "id",
+        list: function () { return state.records || []; },
+        toRow: function (e, u) { return { id: e.id, emp_id: e.empId || "", tipo: e.tipo || "", data: e.data || null, motivo: e.motivo || "", detalhes: e.detalhes || "", tipo_adv: (e.tipoAdv == null ? null : e.tipoAdv), dias: (e.dias == null ? null : e.dias), updated_at: u }; },
+        fromRow: function (r) { return { id: r.id, empId: r.emp_id || "", tipo: r.tipo || "", data: r.data || "", motivo: r.motivo || "", detalhes: r.detalhes || "", tipoAdv: (r.tipo_adv == null ? null : r.tipo_adv), dias: (r.dias == null ? null : r.dias) }; } },
+      { key: "notes", table: "exp_notes", keyCol: "id",
+        list: function () { return state.notes || []; },
+        toRow: function (e, u) { return { id: e.id, criado_em: e.criadoEm || null, nome: e.nome || "", data: e.data || null, numero: e.numero || "", recebedor: e.recebedor || "", empresa: e.empresa || "", fornecedor: e.fornecedor || "", descricao: e.descricao || "", categoria: e.categoria || "", valor: (typeof e.valor === "number" ? e.valor : 0), emp_id: e.empId || "", forma: e.forma || "", obs: e.obs || "", img: e.img || "", img_name: e.imgName || "", updated_at: u }; },
+        fromRow: function (r) { return { id: r.id, criadoEm: r.criado_em || "", nome: r.nome || "", data: r.data || "", numero: r.numero || "", recebedor: r.recebedor || "", empresa: r.empresa || "", fornecedor: r.fornecedor || "", descricao: r.descricao || "", categoria: r.categoria || "", valor: (typeof r.valor === "number" ? r.valor : (Number(r.valor) || 0)), empId: r.emp_id || "", forma: r.forma || "", obs: r.obs || "", img: r.img || "", imgName: r.img_name || "" }; } },
+      { key: "epiItens", table: "exp_epi_items", keyCol: "id",
+        list: function () { return (state.epi && state.epi.itens) || []; },
+        toRow: function (e, u) { return { id: e.id, nome: e.nome || "", ca: e.ca || "", unidade: e.unidade || "un", minimo: (typeof e.minimo === "number" ? e.minimo : 0), updated_at: u }; },
+        fromRow: function (r) { return { id: r.id, nome: r.nome || "", ca: r.ca || "", unidade: r.unidade || "un", minimo: (typeof r.minimo === "number" ? r.minimo : 0) }; } },
+      { key: "epiMovs", table: "exp_epi_movs", keyCol: "id",
+        list: function () { return (state.epi && state.epi.movs) || []; },
+        toRow: function (e, u) { return { id: e.id, item_id: e.itemId || "", tipo: e.tipo || "", data: e.data || null, qtd: (typeof e.qtd === "number" ? e.qtd : 0), quem: e.quem || "", obs: e.obs || "", updated_at: u }; },
+        fromRow: function (r) { return { id: r.id, itemId: r.item_id || "", tipo: r.tipo || "", data: r.data || "", qtd: (typeof r.qtd === "number" ? r.qtd : 0), quem: r.quem || "", obs: r.obs || "" }; } },
+      { key: "nomes", table: "exp_nomes_notas", keyCol: "nome",
+        list: function () { return (state.nomesNotas || []).map(function (n) { return { nome: n }; }); },
+        toRow: function (e, u) { return { nome: e.nome, updated_at: u }; },
+        fromRow: function (r) { return { nome: r.nome }; } }
+    ];
+
+    /* ---------------- utilidades ---------------- */
+    function lsGet(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    function hashStr(s) { var h = 5381; for (var i = 0; i < s.length; i++) { h = ((h << 5) + h + s.charCodeAt(i)) | 0; } return (h >>> 0).toString(36); }
+    function rowHash(row) { var c = {}; Object.keys(row).sort().forEach(function (k) { if (k !== "updated_at") c[k] = row[k]; }); return hashStr(JSON.stringify(c)); }
+    function nowIso() { return new Date().toISOString(); }
+    function el(id) { try { return document.getElementById(id); } catch (e) { return null; } }
+
+    function loadOutbox() { var o = lsGet(OUTBOX_KEY); return Array.isArray(o) ? o : []; }
+    function saveOutbox(o) { lsSet(OUTBOX_KEY, o); }
+    function loadMeta() { var m = lsGet(META_KEY); if (!m || typeof m !== "object") m = {}; if (!m.map) m.map = {}; return m; }
+    function saveMeta(m) { lsSet(META_KEY, m); }
+    function keyOf(def, row) { return String(row[def.keyCol === "nome" ? "nome" : "id"]); }
+
+    /* ---------------- indicador de estado ---------------- */
+    var syncState = { running: false, lastError: null, lastOk: null };
+    function setStatus() {
+      var s = el("syncStatus"); if (!s) return;
+      var pend = loadOutbox().length;
+      var m = loadMeta();
+      if (syncState.running) { s.textContent = "Sincronizando com o banco de dados…"; return; }
+      if (typeof navigator !== "undefined" && navigator.onLine === false) { s.textContent = "Sem conexão — salvo no aparelho" + (pend ? " (" + pend + " alteração(ões) pendente(s))" : "") + "."; return; }
+      if (syncState.lastError) { s.textContent = "Não foi possível sincronizar agora — salvo no aparelho" + (pend ? " (" + pend + " alteração(ões) pendente(s))" : "") + ". Tentando de novo sozinho."; return; }
+      if (pend) { s.textContent = pend + " alteração(ões) esperando para enviar ao banco de dados."; return; }
+      if (m.lastOk) { var d = new Date(m.lastOk); s.textContent = "Sincronizado com o banco de dados · " + d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + "."; return; }
+      s.textContent = "Ainda não sincronizado — salvo no aparelho.";
+    }
+
+    /* ---------------- fila de saída: o que mudou no aparelho ---------------- */
+    function enqueue(table, key, op) {
+      var o = loadOutbox();
+      /* mesma linha + mesma operação: mantém só a mais recente */
+      o = o.filter(function (x) { return !(x.t === table && x.k === key && x.op === op); });
+      o.push({ t: table, k: key, op: op });
+      saveOutbox(o);
+    }
+    /* Compara o estado atual com o mapa da última sincronização e enfileira
+       tudo o que mudou (criado, editado ou apagado). É chamado a cada
+       saveState() e uma vez ao abrir o aplicativo — assim a primeira
+       abertura depois da atualização já envia todos os dados que já
+       existiam no aparelho (migração inicial automática). */
+    function onLocalChange() {
+      try {
+        var m = loadMeta();
+        var now = nowIso();
+        TABLES.forEach(function (def) {
+          var seen = {};
+          def.list().forEach(function (item) {
+            var k = keyOf(def, item);
+            seen[k] = true;
+            var row = def.toRow(item, now);
+            var h = rowHash(row);
+            var old = m.map[def.key] && m.map[def.key][k];
+            if (!old || old.h !== h) {
+              enqueue(def.table, k, "upsert");
+              if (!m.map[def.key]) m.map[def.key] = {};
+              m.map[def.key][k] = { h: h, u: now };
+            }
+          });
+          var oldKeys = m.map[def.key] ? Object.keys(m.map[def.key]) : [];
+          oldKeys.forEach(function (k) {
+            if (!seen[k]) {
+              enqueue(def.table, k, "delete");
+              delete m.map[def.key][k];
+            }
+          });
+        });
+        saveMeta(m);
+        setStatus();
+        scheduleFlush();
+      } catch (e) { /* sincronização nunca pode quebrar o aplicativo */ }
+    }
+
+    /* ---------------- rede (com timeout curto, nunca trava) ---------------- */
+    function req(url, opts) {
+      var c = null;
+      try { c = new AbortController(); } catch (e) {}
+      var timer = null;
+      if (c) { timer = setTimeout(function () { try { c.abort(); } catch (e) {} }, NET_TIMEOUT); }
+      var o = opts || {};
+      o.headers = o.headers || {};
+      o.headers.apikey = SB_KEY;
+      o.headers.Authorization = "Bearer " + SB_KEY;
+      if (c) o.signal = c.signal;
+      return fetch(url, o).then(function (r) { if (timer) clearTimeout(timer); return r; }, function (err) { if (timer) clearTimeout(timer); throw err; });
+    }
+    function tableDef(table) { for (var i = 0; i < TABLES.length; i++) { if (TABLES[i].table === table) return TABLES[i]; } return null; }
+    function findLocal(def, key) {
+      var list = def.list();
+      for (var i = 0; i < list.length; i++) { if (keyOf(def, list[i]) === key) return list[i]; }
+      return null;
+    }
+
+    /* Envia a fila de saída, um por vez. Se qualquer envio falhar, para e
+       deixa o restante para a próxima tentativa. */
+    function flushOutbox() {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) return Promise.resolve(false);
+      var o = loadOutbox();
+      if (!o.length) return Promise.resolve(true);
+      /* mesma linha várias vezes: só a última operação vale */
+      var dedup = {}, order = [];
+      o.forEach(function (x) { var k = x.t + "|" + x.k; if (!dedup[k]) order.push(k); dedup[k] = x; });
+      var items = order.map(function (k) { return dedup[k]; });
+      var chain = Promise.resolve(true);
+      items.forEach(function (entry) {
+        chain = chain.then(function (ok) {
+          if (!ok) return false;
+          var def = tableDef(entry.t);
+          if (!def) return true;
+          if (entry.op === "delete") {
+            var url = SB_URL + "/rest/v1/" + entry.t + "?" + def.keyCol + "=eq." + encodeURIComponent(entry.k);
+            return req(url, { method: "DELETE", headers: { Prefer: "return=minimal" } }).then(function (r) {
+              if (r.ok || r.status === 404) { removeFromOutbox(entry); return true; }
+              return false;
+            }, function () { return false; });
+          }
+          var item = findLocal(def, entry.k);
+          if (!item) { removeFromOutbox(entry); return true; } /* apagado depois de enfileirar */
+          var m = loadMeta();
+          var u = (m.map[def.key] && m.map[def.key][entry.k] && m.map[def.key][entry.k].u) || nowIso();
+          var row = def.toRow(item, u);
+          var url2 = SB_URL + "/rest/v1/" + entry.t + "?on_conflict=" + def.keyCol;
+          return req(url2, { method: "POST", headers: { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(row) }).then(function (r) {
+            if (r.ok) { removeFromOutbox(entry); return true; }
+            return false;
+          }, function () { return false; });
+        });
+      });
+      return chain;
+    }
+    function removeFromOutbox(entry) {
+      var o = loadOutbox().filter(function (x) { return !(x.t === entry.t && x.k === entry.k && x.op === entry.op); });
+      saveOutbox(o);
+    }
+
+    /* ---------------- baixar e mesclar (vale a mais recente) ---------------- */
+    function pullAll() {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) return Promise.resolve(false);
+      var chain = Promise.resolve(true);
+      var changed = false;
+      TABLES.forEach(function (def) {
+        chain = chain.then(function () {
+          return req(SB_URL + "/rest/v1/" + def.table + "?select=*&limit=" + PULL_LIMIT, { method: "GET" }).then(function (r) {
+            if (!r.ok) return;
+            return r.json().then(function (rows) {
+              if (!Array.isArray(rows)) return;
+              var m = loadMeta();
+              if (!m.map[def.key]) m.map[def.key] = {};
+              rows.forEach(function (rrow) {
+                var local = def.fromRow(rrow);
+                var k = keyOf(def, local);
+                var remoteU = rrow.updated_at || "";
+                var meta = m.map[def.key][k];
+                if (!meta || (remoteU && (!meta.u || remoteU > meta.u))) {
+                  applyRemoteRow(def, local);
+                  m.map[def.key][k] = { h: rowHash(def.toRow(local, remoteU)), u: remoteU || meta && meta.u || "" };
+                  changed = true;
+                }
+              });
+              saveMeta(m);
+            }, function () {});
+          }, function () {});
+        });
+      });
+      return chain.then(function () {
+        if (changed) {
+          try { _expRawSave(); render(); } catch (e) {}
+        }
+        var m = loadMeta(); m.lastPull = nowIso(); saveMeta(m);
+        return true;
+      });
+    }
+    function applyRemoteRow(def, local) {
+      if (def.key === "employees") { var i = state.employees.findIndex(function (x) { return x.id === local.id; }); if (i >= 0) state.employees[i] = local; else state.employees.push(local); return; }
+      if (def.key === "records") { var j = state.records.findIndex(function (x) { return x.id === local.id; }); if (j >= 0) state.records[j] = local; else state.records.push(local); return; }
+      if (def.key === "notes") { if (!Array.isArray(state.notes)) state.notes = []; var n = state.notes.findIndex(function (x) { return x.id === local.id; }); if (n >= 0) state.notes[n] = local; else state.notes.push(local); return; }
+      if (def.key === "epiItens") { if (!state.epi) state.epi = { itens: [], movs: [] }; var a = state.epi.itens.findIndex(function (x) { return x.id === local.id; }); if (a >= 0) state.epi.itens[a] = local; else state.epi.itens.push(local); return; }
+      if (def.key === "epiMovs") { if (!state.epi) state.epi = { itens: [], movs: [] }; var b = state.epi.movs.findIndex(function (x) { return x.id === local.id; }); if (b >= 0) state.epi.movs[b] = local; else state.epi.movs.push(local); return; }
+      if (def.key === "nomes") { if (!Array.isArray(state.nomesNotas)) state.nomesNotas = []; if (state.nomesNotas.indexOf(local.nome) === -1) state.nomesNotas.push(local.nome); return; }
+    }
+
+    /* ---------------- ciclo completo ---------------- */
+    var flushTimer = null;
+    function scheduleFlush() {
+      if (flushTimer) return;
+      flushTimer = setTimeout(function () { flushTimer = null; cycle(false); }, 2000);
+    }
+    function cycle(manual) {
+      if (syncState.running) return;
+      if (typeof navigator !== "undefined" && navigator.onLine === false) { setStatus(); return; }
+      syncState.running = true; setStatus();
+      flushOutbox().then(function (flushed) {
+        if (!flushed) { syncState.running = false; syncState.lastError = nowIso(); setStatus(); return; }
+        return pullAll().then(function () {
+          syncState.running = false; syncState.lastError = null;
+          var m = loadMeta(); m.lastOk = nowIso(); saveMeta(m);
+          setStatus();
+        });
+      }).catch(function () {
+        syncState.running = false; syncState.lastError = nowIso(); setStatus();
+      });
+      if (manual) { /* o botão só dispara o ciclo; o texto do indicador mostra o resultado */ }
+    }
+
+    /* ---------------- ligar tudo sem tocar no resto do aplicativo ---------------- */
+    var _expRawSave = saveState; /* guardar o saveState original */
+    window.saveState = function () { _expRawSave(); onLocalChange(); };
+    var btn = el("btnSyncNow");
+    if (btn) { btn.addEventListener("click", function () { cycle(true); }); }
+    if (typeof window !== "undefined") {
+      window.addEventListener("online", function () { cycle(false); });
+      window.addEventListener("offline", function () { setStatus(); });
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) cycle(false); });
+    }
+    setInterval(function () { cycle(false); }, 60000);
+    setStatus();
+    onLocalChange(); /* primeira passada: enfileira o que já existe no aparelho */
+    setTimeout(function () { cycle(false); }, 2500);
+  } catch (e) { /* a sincronização nunca pode quebrar o aplicativo */ }
+})();
+</script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script><!-- Desenvolvido por Claudinho Macello | Crédito do desenvolvedor registrado no código -->
 <footer id="mk-dev-credit" style="text-align:center;padding:14px 10px 22px;font-size:12px;opacity:.75">Desenvolvido por <b>Claudinho Macello</b></footer>
 <script>
