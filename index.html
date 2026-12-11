@@ -1549,6 +1549,11 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
               <input type="number" id="epiItemMinimo" min="0" step="1" value="0" />
             </div>
           </div>
+          <div class="field" id="fldEpiInicial">
+            <label for="epiItemInicial">Quantidade inicial em estoque</label>
+            <input type="number" id="epiItemInicial" min="0" step="1" value="0" placeholder="Ex.: 50" />
+            <div class="err" style="display:block;color:var(--ink-2)">Quantos já tem no almoxarifado. Vira uma entrada no histórico — é diferente do estoque mínimo, que é só aviso.</div>
+          </div>
           <div class="modal-actions">
             <div class="spacer"></div>
             <button class="btn" type="button" data-close>Cancelar</button>
@@ -4263,7 +4268,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         if (!$("epiStats")) return;
         var itens = (state.epi && state.epi.itens) || [], movs = (state.epi && state.epi.movs) || [];
         var totalUn = 0, abaixo = 0;
-        itens.forEach(function (it) { var st = epiEstoque(it.id); totalUn += st.atual; if ((it.minimo || 0) > 0 && st.atual < it.minimo) abaixo++; });
+        itens.forEach(function (it) { var st = epiEstoque(it.id); totalUn += st.atual; if (st.atual < 0 || ((it.minimo || 0) > 0 && st.atual < it.minimo)) abaixo++; });
         var mes = toISO(today()).slice(0, 7);
         var entMes = movs.filter(function (m) { return m.tipo === "entrada" && String(m.data || "").slice(0, 7) === mes; }).reduce(function (s, m) { return s + (Number(m.qtd) || 0); }, 0);
         var saiMes = movs.filter(function (m) { return m.tipo === "saida" && String(m.data || "").slice(0, 7) === mes; }).reduce(function (s, m) { return s + (Number(m.qtd) || 0); }, 0);
@@ -4282,7 +4287,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
           var rows = itens.map(function (it) {
             var st = epiEstoque(it.id);
             var baixo = (it.minimo || 0) > 0 && st.atual < it.minimo;
-            return "<tr><td><strong>" + esc(it.nome) + "</strong></td><td>" + esc(it.ca || "—") + "</td><td>" + esc(it.unidade || "un") + "</td><td class='num'>" + st.entradas + "</td><td class='num'>" + st.saidas + "</td><td class='num'><strong>" + st.atual + "</strong></td><td>" + (baixo ? '<span class="badge bad">Abaixo do mínimo (' + (it.minimo || 0) + ')</span>' : '<span class="badge good">OK</span>') + "</td><td><div class='row-actions'><button class='btn small' type='button' data-act='epientrada' data-id='" + it.id + "' style='color:var(--green);border-color:var(--green-line)'>Entrada</button><button class='btn small' type='button' data-act='episaida' data-id='" + it.id + "'>Saída</button><button class='btn small ghost' type='button' data-act='epiedititem' data-id='" + it.id + "'>Editar</button><button class='btn small danger' type='button' data-act='epidelitem' data-id='" + it.id + "'>Excluir</button></div></td></tr>";
+            return "<tr><td><strong>" + esc(it.nome) + "</strong></td><td>" + esc(it.ca || "—") + "</td><td>" + esc(it.unidade || "un") + "</td><td class='num'>" + st.entradas + "</td><td class='num'>" + st.saidas + "</td><td class='num'><strong>" + st.atual + "</strong></td><td>" + (st.atual < 0 ? '<span class="badge bad">Saldo negativo — lançar entrada</span>' : baixo ? '<span class="badge bad">Abaixo do mínimo (' + (it.minimo || 0) + ')</span>' : '<span class="badge good">OK</span>') + "</td><td><div class='row-actions'><button class='btn small' type='button' data-act='epientrada' data-id='" + it.id + "' style='color:var(--green);border-color:var(--green-line)'>Entrada</button><button class='btn small' type='button' data-act='episaida' data-id='" + it.id + "'>Saída</button><button class='btn small ghost' type='button' data-act='epiedititem' data-id='" + it.id + "'>Editar</button><button class='btn small danger' type='button' data-act='epidelitem' data-id='" + it.id + "'>Excluir</button></div></td></tr>";
           }).join("");
           $("epiStockArea").innerHTML = '<table class="report" aria-label="Estoque de EPI"><thead><tr><th>Item</th><th>CA</th><th>Unidade</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Estoque</th><th>Status</th><th>Ações</th></tr></thead><tbody>' + rows + '</tbody></table>';
         }
@@ -4304,6 +4309,8 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         $("epiItemCa").value = it ? (it.ca || "") : "";
         $("epiItemUnidade").value = it ? (it.unidade || "un") : "un";
         $("epiItemMinimo").value = it ? String(it.minimo || 0) : "0";
+        $("epiItemInicial").value = "0";
+        $("fldEpiInicial").style.display = it ? "none" : "";
         $("fldEpiNome").classList.remove("invalid");
         openOverlay("epiItemOverlay");
         setTimeout(function () { $("epiItemNome").focus(); }, 60);
@@ -4312,7 +4319,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         var it = epiItemById(itemId); if (!it) return;
         var st = epiEstoque(itemId);
         $("epiMovTitle").textContent = (tipo === "entrada" ? "Registrar entrada — " : "Registrar saída — ") + it.nome;
-        $("epiMovSub").textContent = "Estoque atual: " + st.atual + " " + (it.unidade || "un") + (tipo === "saida" ? " · a saída não pode ser maior que o estoque." : "");
+        $("epiMovSub").textContent = "Estoque atual: " + st.atual + " " + (it.unidade || "un") + (tipo === "saida" ? (st.atual <= 0 ? " · sem estoque lançado: registre a entrada ou confirme a saída mesmo assim, ela fica salva." : " · se a saída for maior que o estoque, o sistema pede confirmação e salva mesmo assim.") : "");
         $("epiMovItemId").value = itemId;
         $("epiMovTipo").value = tipo;
         $("epiMovData").value = toISO(today());
@@ -4363,7 +4370,13 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         var ca = $("epiItemCa").value.trim();
         if (!state.epi) state.epi = { itens: [], movs: [] };
         if (id) { var it = epiItemById(id); if (it) { it.nome = nome; it.ca = ca; it.unidade = unidade; it.minimo = minimo; } toast("Item de EPI atualizado."); }
-        else { state.epi.itens.push({ id: uid(), nome: nome, ca: ca, unidade: unidade, minimo: minimo }); toast("Item de EPI cadastrado."); }
+        else {
+          var novoId = uid();
+          state.epi.itens.push({ id: novoId, nome: nome, ca: ca, unidade: unidade, minimo: minimo });
+          var inicial = Math.max(0, parseInt($("epiItemInicial").value, 10) || 0);
+          if (inicial > 0) state.epi.movs.push({ id: uid(), itemId: novoId, tipo: "entrada", data: toISO(today()), qtd: inicial, quem: "", obs: "Estoque inicial" });
+          toast(inicial > 0 ? "Item de EPI cadastrado com " + inicial + " em estoque." : "Item de EPI cadastrado. Registre uma entrada para dar saída.");
+        }
         saveState(); render(); closeOverlay($("epiItemOverlay"));
       });
       $("epiMovForm").addEventListener("submit", function (ev) {
@@ -4379,7 +4392,14 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         if (!ok) return;
         if (tipo === "saida") {
           var st = epiEstoque(itemId);
-          if (qtd > st.atual) { toast("Estoque insuficiente: só há " + st.atual + " em estoque."); return; }
+          if (qtd > st.atual) {
+            /* Não perder a saída: se o EPI já saiu de verdade, o registro
+               precisa ficar armazenado (quantidade, quem retirou, histórico),
+               mesmo que falte lançar a entrada. O saldo fica negativo e a
+               tabela avisa para lançar a entrada que falta. */
+            var confirma = window.confirm("Estoque atual: " + st.atual + ". A saída de " + qtd + " é maior que o estoque.\n\nRegistrar a saída mesmo assim? Ela fica salva no histórico e o saldo fica negativo até lançar a entrada que falta.\n\nCancelar = voltar e lançar a entrada primeiro.");
+            if (!confirma) { toast("Saída não registrada. Lance a entrada primeiro, ou confirme para registrar mesmo assim."); return; }
+          }
         }
         if (!state.epi) state.epi = { itens: [], movs: [] };
         state.epi.movs.push({ id: uid(), itemId: itemId, tipo: tipo, data: data, qtd: qtd, quem: tipo === "saida" ? quem : "", obs: obs });
