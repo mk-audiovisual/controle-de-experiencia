@@ -559,15 +559,31 @@ function abasDoRegistro(reg){
   return lista.map(function(x){ return String(x); });
 }
 function fetchJsonComAbas(url){
-  return fetchTimeout(url, { headers: headers() }, 5000)
-    .then(function(r){
-      if(r.ok) return r.json();
-      if(url.indexOf(",abas") !== -1){
-        return fetchTimeout(url.replace(",abas", ""), { headers: headers() }, 5000)
-          .then(function(r2){ if(!r2.ok) throw new Error("http " + r2.status); return r2.json(); });
-      }
-      throw new Error("http " + r.status);
-    });
+  /* Pede tambem a coluna admin (administrador mestre). Se a coluna ainda
+     nao existir no banco (ou a de abas), tenta de novo sem ela: coluna
+     ausente nunca quebra o login. */
+  var urls = [url];
+  var semAdmin = url.replace(",admin", "");
+  if(semAdmin !== url) urls.push(semAdmin);
+  var semAbas = url.replace(",abas", "");
+  if(urls.indexOf(semAbas) === -1) urls.push(semAbas);
+  var semAdminSemAbas = semAdmin.replace(",abas", "");
+  if(urls.indexOf(semAdminSemAbas) === -1) urls.push(semAdminSemAbas);
+  function tentar(i){
+    return fetchTimeout(urls[i], { headers: headers() }, 5000)
+      .then(function(r){
+        if(r.ok) return r.json();
+        if(i + 1 < urls.length) return tentar(i + 1);
+        throw new Error("http " + r.status);
+      });
+  }
+  return tentar(0);
+}
+function ehAdminRegistro(reg, login){
+  if(!reg) return false;
+  if(reg.admin === true) return true;
+  var l = String(login || reg.login || "").trim().toLowerCase();
+  return l === "claudinho";
 }
 function sessaoValida(){
   var s = lsGet(SES_KEY);
@@ -586,10 +602,12 @@ function registrarFalha(){
   lsSet(BLOQ_KEY, b);
   return bloqueioAtivo();
 }
-function validarLogin(registro, senhaHash){
+function validarLogin(registro, senhaHash, login){
   if(!registro) return false;
   if(registro.ativo !== true) return false;
-  if(!temSistema(registro.sistemas, APP)) return false;
+  /* Administrador mestre (admin=true ou login claudinho) entra em qualquer
+     sistema, independente da lista sistemas. Senha continua obrigatoria. */
+  if(!ehAdminRegistro(registro, login) && !temSistema(registro.sistemas, APP)) return false;
   return String(registro.senha_hash || "") === String(senhaHash || "");
 }
 function entrar(){
@@ -603,24 +621,24 @@ function entrar(){
   btn.disabled = true; btn.textContent = "Entrando...";
   errEl.textContent = "";
   sha256hex(login + "|" + senha).then(function(hash){
-    return fetchJsonComAbas(SB_URL + "/rest/v1/logins?login=eq." + encodeURIComponent(login) + "&select=senha_hash,sistemas,ativo,nome,abas")
+    return fetchJsonComAbas(SB_URL + "/rest/v1/logins?login=eq." + encodeURIComponent(login) + "&select=senha_hash,sistemas,ativo,nome,abas,admin")
       .then(function(rows){
         var reg = (rows && rows[0]) || null;
-        if(validarLogin(reg, hash)){ return { ok: true, nome: reg.nome, abas: abasDoRegistro(reg) }; }
+        if(validarLogin(reg, hash, login)){ return { ok: true, nome: reg.nome, abas: abasDoRegistro(reg), admin: ehAdminRegistro(reg, login) }; }
         return { ok: false };
       })
       .catch(function(){
         var cache = lsGet(LOGINS_KEY) || [];
         var reg2 = null;
         for(var i = 0; i < cache.length; i++){ if(cache[i].login === login){ reg2 = cache[i]; break; } }
-        if(reg2 && validarLogin(reg2, hash)){ return { ok: true, nome: reg2.nome, abas: abasDoRegistro(reg2), offline: true }; }
+        if(reg2 && validarLogin(reg2, hash, login)){ return { ok: true, nome: reg2.nome, abas: abasDoRegistro(reg2), admin: ehAdminRegistro(reg2, login), offline: true }; }
         if(!reg2){ throw new Error("sem-conexao"); }
         return { ok: false };
       });
   }).then(function(res){
     btn.disabled = false; btn.textContent = "Entrar";
     if(res && res.ok){
-      lsSet(SES_KEY, { login: login, nome: res.nome, exp: Date.now() + SES_HORAS * 3600 * 1000, abas: res.abas || null });
+      lsSet(SES_KEY, { login: login, nome: res.nome, exp: Date.now() + SES_HORAS * 3600 * 1000, abas: res.abas || null, admin: res.admin === true });
       liberar();
       if(window.aplicarPermissoesAbas){ try { window.aplicarPermissoesAbas(); } catch(e){} }
     } else {
@@ -684,9 +702,9 @@ function main(){
         return;
       }
       if(sessaoValida()){ liberar(); return; }
-      return fetchJsonComAbas(SB_URL + "/rest/v1/logins?ativo=eq.true&select=login,senha_hash,sistemas,ativo,nome,abas")
+      return fetchJsonComAbas(SB_URL + "/rest/v1/logins?ativo=eq.true&select=login,senha_hash,sistemas,ativo,nome,abas,admin")
         .then(function(rows){
-          var lista = (rows || []).filter(function(x){ return temSistema(x.sistemas, APP); });
+          var lista = (rows || []).filter(function(x){ return temSistema(x.sistemas, APP) || ehAdminRegistro(x, x.login); });
           var temLogin = lista.length > 0;
           lsSet(TRAVA_KEY, { travado: false, temLogin: temLogin, ts: Date.now() });
           if(temLogin){ lsSet(LOGINS_KEY, lista); show("mk-gate-login"); }
@@ -2128,6 +2146,10 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       var ABAS_TODAS = ["painel", "funcionarios", "advertencias", "atestados", "notas", "epi", "seguranca", "pontos", "backup"];
       function abasLiberadas() {
         var s = sessaoAtual();
+        /* Administrador mestre ve todas as abas (inclusive Seguranca do
+           Trabalho), mesmo com abas restrito; a restricao continua valendo
+           para Stephanie, Dani e demais logins comuns. */
+        if (s && (s.admin === true || String(s.login || "").trim().toLowerCase() === "claudinho")) return ABAS_TODAS.slice();
         if (!s || !s.abas || !s.abas.length) return ABAS_TODAS.slice();
         return ABAS_TODAS.filter(function (t) { return s.abas.indexOf(t) !== -1; });
       }
