@@ -292,6 +292,13 @@
 
       section.view { display: none; }
       section.view.active { display: block; }
+      /* ---------- Holerite direto (v31, só Stephanie/admin) ---------- */
+      .holerite-wrap { position: relative; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); box-shadow: var(--shadow); }
+      .holerite-frame { display: block; width: 100%; height: calc(100dvh - 230px); min-height: 540px; border: 0; background: #fff; }
+      .holerite-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; font-weight: 700; color: var(--ink-2); background: var(--surface); }
+      .holerite-loading[hidden] { display: none; }
+      .holerite-wrap:fullscreen { border-radius: 0; background: var(--bg); }
+      .holerite-wrap:fullscreen .holerite-frame { height: 100%; min-height: 0; }
       .section-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 26px 0 14px; }
       .section-head h2 { margin: 0; font-size: 1.3rem; font-weight: 700; }
       .section-head .spacer { flex: 1; }
@@ -984,12 +991,16 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
             <span class="tab-lbl">Pontos</span> <span class="count" id="tabPontoCount" hidden>0</span>
           </button>
+          <button class="tab" data-tab="holerite" type="button" id="tabHolerite" style="display:none" title="Holerite">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
+            <span class="tab-lbl">Holerite</span>
+          </button>
           <button class="tab" data-tab="backup" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
             <span class="tab-lbl">Backup e instalação</span> <span class="count" id="tabExclusoesCount" hidden>0</span>
           </button>
         </nav>
-        <span class="mk-version-seal" title="Versão do sistema">v30</span>
+        <span class="mk-version-seal" title="Versão do sistema">v31</span>
         <button class="btn ghost btn-tutorial" id="mkTutorialBtn" type="button" aria-haspopup="dialog" title="Tutorial em vídeo">▶ <span class="tab-lbl">Aprenda comigo</span></button>
         <button class="btn ghost" id="btnInstallTop" type="button" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
@@ -1340,6 +1351,22 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         </div>
         <div class="list" id="pontoList"></div>
         <div id="pontoEmpty" style="margin-top:12px"></div>
+      </section>
+
+      <!-- ================= HOLERITE (v31: só Stephanie/admin) ================= -->
+      <section class="view" id="view-holerite">
+        <div class="section-head">
+          <h2>Holerite</h2>
+          <div class="spacer"></div>
+          <button class="btn" type="button" id="btnHoleriteRecarregar">Recarregar</button>
+          <a class="btn" id="btnHoleriteAbrirFora" href="https://mk-audiovisual.github.io/holerite/" target="_blank" rel="noopener">Abrir em nova aba</a>
+          <button class="btn primary" type="button" id="btnHoleriteTelaCheia">⛶ Tela cheia</button>
+        </div>
+        <p class="hint">Acesso direto ao sistema de Holerite, sem sair da Experiência. O login do Holerite continua valendo dentro do quadro: se ele pedir login, entre com o seu login de lá.</p>
+        <div class="holerite-wrap" id="holeriteWrap">
+          <div class="holerite-loading" id="holeriteLoading" hidden>Carregando o Holerite…</div>
+          <iframe class="holerite-frame" id="holeriteFrame" title="Sistema de Holerite" data-src="https://mk-audiovisual.github.io/holerite/" loading="lazy" allow="fullscreen; clipboard-write" allowfullscreen></iframe>
+        </div>
       </section>
 
       <!-- ================= BACKUP ================= -->
@@ -2354,12 +2381,72 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         b.addEventListener("click", function () { goTab(b.getAttribute("data-goto")); });
       });
       function goTab(name) {
+        /* Holerite (v31) NÃO entra no ABAS_TODAS de propósito: quem tem
+           abas vazio recebe todas as abas genéricas em abasLiberadas(),
+           e isso NÃO pode liberar o Holerite. Gate explícito por login. */
+        if (name === "holerite" && !podeVerHolerite()) return;
         if (ABAS_TODAS.indexOf(name) !== -1 && abasLiberadas().indexOf(name) === -1) return;
         currentTab = name;
         document.querySelectorAll(".tab").forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-tab") === name); });
         document.querySelectorAll("section.view").forEach(function (s) { s.classList.toggle("active", s.id === "view-" + name); });
         window.scrollTo({ top: 0 });
+        if (name === "holerite") carregarHolerite();
       }
+
+      /* ---------------- Holerite direto (v31) ----------------
+         Visível só para o login stephanie e para o administrador mestre
+         (admin=true ou login claudinho). Dani e qualquer outro login —
+         inclusive com abas vazio/genérico — nunca veem nem abrem. */
+      var HOLERITE_URL = "https://mk-audiovisual.github.io/holerite/";
+      function podeVerHolerite() {
+        var s = sessaoAtual();
+        if (!s) return false;
+        var login = String(s.login || "").trim().toLowerCase();
+        return s.admin === true || login === "claudinho" || login === "stephanie";
+      }
+      function carregarHolerite() {
+        if (!podeVerHolerite()) return;
+        var frame = $("holeriteFrame");
+        if (!frame || frame.getAttribute("src")) return; /* lazy: só na 1ª abertura */
+        var loading = $("holeriteLoading");
+        if (loading) loading.hidden = false;
+        frame.setAttribute("src", frame.getAttribute("data-src") || HOLERITE_URL);
+      }
+      function descarregarHolerite() {
+        var frame = $("holeriteFrame");
+        if (frame && frame.getAttribute("src")) frame.removeAttribute("src");
+        var loading = $("holeriteLoading");
+        if (loading) loading.hidden = true;
+      }
+      (function ligarHolerite() {
+        var frame = $("holeriteFrame"), wrap = $("holeriteWrap");
+        if (frame) frame.addEventListener("load", function () {
+          var loading = $("holeriteLoading");
+          if (loading) loading.hidden = true;
+        });
+        var btnRec = $("btnHoleriteRecarregar");
+        if (btnRec) btnRec.addEventListener("click", function () {
+          if (!podeVerHolerite() || !frame) return;
+          var loading = $("holeriteLoading");
+          if (loading) loading.hidden = false;
+          frame.setAttribute("src", HOLERITE_URL);
+        });
+        var btnFull = $("btnHoleriteTelaCheia");
+        if (btnFull) btnFull.addEventListener("click", function () {
+          if (!podeVerHolerite()) return;
+          carregarHolerite();
+          var alvo = wrap || frame;
+          var pedir = alvo && (alvo.requestFullscreen || alvo.webkitRequestFullscreen);
+          if (pedir) {
+            try {
+              var r = pedir.call(alvo);
+              if (r && r.catch) r.catch(function () { window.open(HOLERITE_URL, "_blank", "noopener"); });
+              return;
+            } catch (e) { /* cai para nova aba abaixo */ }
+          }
+          window.open(HOLERITE_URL, "_blank", "noopener");
+        });
+      })();
 
       /* ---------------- Permissões por aba ---------------- */
       var ABAS_TODAS = ["painel", "funcionarios", "advertencias", "atestados", "notas", "epi", "seguranca", "pontos", "backup"];
@@ -2374,18 +2461,38 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       }
       function aplicarPermissoesAbas() {
         var ok = abasLiberadas();
+        var holeriteOk = podeVerHolerite();
         document.querySelectorAll(".tab").forEach(function (t) {
           var tab = t.getAttribute("data-tab");
+          /* Holerite fora do ABAS_TODAS: só o gate explícito decide. */
+          if (tab === "holerite") { t.style.display = holeriteOk ? "" : "none"; return; }
           t.style.display = (ok.indexOf(tab) !== -1) ? "" : "none";
         });
         document.querySelectorAll("[data-goto]").forEach(function (b) {
-          b.style.display = (ok.indexOf(b.getAttribute("data-goto")) !== -1) ? "" : "none";
+          var destino = b.getAttribute("data-goto");
+          if (destino === "holerite") { b.style.display = holeriteOk ? "" : "none"; return; }
+          b.style.display = (ok.indexOf(destino) !== -1) ? "" : "none";
         });
         var b1 = $("btnNewEmp"), b2 = $("btnNewEmp2");
         if (b1) b1.style.display = (ok.indexOf("funcionarios") !== -1) ? "" : "none";
         if (b2) b2.style.display = (ok.indexOf("funcionarios") !== -1) ? "" : "none";
+        if (currentTab === "holerite") {
+          if (!holeriteOk) {
+            descarregarHolerite();
+            if (ok.length) { goTab(ok[0]); }
+            else {
+              currentTab = "painel";
+              document.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("active"); });
+              document.querySelectorAll("section.view").forEach(function (s) { s.classList.remove("active"); });
+            }
+          }
+          return;
+        }
         if (ok.indexOf(currentTab) === -1) { goTab(ok[0]); }
       }
+      /* O gate de login chama window.aplicarPermissoesAbas() ao entrar:
+         expor para a aba Holerite aparecer na hora, sem recarregar. */
+      window.aplicarPermissoesAbas = aplicarPermissoesAbas;
 
       /* ---------------- Perfil e Sair ---------------- */
       var SES_KEY_APP = "mk-sessao-controle-de-experiencia";
