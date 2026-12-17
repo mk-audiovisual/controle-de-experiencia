@@ -850,6 +850,8 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
             <span class="tab-lbl">Backup e instalação</span> <span class="count" id="tabExclusoesCount" hidden>0</span>
           </button>
         </nav>
+        <span class="mk-version-seal" title="Versão do sistema">v25</span>
+        <button class="btn ghost btn-tutorial" id="mkTutorialBtn" type="button" aria-haspopup="dialog" title="Tutorial em vídeo">▶ <span class="tab-lbl">Aprenda comigo</span></button>
         <button class="btn ghost" id="btnInstallTop" type="button" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
           Instalar
@@ -3365,7 +3367,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         if (!cv) return;
         certSigSetup = true;
         var ctx = cv.getContext("2d");
-        ctx.lineWidth = 2.5; ctx.lineCap = "round"; ctx.strokeStyle = "#111";
+        ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#173a9e"; /* caneta azul fininha */
         var drawing = false, last = null;
         function pos(e) {
           var r = cv.getBoundingClientRect();
@@ -3376,6 +3378,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
         function move(e) {
           if (!drawing) return; e.preventDefault();
           var p = pos(e);
+          ctx.lineWidth = Math.max(1.1, Math.min(1.9, 1.9 - Math.hypot(p.x-last.x,p.y-last.y)*0.02)); /* fino, afina no traco rapido */
           ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
           last = p;
         }
@@ -5041,6 +5044,47 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
   window.__mkLogUso = log;
   if(document.readyState === "complete"){ log("abriu"); }
   else { window.addEventListener("load", function(){ log("abriu"); }); }
+})();
+</script>
+
+<style>
+.mk-version-seal{display:inline-flex;align-items:center;justify-content:center;background:#fff8dc;color:#785500;border:1px solid #d4af37;border-radius:999px;padding:5px 11px;font-weight:800;font-size:.85rem;white-space:nowrap}
+.btn-tutorial{white-space:nowrap}
+@media (min-width:900px){.toolbar:not(:hover) .btn-tutorial .tab-lbl{display:none}.toolbar .mk-version-seal{margin:2px auto}}
+#mkTutorialModal{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,.82);box-sizing:border-box}
+#mkTutorialModal.on{display:flex}
+.mk-tutorial-box{width:min(460px,100%);max-height:94vh;overflow:auto;background:#0f172a;color:#f8fafc;border:1px solid #d4af37;border-radius:20px;padding:16px;box-sizing:border-box;box-shadow:0 24px 70px rgba(0,0,0,.55)}
+.mk-tutorial-head{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:12px}
+.mk-tutorial-head h2{font-size:1.05rem;margin:0}
+#mkTutorialClose{border:1px solid #d4af37;background:transparent;color:#f5d76e;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer}
+#mkTutorialVideo{width:100%;aspect-ratio:9/16;max-height:62vh;background:#000;border-radius:14px;display:block}
+.mk-tutorial-steps{margin:12px 0 2px 20px;color:#e2e8f0;font-size:13px;line-height:1.55}
+.mk-tutorial-steps li{margin:4px 0}
+</style>
+<div id="mkTutorialModal" role="dialog" aria-modal="true" aria-labelledby="mkTutorialTitulo">
+  <div class="mk-tutorial-box">
+    <div class="mk-tutorial-head"><h2 id="mkTutorialTitulo">Aprenda comigo — Tutorial em vídeo</h2><button id="mkTutorialClose" type="button">Fechar</button></div>
+    <video id="mkTutorialVideo" controls playsinline preload="metadata" src="tutorial-experiencia.mp4"></video>
+    <ol class="mk-tutorial-steps">
+      <li>Entre com o seu login; somente as abas liberadas para você aparecem.</li>
+      <li>No Painel, confira quem precisa de atenção e os próximos vencimentos.</li>
+      <li>Em Funcionários, cadastre, pesquise e acompanhe o período de experiência.</li>
+      <li>Use Advertências, Atestados e Notas para os documentos de cada funcionário.</li>
+      <li>Na aba EPI, controle a entrega e a saída dos equipamentos.</li>
+      <li>Em Segurança do Trabalho, acompanhe cursos e certificados; a assinatura na tela usa a caneta azul fininha.</li>
+      <li>Na aba Pontos, guarde os cartões do mês; em Backup e instalação, exporte os dados e instale o aplicativo.</li>
+    </ol>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById("mkTutorialBtn"),modal=document.getElementById("mkTutorialModal"),video=document.getElementById("mkTutorialVideo"),close=document.getElementById("mkTutorialClose");
+  if(!btn||!modal||!video||!close) return;
+  function abrir(){modal.classList.add("on");try{var p=video.play();if(p&&p.catch)p.catch(function(){});}catch(e){}}
+  function fechar(){modal.classList.remove("on");try{video.pause();}catch(e){}}
+  btn.addEventListener("click",abrir);close.addEventListener("click",fechar);
+  modal.addEventListener("click",function(e){if(e.target===modal)fechar();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&modal.classList.contains("on"))fechar();});
 })();
 </script>
 </body>
