@@ -1,8 +1,8 @@
-/* Controle de Experiência — MK Audiovisual — service worker controle-de-experiencia-v31
+/* Controle de Experiência — MK Audiovisual — service worker controle-de-experiencia-v32
    Tempo real: navegação rede-primeiro (versão nova entra sem limpar cache),
    Supabase NUNCA em cache (dado sempre fresco), estáticos stale-while-revalidate.
    Instalação tolera arquivo ausente no destino (tutorial/ícone preservado). */
-var CACHE = "controle-de-experiencia-v31";
+var CACHE = "controle-de-experiencia-v32";
 var FILES = [
     "./",
     "index.html",
