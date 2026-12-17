@@ -293,7 +293,7 @@
       section.view { display: none; }
       section.view.active { display: block; }
       /* ---------- Holerite direto (v31, só Stephanie/admin) ---------- */
-      /* v35: Holerite ocupa toda a área de conteúdo, sem container pequeno */
+      /* v36: Holerite ocupa só a área restante, fora do menu lateral */
       body.holerite-ativo .wrap { max-width: none; margin: 0; padding: 0; }
       body.holerite-ativo .perfil-mobile { display: none !important; }
       #view-holerite.active { display: flex; flex-direction: column; height: calc(100dvh - 118px); min-height: 480px; }
@@ -302,8 +302,19 @@
       .holerite-wrap { position: relative; flex: 1; min-height: 0; width: 100%; border: 0; border-radius: 0; overflow: hidden; background: var(--surface); box-shadow: none; }
       .holerite-frame { display: block; width: 100%; height: 100%; min-height: 0; border: 0; background: #fff; }
       @media (min-width: 900px) {
-        body.holerite-ativo .wrap { padding-left: 64px; }
-        body.holerite-ativo .toolbar:hover + .wrap { padding-left: 64px; }
+        /* O conteúdo começa depois do menu: 64px recolhido e 236px expandido.
+           Largura e margem mudam juntas para nunca ficar embaixo do menu. */
+        body.holerite-ativo .wrap {
+          width: calc(100% - 64px);
+          margin-left: 64px;
+          padding-left: 0;
+          transition: width .2s ease, margin-left .2s ease;
+        }
+        body.holerite-ativo .toolbar:hover + .wrap {
+          width: calc(100% - 236px);
+          margin-left: 236px;
+          padding-left: 0;
+        }
         #view-holerite.active { height: 100dvh; }
       }
       .holerite-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; font-weight: 700; color: var(--ink-2); background: var(--surface); }
@@ -1011,7 +1022,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
             <span class="tab-lbl">Backup e instalação</span> <span class="count" id="tabExclusoesCount" hidden>0</span>
           </button>
         </nav>
-        <span class="mk-version-seal" title="Versão do sistema">v35</span>
+        <span class="mk-version-seal" title="Versão do sistema">v36</span>
         <button class="btn ghost btn-tutorial" id="mkTutorialBtn" type="button" aria-haspopup="dialog" title="Tutorial em vídeo">▶ <span class="tab-lbl">Aprenda comigo</span></button>
         <button class="btn ghost" id="btnInstallTop" type="button" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
