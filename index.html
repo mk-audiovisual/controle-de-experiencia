@@ -1022,7 +1022,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
             <span class="tab-lbl">Backup e instalação</span> <span class="count" id="tabExclusoesCount" hidden>0</span>
           </button>
         </nav>
-        <span class="mk-version-seal" title="Versão do sistema">v36</span>
+        <span class="mk-version-seal" title="Versão do sistema">v37</span>
         <button class="btn ghost btn-tutorial" id="mkTutorialBtn" type="button" aria-haspopup="dialog" title="Tutorial em vídeo">▶ <span class="tab-lbl">Aprenda comigo</span></button>
         <button class="btn ghost" id="btnInstallTop" type="button" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
@@ -5406,5 +5406,86 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
 </script>
 <script>window.MK_FACE_AUTH={system:"controle-de-experiencia",systemName:"Controle de Experiência",alwaysShow:false}</script>
 <script src="mk-face-auth.js" defer></script>
+
+<script>
+/* Ponte EPI compartilhado — Almoxarifado <-> Controle de Experiência (Dani/Stephanie)
+   O que um vê, o outro vê: itens de EPI, entradas/saídas e funcionários são
+   espelhados nos dois sentidos, com ID determinístico e marca de origem,
+   sem duplicar e sem apagar nada. Roda ao abrir e a cada 60s. */
+(function(){
+  if(window.__ponteEpi) return; window.__ponteEpi = true;
+  var URLB = "https://pxgseazqbdsiqinrosio.supabase.co";
+  function key(){ try{ return window.SB_KEY || ""; }catch(e){ return ""; } }
+  function hdr(extra){ var h = { apikey: key(), Authorization: "Bearer " + key() }; if(extra) for(var k in extra) h[k]=extra[k]; return h; }
+  function get(t){ return fetch(URLB + "/rest/v1/" + t + "?select=*&limit=1000", { headers: hdr(), cache: "no-store" }).then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; }); }
+  function up(t, rows){ if(!rows.length) return Promise.resolve();
+    return fetch(URLB + "/rest/v1/" + t, { method: "POST", headers: hdr({ "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" }), body: JSON.stringify(rows) }).catch(function(){}); }
+  function norm(s){ return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim(); }
+  function now(){ return new Date().toISOString(); }
+  var rodando = false;
+  function sincronizar(){
+    if(rodando || !key() || !navigator.onLine) return; rodando = true;
+    Promise.all([get("exp_epi_items"), get("exp_epi_movs"), get("al_items"), get("al_epi_issues"), get("exp_employees"), get("al_epi_employees")])
+    .then(function(res){
+      var expItens=res[0], expMovs=res[1], alItens=res[2], alIssues=res[3], expFunc=res[4], alFunc=res[5];
+      var upExpItens=[], upAlItens=[], upExpMovs=[], upAlIssues=[], upExpFunc=[], upAlFunc=[];
+      /* estoque calculado no lado Experiência */
+      var estoque = {};
+      expMovs.forEach(function(m){ var q = Number(m.qtd||0); estoque[m.item_id] = (estoque[m.item_id]||0) + (m.tipo==="entrada" ? q : -q); });
+      /* itens: Experiência -> Almoxarifado e volta, casando por nome normalizado */
+      var alPorNome = {}, expPorNome = {};
+      alItens.forEach(function(i){ if(norm(i.category)==="epi" || String(i.id).indexOf("epi-")===0) alPorNome[norm(i.name)] = i; });
+      expItens.forEach(function(i){ expPorNome[norm(i.nome)] = i; });
+      expItens.forEach(function(i){
+        var par = alPorNome[norm(i.nome)];
+        var qtd = Math.max(0, estoque[i.id]||0);
+        if(!par){ upAlItens.push({ id:"epi-"+i.id, code:"", name:i.nome, category:"EPI", warehouse_id:"wh_1", area:"PROPRIO", unit:i.unidade||"UN", qty:qtd, min_qty:Number(i.minimo||0), rev:0, updated_at:now() }); }
+        else if(Number(par.qty||0) !== qtd && expMovs.some(function(m){return m.item_id===i.id;})){
+          var copia = Object.assign({}, par); copia.qty = qtd; copia.updated_at = now(); upAlItens.push(copia);
+        }
+      });
+      alItens.forEach(function(i){
+        if(!(norm(i.category)==="epi" || String(i.id).indexOf("epi-")===0)) return;
+        if(expPorNome[norm(i.name)]) return;
+        var novoId = String(i.id).indexOf("epi-")===0 ? String(i.id).slice(4) : "al-"+i.id;
+        upExpItens.push({ id:novoId, nome:i.name, ca:"", unidade:i.unit||"UN", minimo:Number(i.min_qty||0), updated_at:now() });
+        if(Number(i.qty||0) > 0) upExpMovs.push({ id:"al-estoque-"+i.id, item_id:novoId, tipo:"entrada", data:new Date().toISOString().slice(0,10), qtd:Number(i.qty), quem:"Almoxarifado", obs:"Estoque inicial vindo do Almoxarifado", updated_at:now() });
+      });
+      /* saídas: Experiência -> entregas do Almoxarifado; entregas -> saídas da Experiência */
+      var issueIds = {}; alIssues.forEach(function(x){ issueIds[x.id]=1; });
+      var movIds = {}; expMovs.forEach(function(x){ movIds[x.id]=1; });
+      var expItemPorId = {}; expItens.forEach(function(i){ expItemPorId[i.id]=i; });
+      expMovs.forEach(function(m){
+        if(m.tipo!=="saida" || String(m.id).indexOf("al-")===0) return;
+        var id = "exp-"+m.id; if(issueIds[id]) return;
+        var item = expItemPorId[m.item_id];
+        upAlIssues.push({ id:id, employee_id:"", employee_name:m.quem||"", warehouse_id:"wh_1", api_name:item?item.nome:"EPI", item_id:"epi-"+m.item_id, qty:Number(m.qtd||0), issue_date:m.data||null, notes:(m.obs||"")+" [via Controle de Experiência]", user:"", user_name:"", updated_at:now() });
+      });
+      alIssues.forEach(function(x){
+        if(String(x.id).indexOf("exp-")===0) return;
+        var id = "al-"+x.id; if(movIds[id]) return;
+        var par = expPorNome[norm(x.api_name)];
+        var itemId = par ? par.id : ("al-item-"+norm(x.api_name).replace(/[^a-z0-9]+/g,"-"));
+        if(!par && !upExpItens.some(function(i){return i.id===itemId;}))
+          upExpItens.push({ id:itemId, nome:x.api_name||"EPI", ca:"", unidade:"UN", minimo:0, updated_at:now() });
+        upExpMovs.push({ id:id, item_id:itemId, tipo:"saida", data:(x.issue_date||now()).slice(0,10), qtd:Number(x.qty||0), quem:x.employee_name||"", obs:(x.notes||"")+" [via Almoxarifado]", updated_at:now() });
+      });
+      /* funcionários: cadastro único nos dois lados, casando por nome */
+      var alFuncNome = {}, expFuncNome = {};
+      alFunc.forEach(function(f){ alFuncNome[norm(f.name)] = f; });
+      expFunc.forEach(function(f){ expFuncNome[norm(f.nome)] = f; });
+      expFunc.forEach(function(f){ if(f.nome && !alFuncNome[norm(f.nome)])
+        upAlFunc.push({ id:"exp-"+f.id, name:f.nome, document:"", role_name:f.cargo||"", warehouse_id:"wh_1", active:true, updated_at:now() }); });
+      alFunc.forEach(function(f){ if(f.name && !expFuncNome[norm(f.name)] && String(f.id).indexOf("exp-")!==0)
+        upExpFunc.push({ id:"al-"+f.id, nome:f.name, cargo:f.role_name||"", setor:"", status:"experiencia", prazo:45, updated_at:now() }); });
+      return Promise.all([up("exp_epi_items",upExpItens), up("al_items",upAlItens), up("exp_epi_movs",upExpMovs), up("al_epi_issues",upAlIssues), up("exp_employees",upExpFunc), up("al_epi_employees",upAlFunc)]);
+    }).catch(function(){}).then(function(){ rodando = false; });
+  }
+  setTimeout(sincronizar, 4000);
+  setInterval(sincronizar, 60000);
+  window.__ponteEpiSync = sincronizar;
+})();
+
+</script>
 </body>
 </html>
