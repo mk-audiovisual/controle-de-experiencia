@@ -1017,12 +1017,16 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
             <span class="tab-lbl">Holerite</span>
           </button>
+          <button class="tab" data-tab="documentos" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg>
+            <span class="tab-lbl">Documentos</span>
+          </button>
           <button class="tab" data-tab="backup" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
             <span class="tab-lbl">Backup e instalação</span> <span class="count" id="tabExclusoesCount" hidden>0</span>
           </button>
         </nav>
-        <span class="mk-version-seal" title="Versão do sistema">v38</span>
+        <span class="mk-version-seal" title="Versão do sistema">v39</span>
         <button class="btn ghost btn-tutorial" id="mkTutorialBtn" type="button" aria-haspopup="dialog" title="Tutorial em vídeo">▶ <span class="tab-lbl">Aprenda comigo</span></button>
         <button class="btn ghost" id="btnInstallTop" type="button" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
@@ -1392,6 +1396,34 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       </section>
 
       <!-- ================= BACKUP ================= -->
+      <!-- ================= DOCUMENTOS DE CONTRATAÇÃO (v39) ================= -->
+      <section class="view" id="view-documentos">
+        <div class="section-head"><h2>📄 Documentos de contratação</h2></div>
+        <p>Gere um link individual para cada funcionário. Ele abre sem login, coloca nome, CPF e os documentos pedidos (incluindo o ASO). Tudo cai aqui no RH para montar a ficha completa e enviar à empresa para registro.</p>
+        <div id="docAdminBox">
+          <label>Login de administrador</label>
+          <input id="docLogin" type="text" autocomplete="username" autocapitalize="off">
+          <label>Senha de administrador</label>
+          <input id="docSenha" type="password" autocomplete="current-password">
+          <button class="btn primary" id="docEntrar" type="button">Abrir documentos</button>
+          <p class="small">A senha é conferida no servidor e não fica guardada no aparelho. CPF e documentos não ficam públicos.</p>
+          <p id="docMsg"></p>
+        </div>
+        <div id="docPainel" hidden>
+          <h3>Gerar link para um funcionário</h3>
+          <label>Nome do funcionário</label><input id="docNome" type="text">
+          <label>Empresa que vai registrar</label><input id="docEmpresa" type="text">
+          <label>Cargo</label><input id="docCargo" type="text">
+          <div id="docPedidos"></div>
+          <button class="btn primary" id="docGerar" type="button">Gerar link individual</button>
+          <div id="docLinkBox"></div>
+          <h3>Links gerados</h3><div id="docLinks" class="list"></div>
+          <h3>Documentos recebidos</h3>
+          <button class="btn" id="docRecarregar" type="button">Recarregar</button>
+          <div id="docEnvios" class="list"></div>
+        </div>
+      </section>
+
       <section class="view" id="view-backup">
         <div class="section-head"><h2>Backup e instalação</h2></div>
 
@@ -2472,7 +2504,7 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
       })();
 
       /* ---------------- Permissões por aba ---------------- */
-      var ABAS_TODAS = ["painel", "funcionarios", "advertencias", "atestados", "notas", "epi", "seguranca", "pontos", "backup"];
+      var ABAS_TODAS = ["painel", "funcionarios", "advertencias", "atestados", "notas", "epi", "seguranca", "pontos", "documentos", "backup"];
       function abasLiberadas() {
         var s = sessaoAtual();
         /* Administrador mestre ve todas as abas (inclusive Seguranca do
@@ -5487,5 +5519,104 @@ try { main(); } catch(e){ try { liberar(); } catch(e2){} }
 })();
 
 </script>
+
+<script>
+/* Documentos de contratação v39 — aba do RH. Leitura só com login+senha de
+   administrador conferidos no servidor (RPC). Token do funcionário guardado
+   como hash; link puro mostrado uma única vez ao gerar. */
+(function(){
+  var SB_URL="https://pxgseazqbdsiqinrosio.supabase.co", SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4Z3NlYXpxYmRzaXFpbnJvc2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTMwNzksImV4cCI6MjExMjQ4OTA3OX0.D00byY4-gl_cq_DErYjOj2E335kQTkjDSz4e8VXgTPo";
+  
+var DOC_TIPOS=[["rg_cpf","RG e CPF"],["ctps","Carteira de trabalho (CTPS)"],["residencia","Comprovante de residência"],["titulo","Título de eleitor"],["reservista","Certificado de reservista"],["foto","Foto 3x4"],["aso","ASO — exame admissional"],["escolaridade","Comprovante de escolaridade"],["bancarios","Dados bancários / Pix"],["dependentes","Certidão dos dependentes"],["certidoes","Certidões pedidas pela empresa"],["outros","Outros documentos"]];
+
+  var cred=null, dados={links:[],envios:[]};
+  function $(i){return document.getElementById(i)}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function sha(s){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return ("0"+x.toString(16)).slice(-2)}).join("")})}
+  function rpc(fn,body){return fetch(SB_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){} if(!r.ok)throw new Error((j&&(j.message||j.hint))||("Erro "+r.status)); return j})})}
+  function tipoNome(k){var d=DOC_TIPOS.filter(function(x){return x[0]===k})[0];return d?d[1]:k}
+  function cpfFmt(c){c=String(c||"").replace(/\D/g,"");return c.length===11?c.slice(0,3)+"."+c.slice(3,6)+"."+c.slice(6,9)+"-"+c.slice(9):c}
+  function msg(t){var m=$("docMsg");if(m)m.textContent=t||""}
+  function pedidosHtml(){$("docPedidos").innerHTML="<p><b>Documentos pedidos:</b></p>"+DOC_TIPOS.map(function(d){
+    return '<label style="display:block"><input type="checkbox" class="docPedido" value="'+d[0]+'" checked> '+esc(d[1])+"</label>"}).join("")}
+  function render(){
+    $("docLinks").innerHTML=dados.links.length?dados.links.map(function(l){
+      return '<div class="card"><b>'+esc(l.funcionario_nome||"(sem nome)")+"</b> — "+esc(l.status)+
+      (l.empresa?" · "+esc(l.empresa):"")+(l.cargo?" · "+esc(l.cargo):"")+
+      '<br><span class="small">Gerado em '+esc(String(l.criado_em||"").slice(0,10))+" por "+esc(l.criado_por||"")+"</span>"+
+      (l.status==="aberto"?' <button class="btn small danger" data-revogar="'+l.id+'" type="button">Revogar</button>':"")+"</div>"}).join("")
+      :"<p>Nenhum link gerado ainda.</p>";
+    $("docEnvios").innerHTML=dados.envios.length?dados.envios.map(function(e,i){
+      var arqs=(e.arquivos||[]).map(function(a){return "<li>"+esc(tipoNome(a.tipo))+" — "+esc(a.nome_arquivo)+
+        ' <button class="btn small" data-baixar="'+a.id+'" type="button">Baixar</button></li>'}).join("");
+      return '<div class="card"><b>'+esc(e.nome)+"</b> · CPF "+esc(cpfFmt(e.cpf))+
+        '<br><span class="small">Recebido em '+esc(String(e.enviado_em||"").slice(0,16).replace("T"," "))+" · "+(e.arquivos||[]).length+" documento(s)</span>"+
+        "<ul>"+arqs+"</ul>"+
+        '<button class="btn primary" data-ficha="'+i+'" type="button">Montar ficha completa (imprimir / PDF)</button></div>'}).join("")
+      :"<p>Nenhum documento recebido ainda.</p>";
+  }
+  function carregar(){return rpc("exp_doc_listar",{p_login:cred.login,p_senha_hash:cred.hash}).then(function(d){dados=d||{links:[],envios:[]};render()})}
+  function baixar(id){rpc("exp_doc_baixar_arquivo",{p_login:cred.login,p_senha_hash:cred.hash,p_arquivo_id:id}).then(function(a){
+    if(!a){alert("Arquivo não encontrado.");return}
+    var bin=atob(a.conteudo_base64),buf=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
+    var url=URL.createObjectURL(new Blob([buf],{type:a.mime||"application/octet-stream"}));
+    var link=document.createElement("a");link.href=url;link.download=a.nome_arquivo||"documento";link.click();
+    setTimeout(function(){URL.revokeObjectURL(url)},4000);
+  }).catch(function(e){alert("Não consegui baixar: "+(e.message||e))})}
+  function ficha(i){var e=dados.envios[i];if(!e)return;var d=e.dados||{};
+    var linhas=[["Nome completo",e.nome],["CPF",cpfFmt(e.cpf)],["Data de nascimento",d.nascimento],["Telefone / WhatsApp",d.telefone],
+      ["Endereço",d.endereco],["Nome da mãe",d.mae],["Estado civil",d.estado_civil],["Banco / Pix",d.banco]];
+    var docs=(e.arquivos||[]).map(function(a){return "<li>"+esc(tipoNome(a.tipo))+" — "+esc(a.nome_arquivo)+"</li>"}).join("");
+    var w=window.open("","_blank");if(!w){alert("Permita pop-ups para montar a ficha.");return}
+    w.document.write("<html lang='pt-BR'><head><meta charset='utf-8'><title>Ficha do funcionário</title>"+
+      "<style>body{font-family:Arial,sans-serif;margin:32px;color:#111}h1{font-size:20px}table{border-collapse:collapse;width:100%}td{border:1px solid #999;padding:8px}td:first-child{font-weight:bold;width:220px;background:#f3ead2}</style></head><body>"+
+      "<h1>Ficha completa do funcionário — para registro</h1><table>"+
+      linhas.map(function(l){return "<tr><td>"+esc(l[0])+"</td><td>"+esc(l[1]||"—")+"</td></tr>"}).join("")+
+      "</table><h2>Documentos anexados</h2><ul>"+docs+"</ul>"+
+      "<p>Confira os arquivos baixados junto com esta ficha antes de enviar à empresa.</p>"+
+      "<script>window.onload=function(){window.print()}<\/script></body></html>");
+    w.document.close();}
+  document.addEventListener("click",function(ev){
+    var b=ev.target.closest?ev.target.closest("[data-baixar],[data-ficha],[data-revogar]"):null;if(!b)return;
+    if(b.hasAttribute("data-baixar"))baixar(b.getAttribute("data-baixar"));
+    else if(b.hasAttribute("data-ficha"))ficha(+b.getAttribute("data-ficha"));
+    else if(b.hasAttribute("data-revogar")&&confirm("Revogar este link? O funcionário não conseguirá mais enviar por ele."))
+      rpc("exp_doc_revogar_link",{p_login:cred.login,p_senha_hash:cred.hash,p_link_id:b.getAttribute("data-revogar")}).then(carregar).catch(function(e){alert(e.message||e)});
+  });
+  function init(){
+    if(!$("docEntrar")||$("docEntrar").dataset.ligado)return;$("docEntrar").dataset.ligado="1";pedidosHtml();
+    $("docEntrar").addEventListener("click",function(){
+      var login=$("docLogin").value.trim().toLowerCase(), senha=$("docSenha").value;
+      if(!login||!senha){msg("Coloque login e senha de administrador.");return}
+      msg("Conferindo…");
+      sha(login+"|"+senha).then(function(h){cred={login:login,hash:h};return carregar()}).then(function(){
+        $("docSenha").value="";$("docAdminBox").hidden=true;$("docPainel").hidden=false;msg("");
+      }).catch(function(e){cred=null;msg("Não abriu: "+(e.message||e)+". Confira login/senha de administrador e se o SQL dos documentos já foi rodado no Supabase.")});
+    });
+    $("docRecarregar").addEventListener("click",function(){carregar().catch(function(e){alert(e.message||e)})});
+    $("docGerar").addEventListener("click",function(){
+      var pedidos=Array.prototype.slice.call(document.querySelectorAll(".docPedido:checked")).map(function(c){return c.value});
+      if(!pedidos.length){alert("Marque pelo menos um documento pedido.");return}
+      var bytes=new Uint8Array(24);crypto.getRandomValues(bytes);
+      var token=Array.from(bytes).map(function(x){return ("0"+x.toString(16)).slice(-2)}).join("");
+      sha(token).then(function(h){return rpc("exp_doc_criar_link",{p_login:cred.login,p_senha_hash:cred.hash,p_token_hash:h,
+        p_nome:$("docNome").value.trim(),p_empresa:$("docEmpresa").value.trim(),p_cargo:$("docCargo").value.trim(),p_docs:pedidos})})
+      .then(function(){
+        var link=location.origin+location.pathname.replace(/[^/]*$/,"")+"docs/?t="+token;
+        var nome=$("docNome").value.trim();
+        $("docLinkBox").innerHTML='<div class="card"><b>Link individual gerado</b> (aparece só agora — copie e envie ao funcionário):<br>'+
+          '<input id="docLinkTxt" readonly value="'+esc(link)+'" style="width:100%">'+
+          '<button class="btn" id="docCopiar" type="button">Copiar link</button> '+
+          '<a class="btn primary" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent("Olá"+(nome?", "+nome:"")+"! Envie seus documentos de contratação por este link individual: "+link)+'">Enviar pelo WhatsApp</a></div>';
+        $("docCopiar").addEventListener("click",function(){$("docLinkTxt").select();document.execCommand("copy")});
+        return carregar();
+      }).catch(function(e){alert("Não consegui gerar o link: "+(e.message||e))});
+    });
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
+
 </body>
 </html>
